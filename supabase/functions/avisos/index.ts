@@ -52,5 +52,27 @@ Deno.serve(async (req) => {
       }
     }
   }
+  // tareas: un aviso a la hora y el minuto que tienen
+  const { data: tks, error: tkErr } = await sb.from("tasks").select("id,user_id,day,at,title").in("day", [today, tomorrow]).eq("done", false).eq("notified", false);
+  if (tkErr) console.error("tasks", tkErr.message);
+  for (const t of tks ?? []) {
+    const [y, mo, d] = t.day.split("-").map(Number), [h, mi] = t.at.split(":").map(Number);
+    const left = (Date.UTC(y, mo - 1, d, h, mi) + AR - now) / 60e3;
+    if (!(left <= 0.5 && left > -15)) continue;
+    const { data: upd } = await sb.from("tasks").update({ notified: true }).eq("id", t.id).eq("notified", false).select("id");
+    if (!upd || !upd.length) continue;
+    const payload = JSON.stringify({ title: `Tarea: ${t.title || "Recordatorio"}`, body: `Ahora, ${hhmm(t.at)} h. Abrí Mis Horas para marcarla como hecha.`, tag: `tk-${t.id}` });
+    const { data: subs } = await sb.from("push_subs").select("id,endpoint,p256dh,auth").eq("user_id", t.user_id);
+    for (const sub of subs ?? []) {
+      try {
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { TTL: 900, urgency: "high" });
+        out.push(`tarea ${t.id}`);
+      } catch (e) {
+        const code = (e as { statusCode?: number }).statusCode;
+        if (code === 404 || code === 410) await sb.from("push_subs").delete().eq("id", sub.id);
+        else console.error("push", code, (e as Error).message);
+      }
+    }
+  }
   return new Response(JSON.stringify({ sent: out }), { headers: { "Content-Type": "application/json" } });
 });

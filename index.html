@@ -734,6 +734,15 @@ td.warn{color:var(--danger);font-weight:600}
 .wkmap.wtop .wkc.hoy::after{top:5px;right:5px;width:7px;height:7px}
 .wkmap.wtop .wkn{font-size:14px}
 @media (max-width:1500px){.wkmap.wtop .wkn{display:none}}
+@media (min-width:761px){
+  #v-cal .mhead .mnav{flex:none}
+  #v-cal .mtitle{white-space:nowrap}
+  .wkmap.wtop{min-width:0;flex:0 1 auto;overflow:hidden}
+  body.split .wkmap.wtop .wkm,body.sumopen .wkmap.wtop .wkm{display:none}
+  body.split .tab .tl-l,body.sumopen .tab .tl-l{display:none}
+  body.split .tab .tl-s,body.sumopen .tab .tl-s{display:inline}
+  body.split .tkbtn .tkl{display:none}
+}
 .wkc.hoy::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--danger)}
 .askbtn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);box-shadow:none}
 .askbtn.alt:hover{background:var(--sunk)}
@@ -768,6 +777,7 @@ body.sheet .fabs{display:none}
 .pushbar span{flex:1;line-height:1.25}
 .pushbar button{border:0;border-radius:11px;background:oklch(62% .15 150);color:#fff;font-weight:700;font-size:15px;height:40px;padding:0 14px;flex:none}
 .pushbar .pushno{background:transparent;color:oklch(85% .01 260);padding:0 8px;font-size:18px}
+@media (min-width:761px){.pushbar{left:24px;right:auto;max-width:520px;bottom:24px}}
 body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bottom))}
 .updbar button{border:0;border-radius:10px;background:#fff;color:var(--accent);font-weight:700;font-size:15px;height:34px;padding:0 14px}
 @media (min-width:981px){
@@ -1009,6 +1019,92 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
   #v-stats .trate{height:24px;border-radius:6px}
   body.statsview .fabs{display:none}
 }
+
+/* Samsung Internet oscurece las páginas a la fuerza salvo que traigan su "modo oscuro": este es el mismo claro */
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:only light}
+  html,body{background-color:#f7f6fc!important;color:oklch(22% .01 260)}
+}
+/* ---------- tareas ---------- */
+.tk{position:absolute;left:2px;right:2px;height:calc(100% / 26);min-height:22px;z-index:4;display:flex;align-items:center;gap:6px;padding:0 6px 0 3px;border-radius:7px;background:oklch(95.5% .03 255);border:1px solid oklch(82% .06 255);color:oklch(33% .1 255);font-size:13px;font-weight:550;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;box-shadow:0 1px 2px oklch(30% .05 255/.12)}
+.tk.tkside{left:auto;width:58%}
+.tk span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk b{font-weight:700;margin-right:2px}
+.tk.done{background:oklch(97% .004 260);border-color:oklch(90% .004 260);color:oklch(55% .01 260)}
+.tk.done span{text-decoration:line-through}
+.tk.moving{opacity:.9;box-shadow:0 8px 18px -6px oklch(25% .05 255/.45);z-index:8}
+.tk.tkprev{border:2px dashed oklch(55% .15 255);background:oklch(95% .03 255/.7);pointer-events:none}
+.tkchk{flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1.8px solid oklch(62% .01 260);background:#fff;color:oklch(62% .01 260);display:grid;place-items:center;cursor:pointer}
+.tkchk svg{width:13px;height:13px}
+.tkchk:hover{border-color:oklch(45% .01 260);color:oklch(40% .01 260);background:oklch(96% .003 260)}
+.done > .tkchk,.tkrow.done .tkchk{background:oklch(55% .15 255);border-color:oklch(55% .15 255);color:#fff}
+.wtl .tk{font-size:11.5px;gap:3px;padding:0 3px 0 2px;border-radius:6px;min-height:18px}
+.wtl .tk .tkchk{width:17px;height:17px;border-width:1.5px}
+.wtl .tk .tkchk svg{width:10px;height:10px}
+.tkms{display:flex;flex-direction:column;gap:2px;margin:1px 0 2px;min-width:0}
+.tkm{display:flex;align-items:center;gap:4px;min-width:0;font-size:12px;line-height:1.25;color:oklch(35% .1 255);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tkm b{font-weight:700}
+.tkm .tkchk{width:15px;height:15px;border-width:1.5px}
+.tkm .tkchk svg{width:9px;height:9px}
+.tkm.done{color:oklch(60% .01 260);text-decoration:line-through}
+.kindsw{display:flex;gap:4px;padding:3px;margin:0 0 12px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+.kindsw button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;font-weight:650;font-size:15px;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:6px}
+.kindsw button svg{width:15px;height:15px}
+.kindsw button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px oklch(30% .01 260/.15)}
+.tkform .field{margin-bottom:12px}
+.tkform .field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.tkform #tkTitle{width:100%}
+.tkform select{width:100%;height:46px;border:1px solid var(--line-strong);border-radius:12px;padding:0 12px;font:inherit;font-size:17px;font-weight:600;background:var(--surface);color:var(--ink)}
+.dform .addrow .primary.tksave{background:oklch(52% .15 255);box-shadow:0 6px 16px -8px oklch(45% .15 255/.6)}
+.dform .addrow .primary.tksave:hover{background:oklch(47% .15 255)}
+.primary.tksave svg{width:20px;height:20px}
+.tkacts{flex-wrap:wrap}
+.tkacts .tkdone{display:flex;align-items:center;gap:6px}
+.tkacts .tkdone svg{width:16px;height:16px}
+.tkacts .tkdone.on{background:oklch(55% .15 255);color:#fff;border-color:transparent}
+.tkbtn{position:relative;border:0;background:transparent;padding:8px 14px;border-radius:9px;font-weight:550;color:var(--ink-2);display:flex;align-items:center;gap:6px;font:inherit;font-weight:550;cursor:pointer}
+.tkbtn svg{width:19px;height:19px}
+.tkbtn:hover{color:var(--ink)}
+.tkbtn[aria-pressed="true"]{background:oklch(52% .15 255);color:#fff}
+.tkbtn i{position:absolute;top:1px;right:1px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:oklch(56% .2 25);color:#fff;font:700 11px/17px var(--font,system-ui);font-style:normal;text-align:center}
+.tkbtn i[hidden]{display:none}
+.tkpanel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:48;display:flex;flex-direction:column;background:var(--bg,#f7f6fc);border-left:1px solid var(--line);box-shadow:-12px 0 24px -20px oklch(25% .024 260/.35);transform:translateX(104%);visibility:hidden;transition:transform .38s var(--ease),visibility 0s .38s}
+body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .38s var(--ease)}
+.tkhead{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 8px 20px;flex:none}
+.tkhead h2{margin:0;font:700 24px/1.2 var(--font-d)}
+.tklist{flex:1;min-height:0;overflow-y:auto;padding:0 14px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tksec{margin:10px 0 14px}
+.tksec h3,.tksec summary{margin:0 4px 8px;font-size:14px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.tksec h3 span,.tksec summary span{font-size:12px;background:var(--sunk);border-radius:9px;padding:1px 7px;color:var(--muted)}
+.tksec summary{cursor:pointer;list-style:none}
+.tksec ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tkrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:13px;background:var(--surface);border:1px solid var(--line);cursor:pointer}
+.tkrow:hover{border-color:var(--line-strong)}
+.tkrow .tkchk{width:28px;height:28px;border-width:2px}
+.tkrow .tkchk svg{width:16px;height:16px}
+.tkrow div{min-width:0;flex:1}
+.tkrow b{display:block;font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkrow small{display:block;margin-top:2px;font-size:13.5px;color:var(--muted)}
+.tkrow.late small{color:oklch(50% .17 25);font-weight:600}
+.tkrow.done b{text-decoration:line-through;color:var(--muted)}
+.tkbulk{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.tkbulk button{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14.5px}
+.tkbulk button svg{width:16px;height:16px}
+.tkempty{margin:40px 10px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5}
+@media (max-width:760px){
+  .tkpanel{width:100%;border-left:0;z-index:60}
+  .tkbtn{padding:6px 7px!important;border-radius:7px}
+  .tkbtn .tkl{display:none}
+  .tkbtn svg{width:18px;height:18px}
+  .tkbtn i{top:-4px;right:-4px}
+  .tk{font-size:12px;min-height:20px}
+  .wtl .tk{font-size:9.5px;min-height:16px;gap:2px}
+  .wtl .tk b{display:none}
+  .wtl .tk .tkchk{width:14px;height:14px}
+  .tkm{font-size:10px;gap:2px}
+  .tkm b{display:none}
+  .tkm .tkchk{width:12px;height:12px}
+}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -1043,6 +1139,7 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
     <button class="tab" role="tab" aria-selected="true" data-view="cal" data-mode="month">Mes</button>
     <button class="tab" role="tab" aria-selected="false" data-view="cal" data-mode="week">Semana</button>
     <button class="tab" role="tab" aria-selected="false" data-view="stats"><span class="tl-l">Resumen y estadísticas</span><span class="tl-s">Resumen</span></button>
+    <button class="tkbtn" id="tkBtn" aria-pressed="false" title="Tareas" aria-label="Tareas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.5 9.4"/></svg><span class="tkl">Tareas</span><i id="tkCount" hidden></i></button>
   </nav>
   <div class="foot">
     <span id="who"></span> ·
@@ -1125,7 +1222,8 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 </div>
 
 <button class="recpill" id="recPill" hidden><span id="recTxt">Te escucho…</span></button>
-<div class="pushbar" id="pushBar" hidden><span id="pushTxt">¿Querés que te avise de tus turnos?</span><button id="pushOk">Activar avisos</button><button class="pushno" id="pushNo" aria-label="Ahora no">✕</button></div>
+<aside class="tkpanel" id="tkPanel" aria-label="Tareas"><div class="tkhead"><h2>Tareas</h2><button class="iconbtn" id="tkClose" aria-label="Cerrar tareas" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tklist" id="tkList"></div></aside>
+<div class="pushbar" id="pushBar" hidden><span id="pushTxt">¿Querés que te avise de tus turnos y tareas?</span><button id="pushOk">Activar avisos</button><button class="pushno" id="pushNo" aria-label="Ahora no">✕</button></div>
 <div class="updbar" id="updBar" role="status" hidden><span>Hay una versión nueva</span><button id="updBtn">Actualizar</button></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></div>
@@ -1220,6 +1318,7 @@ async function loadAll(){
   for (const s of all) (days[s.day] ||= []).push({id:s.id, in:s.start_time.slice(0,5), out:s.end_time.slice(0,5), cat:s.cat, note:s.note||'', ser:s.series_id||null});
   { const { data: sr, error: e3 } = await sb.from('series').select('id,freq,start_day,until,made_until'); if (e3) console.error(e3); series = {}; for (const x of sr||[]) series[x.id] = x; }
   extendSeries();
+  await tkLoad();
   await loadCats();
   const { data: r, error: e2 } = await sb.from('rates').select('ym,rate');
   if (e2) throw e2;
@@ -1354,10 +1453,12 @@ function renderCal(dir){
         const cl = form.ask ? (overlaps(k, a2, b2).length ? ' clash qa' : ' ok qa') : '';
         inner += `<div class="tl-sel wq c-${form.cat}${cl}" style="top:${wp(a2)}%;height:${Math.max(wp(b2) - wp(a2), 3.5)}%"><b>${shortT(form.in)}-${shortT(form.out)}</b></div>`;
       }
+      inner += tasksOf(k).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, wp, list)).join('');
+      if (isSel && form && form.task && !form.tid) inner += `<div class="tk tkprev" style="top:${wp(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Nueva tarea</span></div>`;
       h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${inner}</div></div>`;
       continue;
     }
-    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
+    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${tasksOf(k).length ? `<div class="tkms">${tasksOf(k).map(t => `<span class="tkm${t.done ? ' done' : ''}" data-tid="${t.id}" title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="Marcar como hecha">${ICON_CHECK}</button><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span>`).join('')}</div>` : ''}${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
   }
   const g = $('grid');
   g.classList.toggle('week', calMode === 'week'); document.querySelector('.cal').classList.toggle('wkmode', calMode === 'week'); $('mtitle').classList.toggle('wk', calMode === 'week');
@@ -1411,7 +1512,7 @@ function openDay(y,m,d, focus=true, sheet=false){
 }
 // En la compu la agenda del día queda abierta al costado y achica el calendario; se cierra solo con la cruz.
 const refit = () => { requestAnimationFrame(fitDays); setTimeout(fitDays, 460); };
-function openSheet(){ if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { if (document.body.classList.contains('sumopen')) setSum(false); $('side').classList.add('dayopen'); if (!document.body.classList.contains('split')){ document.body.classList.add('split'); refit(); } } }
+function openSheet(){ closeTasks(); if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { if (document.body.classList.contains('sumopen')) setSum(false); $('side').classList.add('dayopen'); if (!document.body.classList.contains('split')){ document.body.classList.add('split'); refit(); } } }
 function closeSheet(){ document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); if (document.body.classList.contains('split')){ document.body.classList.remove('split'); refit(); } $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
 
 // ---------- feriados y fechas festivas de Argentina ----------
@@ -1556,7 +1657,7 @@ function renderEditor(focus){
   const formHTML = `
     <div class="dform">
       ${form.ask && !form.id ? askBanner(keyOf(y,m,d)) : ''}
-      <div class="newlbl"><span>${form.id ? 'Editando turno' : 'Turno'}</span>${false && SR ? `<button type="button" class="dmic${recording ? ' rec' : ''}" id="dMic" title="Decí el día y el horario, y tocá de nuevo para terminar">${recording ? ICON_STOP : ICON_MIC}<span>${recording ? 'Grabando… tocá para terminar' : 'Decilo'}</span></button>` : ''}</div>
+      ${form.id ? '' : kindSwitch('ev')}<div class="newlbl"${form.id ? '' : ' hidden'}><span>${form.id ? 'Editando turno' : 'Turno'}</span>${false && SR ? `<button type="button" class="dmic${recording ? ' rec' : ''}" id="dMic" title="Decí el día y el horario, y tocá de nuevo para terminar">${recording ? ICON_STOP : ICON_MIC}<span>${recording ? 'Grabando… tocá para terminar' : 'Decilo'}</span></button>` : ''}</div>
       <div class="dheard" id="dHeard" hidden></div>
       <div class="srow">
         <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
@@ -1576,8 +1677,8 @@ function renderEditor(focus){
     <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
     ${hol ? `<span class="dhol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}">${hol.name}</span>` : ''}
     <div class="dbody">
-      ${calMode === 'week' && !isMobile() ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
-      ${formHTML}
+      ${calMode === 'week' && !isMobile() ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}${tasksOf(keyOf(y,m,d)).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, pct, list)).join('')}${form.task && !form.tid ? `<div class="tk tkprev" style="top:${pct(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Nueva tarea</span></div>` : ''}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
+      ${form.task ? taskFormHTML() : formHTML}
     </div>`;
   ed.classList.toggle('wkform', calMode === 'week' && !isMobile()); document.body.classList.toggle('wkside', calMode === 'week');
   if (focus){ const f = $('fIn'); f && f.focus(); }
@@ -1851,7 +1952,7 @@ async function endMove(){
 ed.addEventListener('pointerup', endMove);
 ed.addEventListener('pointercancel', () => { if (mv){ mv.ev.classList.remove('moving'); mv = null; renderEditor(false); } });
 ed.addEventListener('pointerdown', e => {
-  const tl = e.target.closest('#tl'); if (!tl || e.target.closest('.tl-ev, .px') || e.button > 0) return;
+  const tl = e.target.closest('#tl'); if (!tl || e.target.closest('.tl-ev, .px, .tk') || e.button > 0) return;
   e.preventDefault();
   const r0 = tl.getBoundingClientRect(), m0 = Math.min(TL1 - 30, Math.max(TL0, Math.floor((TL0 + (e.clientY - r0.top) / r0.height * (TL1 - TL0)) / 30) * 30));
   drag = {tl, a: m0, b: m0, moved: false};
@@ -1875,7 +1976,8 @@ function endDrag(){
   if (!drag) return;
   let lo = Math.min(drag.a, drag.b), hi = Math.max(drag.a, drag.b);
   if (hi - lo < 30) hi = Math.min(lo + 60, 23*60 + 30);
-  drag = null;
+  const tap = !drag.moved; drag = null;
+  if (tap){ newTaskAt(keyOf(sel.y, sel.m, sel.d), lo); return; }  // un toque (sin arrastrar) en una hora = tarea
   form = {in: hm(lo), out: hm(hi), note: (form && !form.id && form.note) || '', cat: (form && form.cat) || last.cat};
   renderEditor(false);
   const f = $('fNote'); if (f && !isMobile()) f.focus();
@@ -1927,6 +2029,8 @@ ed.addEventListener('change', e => {
 // ---------- calendar events ----------
 $('grid').addEventListener('click', e => {
   if (gridJust) return;
+  if (e.target.closest('.tk')) return;
+  const tm = e.target.closest('.tkm[data-tid]'); if (tm){ openTask(tm.dataset.tid); return; }
   const x = e.target.closest('[data-delid]');
   if (x){ e.stopPropagation(); deleteShift(x.dataset.delid); return; }
   const b = e.target.closest('.day[data-d]'); if (!b) return;
@@ -1941,7 +2045,7 @@ const wMin = (wtl, y) => { const r = wtl.getBoundingClientRect(); return TL0 + (
 const wPc = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
 $('grid').addEventListener('pointerdown', e => {
   if (calMode !== 'week' || e.button > 0) return;
-  const wtl = e.target.closest('.wtl'); if (!wtl || e.target.closest('.px')) return;
+  const wtl = e.target.closest('.wtl'); if (!wtl || e.target.closest('.px, .tk')) return;
   const ev = e.target.closest('.wev[data-sid]');
   if (ev){
     const f = findShift(ev.dataset.sid); if (!f) return;
@@ -2010,6 +2114,7 @@ async function endWeekDrag(){
   const w = wd; wd = null; if (w) clearTimeout(w.timer);
   if (w && w.ev) w.ev.classList.remove('grab');
   if (w) w.wtl.classList.remove('grab');
+  if (w && w.type === 'new' && !w.moved && w.armed){ gridJust = true; setTimeout(() => gridJust = false, 0); newTaskAt(w.k, w.a); return; }  // clic en una hora = tarea
   if (!w || !w.moved) return;
   gridJust = true; setTimeout(() => gridJust = false, 0);
   if (w.type === 'new'){
@@ -2098,6 +2203,8 @@ $('todayBtn').onclick = () => openDay(now.getFullYear(), now.getMonth(), now.get
 $('mtitle').onclick = () => { if (isMobile()) openDay(now.getFullYear(), now.getMonth(), now.getDate(), false); };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
+    if (document.body.classList.contains('tasksopen')){ closeTasks(); return; }
+    if (form && form.task){ form = blankForm(); renderCal(); renderEditor(false); return; }
     if ($('chat').classList.contains('on')){ closeChat(); return; }
     // un horario marcado que todavía no se guardó: se descarta
     if (form && !form.id && (form.in || form.out) && !e.target.matches?.('.cename')){ if (pend === form){ clearTimeout(saveT); pend = null; } form = blankForm(); renderEditor(false); return; }
@@ -2180,6 +2287,197 @@ $('reportBtn').onclick = async () => {
   if (ok){ toast(`Texto copiado. Ya lo podés pegar en WhatsApp`); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 3500); }
   else toast('No se pudo copiar el texto', true);
 };
+
+// ---------- tareas (como en Google Calendar): un toque en una hora crea una tarea con aviso ----------
+let tasks = [];  // {id, day:'AAAA-MM-DD', at:'HH:MM', title, done}
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const tasksOf = k => tasks.filter(t => t.day === k).sort((a, b) => a.at.localeCompare(b.at));
+const tkWhen = t => new Date(+t.day.slice(0,4), +t.day.slice(5,7) - 1, +t.day.slice(8,10), +t.at.slice(0,2), +t.at.slice(3,5));
+const tkLate = t => !t.done && tkWhen(t) < new Date();
+const HALF_HOURS = Array.from({length: 48}, (_, i) => hm(i * 30));
+async function tkLoad(){
+  const { data, error } = await sb.from('tasks').select('id,day,at,title,done').order('day').order('at');
+  if (error){ console.error(error); tasks = []; return; }
+  tasks = data.map(x => ({id: x.id, day: x.day, at: x.at.slice(0,5), title: x.title || '', done: !!x.done}));
+}
+async function tkInsert(t){ if (DEMO) return 't' + Math.random().toString(36).slice(2, 9); const { data, error } = await sb.from('tasks').insert({day: t.day, at: t.at, title: t.title}).select('id').single(); if (error) console.error(error); return error ? null : data.id; }
+async function tkPatch(ids, patch){ if (DEMO) return true; const { error } = await sb.from('tasks').update(patch).in('id', [].concat(ids)); if (error) console.error(error); return !error; }
+async function tkRemove(ids){ if (DEMO) return true; const { error } = await sb.from('tasks').delete().in('id', [].concat(ids)); if (error) console.error(error); return !error; }
+// pastilla de tarea en una agenda por horas (día o semana)
+function tkPill(t, pc, list){
+  const a = toMin(t.at), busy = (list || []).some(s => { const c = toMin(s.in); let d = toMin(s.out); if (d <= c) d += 1440; return a < d && a + 30 > c; });
+  return `<div class="tk${t.done ? ' done' : ''}${busy ? ' tkside' : ''}" data-tid="${t.id}" style="top:${pc(a)}%" title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="${t.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ICON_CHECK}</button><span><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span></div>`;
+}
+// marcar hecha / pendiente
+async function tkToggle(id){
+  const t = tasks.find(x => x.id === id); if (!t) return;
+  t.done = !t.done; refreshTasks();
+  if (!await tkPatch(id, {done: t.done, done_at: t.done ? new Date().toISOString() : null})){ t.done = !t.done; refreshTasks(); toast('No se pudo guardar. Revisá la conexión.', true); return; }
+  toast(t.done ? 'Tarea hecha' : 'Tarea pendiente otra vez');
+}
+function refreshTasks(){ renderCal(); if (form) renderEditor(false); if (document.body.classList.contains('tasksopen')) renderTasks(); tkBadge(); }
+function tkBadge(){ const n = tasks.filter(t => !t.done && t.day <= keyOf(now.getFullYear(), now.getMonth(), now.getDate())).length, b = $('tkCount'); if (b){ b.textContent = n; b.hidden = !n; } }
+// abrir una tarea para cambiarla
+function openTask(id){
+  const t = tasks.find(x => x.id === id); if (!t) return;
+  const [y, m, d] = t.day.split('-').map(Number);
+  closeTasks(); openDay(y, m - 1, d, false, true);
+  form = {task: true, tid: t.id, at: t.at, title: t.title}; renderCal(); renderEditor(false);
+}
+function newTaskAt(k, mins){
+  const [y, m, d] = k.split('-').map(Number);
+  openDay(y, m - 1, d, false, true);
+  form = {task: true, at: hm(Math.min(1410, Math.max(0, Math.round(mins / 30) * 30))), title: ''};
+  renderCal(); renderEditor(false);
+  setTimeout(() => $('tkTitle')?.focus(), 30);
+}
+// formulario de tarea (en el mismo panel del día)
+function taskFormHTML(){
+  const t = form.tid && tasks.find(x => x.id === form.tid);
+  const opts = HALF_HOURS.map(h => `<option value="${h}"${h === form.at ? ' selected' : ''}>${h}</option>`).join('');
+  return `<div class="dform tkform">
+    ${t ? `<div class="newlbl"><span>Tarea</span></div>` : kindSwitch('tk')}
+    <div class="field"><label for="tkTitle">¿Qué tenés que hacer?</label><input class="tin tnote" id="tkTitle" value="${esc(form.title || '')}" placeholder="Ej.: llamar al médico" maxlength="200" autocomplete="off" enterkeyhint="done"></div>
+    <div class="field tkatf"><label for="tkAt">Hora del aviso</label><select id="tkAt">${opts}</select></div>
+    ${t ? `<div class="actions tkacts"><button class="secondary tkdone${t.done ? ' on' : ''}" id="tkDoneBtn">${ICON_CHECK}${t.done ? 'Hecha' : 'Marcar como hecha'}</button><button class="secondary delbtn" id="tkDel">Borrar</button><button class="secondary" id="tkOk">Listo</button></div>`
+        : `<div class="actions addrow"><button class="primary tksave" id="tkSave">${ICON_CHECK}Guardar tarea</button></div>`}
+    <p class="hint">Te aviso en el celular y en la compu a esa hora. Tocá el círculo gris para marcarla como hecha.</p>
+  </div>`;
+}
+const kindSwitch = on => `<div class="kindsw" role="radiogroup" aria-label="Qué querés crear"><button data-kind="ev" role="radio" aria-checked="${on === 'ev'}">Evento</button><button data-kind="tk" role="radio" aria-checked="${on === 'tk'}">${ICON_CHECK}Tarea</button></div>`;
+async function tkSaveNew(){
+  const title = ($('tkTitle')?.value || '').trim(), at = $('tkAt')?.value || form.at, day = keyOf(sel.y, sel.m, sel.d);
+  if (!title){ $('tkTitle')?.classList.add('bad'); $('tkTitle')?.focus(); toast('Escribí qué tarea es', true); return; }
+  const id = await tkInsert({day, at, title});
+  if (!id){ toast('No se pudo guardar. Revisá la conexión.', true); return; }
+  tasks.push({id, day, at, title, done: false});
+  form = blankForm(); refreshTasks();
+  toast(`Tarea guardada. Te aviso a las ${shortT(at)}`);
+}
+let tkT = null;
+async function tkSaveEdit(patch){
+  const t = tasks.find(x => x.id === form.tid); if (!t) return;
+  const before = {day: t.day, at: t.at, title: t.title};
+  Object.assign(t, patch); renderCal(); if (document.body.classList.contains('tasksopen')) renderTasks();
+  if (!await tkPatch(t.id, {...patch, ...(patch.at || patch.day ? {notified: false} : {})})){ Object.assign(t, before); refreshTasks(); toast('No se pudo guardar. Revisá la conexión.', true); }
+}
+async function tkDelete(id){
+  const t = tasks.find(x => x.id === id); if (!t) return;
+  tasks = tasks.filter(x => x !== t); form = blankForm(); refreshTasks();
+  if (!await tkRemove(id)){ tasks.push(t); refreshTasks(); toast('No se pudo borrar. Probá de nuevo.', true); return; }
+  toast('Tarea borrada');
+}
+$('editor').addEventListener('click', e => {
+  const k = e.target.closest('[data-kind]');
+  if (k){
+    if (k.dataset.kind === 'tk' && !form.task){ const a = parseTime(form.in); form = {task: true, at: a ? hm(Math.round(toMin(a) / 30) * 30 % 1440) : hm(Math.min(1410, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 30) * 30)), title: form.note || ''}; renderCal(); renderEditor(false); setTimeout(() => $('tkTitle')?.focus(), 30); }
+    else if (k.dataset.kind === 'ev' && form.task){ const a = toMin(form.at); form = {in: form.at, out: hm((a + 60) % 1440), note: ($('tkTitle')?.value || '').trim(), cat: last.cat}; renderCal(); renderEditor(false); }
+    return;
+  }
+  if (e.target.closest('#tkSave')){ tkSaveNew(); return; }
+  if (e.target.closest('#tkDoneBtn')){ tkToggle(form.tid); return; }
+  if (e.target.closest('#tkDel')){ tkDelete(form.tid); return; }
+  if (e.target.closest('#tkOk')){ form = blankForm(); renderCal(); renderEditor(false); if (isMobile()) closeSheet(); return; }
+});
+$('editor').addEventListener('input', e => {
+  if (e.target.id !== 'tkTitle' || !form || !form.task) return;
+  form.title = e.target.value; e.target.classList.remove('bad');
+  if (form.tid){ clearTimeout(tkT); tkT = setTimeout(() => tkSaveEdit({title: form.title.trim()}), 700); }
+});
+$('editor').addEventListener('change', e => {
+  if (e.target.id !== 'tkAt' || !form || !form.task) return;
+  form.at = e.target.value;
+  if (form.tid) tkSaveEdit({at: form.at}); else renderCal();
+  const tl = $('tl'); if (tl) renderEditor(false);
+});
+$('editor').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'tkTitle'){ e.preventDefault(); if (form.tid){ clearTimeout(tkT); tkSaveEdit({title: e.target.value.trim()}); form = blankForm(); renderEditor(false); } else tkSaveNew(); } });
+// el círculo gris: marcar como hecha (en cualquier vista)
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-tchk]'); if (!c) return;
+  e.preventDefault(); e.stopPropagation(); tkToggle(c.dataset.tchk);
+}, true);
+// arrastrar una tarea a otra hora (o a otro día en la semana); con el dedo, mantener apretado medio segundo
+let tkd = null, tkJust = false;
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.tk[data-tid]'); if (!el || e.target.closest('[data-tchk]') || e.button > 0) return;
+  const box = el.closest('#tl, .wtl'), t = tasks.find(x => x.id === el.dataset.tid); if (!t) return;
+  e.stopPropagation();
+  tkd = {el, t, box, x0: e.clientX, y0: e.clientY, a: toMin(t.at), na: toMin(t.at), nk: t.day, moved: false, armed: e.pointerType === 'mouse'};
+  if (e.pointerType === 'mouse') e.preventDefault();
+  else tkd.timer = setTimeout(() => { if (tkd && box){ tkd.armed = true; grabFx(el); } }, LONG_MS);
+  try{ el.setPointerCapture(e.pointerId); }catch{}
+}, true);
+document.addEventListener('pointermove', e => {
+  if (!tkd) return;
+  const dx = e.clientX - tkd.x0, dy = e.clientY - tkd.y0;
+  if (!tkd.armed){ if (Math.hypot(dx, dy) > 8){ clearTimeout(tkd.timer); tkd.cancel = true; } return; }
+  if (!tkd.box || (!tkd.moved && Math.hypot(dx, dy) < 5)) return;
+  tkd.moved = true; tkd.el.classList.add('moving'); e.preventDefault();
+  const r = tkd.box.getBoundingClientRect(), dm = dy / r.height * (TL1 - TL0);
+  tkd.na = Math.max(0, Math.min(1410, Math.round((tkd.a + dm) / 30) * 30));
+  if (tkd.box.classList.contains('wtl')){
+    const col = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('.wtl')).find(Boolean);
+    if (col && col !== tkd.el.parentElement){ col.appendChild(tkd.el); tkd.nk = col.dataset.k; }
+  }
+  tkd.el.style.top = (Math.min(Math.max(tkd.na, TL0), TL1) - TL0) / (TL1 - TL0) * 100 + '%';
+  tkd.el.querySelector('b').textContent = shortT(hm(tkd.na));
+}, true);
+document.addEventListener('pointerup', async e => {
+  if (!tkd) return;
+  const w = tkd; tkd = null; clearTimeout(w.timer); w.el.classList.remove('moving', 'grab');
+  tkJust = true; setTimeout(() => tkJust = false, 0);
+  if (w.cancel) return;
+  if (!w.moved){ openTask(w.t.id); return; }
+  if (w.na === w.a && w.nk === w.t.day){ renderCal(); return; }
+  const before = {day: w.t.day, at: w.t.at};
+  w.t.day = w.nk; w.t.at = hm(w.na); refreshTasks();
+  if (!await tkPatch(w.t.id, {day: w.t.day, at: w.t.at, notified: false})){ Object.assign(w.t, before); refreshTasks(); toast('No se pudo guardar el cambio. Probá de nuevo.', true); return; }
+  toast(`Tarea pasada ${w.nk !== before.day ? dayName(w.nk).replace(/^el /, 'al ').replace(/^(hoy|mañana)/, 'a $1') + ' ' : ''}a las ${shortT(w.t.at)}`);
+}, true);
+document.addEventListener('pointercancel', () => { if (tkd){ clearTimeout(tkd.timer); tkd = null; renderCal(); } }, true);
+document.addEventListener('click', e => { if (tkJust && e.target.closest('.tk')){ e.stopPropagation(); e.preventDefault(); } }, true);
+
+// listado de tareas: pendientes, vencidas (con "marcar todas" / "borrar todas") y hechas
+let tkConfirm = false;
+function openTasks(){
+  if (!isMobile()){ closeSheet(); setSum(false); }
+  else closeSheet();
+  tkConfirm = false; document.body.classList.add('tasksopen'); renderTasks();
+  $('tkBtn').setAttribute('aria-pressed', 'true');
+}
+function closeTasks(){ document.body.classList.remove('tasksopen'); $('tkBtn')?.setAttribute('aria-pressed', 'false'); }
+function tkRow(t){
+  const k = t.day, dn = dayName(k), late = tkLate(t);
+  return `<li class="tkrow${t.done ? ' done' : ''}${late ? ' late' : ''}" data-open="${t.id}"><button class="tkchk" data-tchk="${t.id}" aria-label="${t.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ICON_CHECK}</button><div><b>${esc(t.title || 'Tarea')}</b><small>${cap(dn)} · ${shortT(t.at)} h</small></div></li>`;
+}
+function renderTasks(){
+  const tk = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+  const pend = tasks.filter(t => !t.done).sort((a, b) => (a.day + a.at).localeCompare(b.day + b.at));
+  const late = pend.filter(tkLate), today = pend.filter(t => !tkLate(t) && t.day === tk), next = pend.filter(t => !tkLate(t) && t.day > tk);
+  const done = tasks.filter(t => t.done).sort((a, b) => (b.day + b.at).localeCompare(a.day + a.at)).slice(0, 40);
+  const sec = (title, list, extra = '') => list.length ? `<section class="tksec"><h3>${title} <span>${list.length}</span></h3>${extra}<ul>${list.map(tkRow).join('')}</ul></section>` : '';
+  const bulk = late.length ? `<div class="tkbulk"><button class="secondary" id="tkAllDone">${ICON_CHECK}Marcar todas como hechas</button><button class="secondary delbtn" id="tkAllDel">${tkConfirm ? `¿Seguro? Borrar ${late.length}` : 'Borrar todas'}</button></div>` : '';
+  $('tkList').innerHTML = (pend.length ? '' : `<p class="tkempty">No tenés tareas pendientes.<br>Para crear una, tocá una hora en la agenda del día.</p>`)
+    + sec('Vencidas', late, bulk) + sec('Hoy', today) + sec('Próximas', next)
+    + (done.length ? `<details class="tksec tkdonesec"><summary>Hechas <span>${done.length}</span></summary><ul>${done.map(tkRow).join('')}</ul></details>` : '');
+}
+$('tkBtn').onclick = () => document.body.classList.contains('tasksopen') ? closeTasks() : openTasks();
+$('tkClose').onclick = closeTasks;
+$('tkList').addEventListener('click', async e => {
+  if (e.target.closest('#tkAllDone')){
+    const late = tasks.filter(tkLate), ids = late.map(t => t.id); late.forEach(t => t.done = true); refreshTasks();
+    if (!await tkPatch(ids, {done: true, done_at: new Date().toISOString()})){ late.forEach(t => t.done = false); refreshTasks(); toast('No se pudo guardar. Revisá la conexión.', true); return; }
+    toast(`${ids.length} ${ids.length === 1 ? 'tarea marcada' : 'tareas marcadas'} como hechas`); return;
+  }
+  if (e.target.closest('#tkAllDel')){
+    if (!tkConfirm){ tkConfirm = true; renderTasks(); setTimeout(() => { if (tkConfirm){ tkConfirm = false; renderTasks(); } }, 4000); return; }
+    tkConfirm = false;
+    const late = tasks.filter(tkLate), ids = late.map(t => t.id); tasks = tasks.filter(t => !ids.includes(t.id)); refreshTasks();
+    if (!await tkRemove(ids)){ tasks.push(...late); refreshTasks(); toast('No se pudieron borrar. Probá de nuevo.', true); return; }
+    toast(`${ids.length} ${ids.length === 1 ? 'tarea borrada' : 'tareas borradas'}`); return;
+  }
+  const r = e.target.closest('[data-open]'); if (r) openTask(r.dataset.open);
+});
 
 // ---------- tabs ----------
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
@@ -2268,7 +2566,7 @@ $('rnext').onclick = () => goMonth(12);
 // En la compu el resumen es un panel a la derecha que queda abierto hasta cerrarlo
 // solo un panel lateral a la vez: abrir el resumen cierra el del día (y al revés)
 function setSum(on){
-  if (on && !isMobile()) closeSheet();
+  if (on && !isMobile()){ closeSheet(); closeTasks(); }
   document.body.classList.toggle('sumopen', on);
   if (on) renderSummary();
   document.querySelector('.tab[data-view="stats"]').setAttribute('aria-pressed', on);
@@ -2683,7 +2981,7 @@ async function start(session){
   $('who').textContent = 'Conectada';
   $('app').hidden = false;
   openDay(sel.y, sel.m, sel.d, false);
-  setTimeout(offerPush, 1500);
+  setTimeout(offerPush, 1500); tkBadge();
 }
 // ---------- avisos al celular (1 hora antes y a la hora de cada evento) ----------
 const VAPID_PUB = 'BOGSVnRfavTVlh0uie_oKxTll4LV90C9hlX_BEd6_9Tk-jw1mzJgC84vIVdMDWZz9YIlEYWUqw_tRMxzTqAIuLI';
@@ -2698,7 +2996,7 @@ async function savePushSub(sub){
   if (error) console.error(error); return !error;
 }
 async function offerPush(){
-  if (!isMobile() || localStorage.getItem('misHoras.pushNo') === '1') return;
+  if (localStorage.getItem('misHoras.pushNo') === '1') return;  // celular y compu
   if (isIOS() && !standalone()){  // en iPhone los avisos solo andan con la app en la pantalla de inicio
     if (localStorage.getItem('misHoras.pushHint')) return;
     $('pushTxt').textContent = 'Para recibir avisos: Compartir → "Agregar a inicio" y abrí la app desde ese ícono';
@@ -2736,7 +3034,9 @@ if (DEMO){
   for (let d = 1; d <= 26; d++){ if (d % 7 === 0 || d % 7 === 6) continue;
     const k = `${ym}-${pad(d)}`; days[k] = [{id:'a'+d, in:'08:00', out:'14:00', cat:'trabajo', note: d%4===0?'Guardia sala 3':''}];
     if (d % 3 === 0) days[k].push({id:'b'+d, in:'16:00', out:'20:30', cat:'reemplazo'}); if (d % 5 === 2) days[k].push({id:'c'+d, in:'17:30', out:'18:15', cat:'personal', note:'Turno médico'}); }
-  applyCats(); $('loading').hidden = true; $('login').hidden = true; $('app').hidden = false; openDay(sel.y, sel.m, sel.d, false);
+  { const kd = n => { const x = new Date(t.getFullYear(), t.getMonth(), t.getDate() + n); return keyOf(x.getFullYear(), x.getMonth(), x.getDate()); };
+    tasks = [{id:'t1', day:kd(0), at:'10:30', title:'Llamar a la obra social', done:false}, {id:'t2', day:kd(-2), at:'09:00', title:'Pagar la luz', done:false}, {id:'t3', day:kd(-5), at:'18:00', title:'Comprar remedios', done:false}, {id:'t4', day:kd(1), at:'16:00', title:'Peluquería', done:false}, {id:'t5', day:kd(-1), at:'11:00', title:'Mandar horas al hospital', done:true}]; }
+  applyCats(); $('loading').hidden = true; $('login').hidden = true; $('app').hidden = false; openDay(sel.y, sel.m, sel.d, false); tkBadge();
 } else {
   const { data: { session } } = await sb.auth.getSession();
   await start(session);
@@ -2748,7 +3048,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 47;
+const APP_V = 48;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
