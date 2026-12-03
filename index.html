@@ -156,6 +156,43 @@ kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-botto
 .seg button[aria-pressed="true"] i{background:#fff!important}
 .shift-sep{height:1px;background:var(--line);margin:2px 0}
 .items.onlymob{display:none}
+/* agenda del día */
+.editor{position:relative;display:flex;flex-direction:column}
+.editor h2{padding-right:46px}
+.addev{display:flex;align-items:center;gap:8px;margin-top:12px;height:44px;padding:0 14px;border:1.5px dashed var(--line-strong);border-radius:11px;background:var(--surface);color:var(--accent);font-weight:650;font-size:15.5px;transition:background .15s,border-color .15s}
+.addev:hover{background:var(--accent-soft);border-color:var(--accent)}
+.addev svg{width:18px;height:18px}
+.tlhint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.addev{white-space:nowrap}
+.evform{margin-top:8px;padding:10px;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
+.evform .srow{margin-top:0}
+.evform .actions{margin-top:10px}
+.evform .secondary{flex:none}
+.tl-out{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:10px;font-size:13px}
+.tl-out small{color:var(--muted);margin-right:4px}
+.tl-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 4px 2px 8px;border-radius:6px;font-weight:600;background:var(--trabajo-soft);color:var(--trabajo-ink)}
+.tl-chip.reemplazo{background:var(--reemplazo-soft);color:var(--reemplazo-ink)}.tl-chip.personal{background:var(--personal-soft);color:var(--personal-ink)}
+.tl{position:relative;flex:1 1 auto;min-height:300px;margin:14px 2px 8px 34px;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+.tl-h{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line);pointer-events:none}
+.tl-h span{position:absolute;left:-34px;top:-9px;width:26px;text-align:right;font-size:12.5px;font-weight:600;color:var(--muted)}
+.tl-ev{position:absolute;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:2px 24px 2px 8px;border-radius:7px;overflow:hidden;font-size:13.5px;line-height:1.2;cursor:default;background:var(--trabajo-soft);color:var(--trabajo-ink);box-shadow:inset 3px 0 0 var(--trabajo),0 1px 2px oklch(25% .05 285/.08)}
+.tl-ev.reemplazo{background:var(--reemplazo-soft);color:var(--reemplazo-ink);box-shadow:inset 3px 0 0 var(--reemplazo),0 1px 2px oklch(25% .05 285/.08)}
+.tl-ev.personal{background:var(--personal-soft);color:var(--personal-ink);box-shadow:inset 3px 0 0 var(--personal),0 1px 2px oklch(25% .05 285/.08)}
+.tl-ev b{font-weight:700;white-space:nowrap}
+.tl-ev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.tl-ev .px{position:absolute;top:3px;right:3px;display:grid}
+.tl-sel,.tl-drag{position:absolute;left:2px;right:2px;z-index:2;border-radius:7px;pointer-events:none}
+.tl-sel{border:2px dashed var(--trabajo);background:oklch(53% .15 150/.08)}
+.tl-sel.reemplazo{border-color:var(--reemplazo);background:oklch(58% .17 48/.08)}
+.tl-sel.personal{border-color:var(--personal);background:oklch(50% .015 285/.08)}
+.tl-drag{background:oklch(50% .21 283/.14);border:2px solid var(--accent);color:var(--accent);font-weight:700;font-size:13px;padding:2px 8px}
+@media (min-width:761px){
+  .side .editor{display:none}
+  .side.dayopen .editor{display:flex}
+  .side.dayopen > .panel:not(.editor){display:none}
+  .side.dayopen .sheet-close{display:grid;position:absolute;top:10px;right:10px;width:36px;height:36px}
+}
+@media (max-width:760px){.tl{flex:none;height:460px}}
 .field.note{grid-column:1 / -1}
 .field label span{font-weight:400;color:var(--muted)}
 .tin.tnote{font-size:16px;font-weight:500;letter-spacing:0}
@@ -329,7 +366,7 @@ td.warn{color:var(--danger);font-weight:600}
   .side{position:static;height:100%;min-height:0;gap:12px}
   .panel{padding:14px 16px}
   .panel h2{font-size:18px}
-  .editor{flex:0 1 auto;min-height:0;overflow-y:auto}
+  .side.dayopen .editor{flex:1 1 auto;min-height:0;overflow-y:auto}
   .rows{margin-top:10px;gap:10px}
   .srow{gap:6px}
   .tin{height:42px;font-size:18px}
@@ -705,46 +742,77 @@ const sortShifts = l => l.sort((a,b) => a.in.localeCompare(b.in));
 function openDay(y,m,d, focus=true, sheet=false){
   const changed = sel.y!==y || sel.m!==m || sel.d!==d;
   sel = {y,m,d};
-  if (changed || !form) form = {in:'', out:'', note:'', cat:last.cat};
+  if (changed || !form) form = {in:'', out:'', note:'', cat:last.cat, open:false};
   if (y!==Y||m!==M){ const dir = (y*12+m) > (Y*12+M) ? 1 : -1; Y=y; M=m; renderCal(dir); }
   else renderCal();
   renderEditor(focus && !isMobile());
-  if (sheet && isMobile()) openSheet();
+  if (sheet) openSheet();
 }
-function openSheet(){ $('editor').classList.add('open'); $('scrim').classList.add('on'); }
-function closeSheet(){ $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); }
+function openSheet(){ if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); } else document.querySelector('.side').classList.add('dayopen'); }
+function closeSheet(){ document.querySelector('.side').classList.remove('dayopen'); $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
 
+// ---------- agenda del día (vista lateral) ----------
+const TL0 = 9*60, TL1 = 20*60;
+const hm = x => `${pad(Math.floor(x/60))}:${pad(x%60)}`;
 function renderEditor(focus){
   const {y,m,d} = sel;
   const date = new Date(y,m,d);
   const list = days[keyOf(y,m,d)]||[];
-  const tot = list.reduce((a,s)=>a+shiftMin(s),0);
-  const items = list.map(s => `
-    <li class="it ${s.cat}">
-      <i></i><b>${s.in} – ${s.out}</b><span>${s.note?esc(s.note):CAT_LBL[s.cat]}</span><em>${fmtHShort(shiftMin(s))}</em>
-      <button class="itdel" data-delid="${s.id}" title="Borrar este turno" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button>
-    </li>`).join('');
+  const work = list.filter(s => s.cat !== 'personal').reduce((a,s) => a+shiftMin(s), 0);
+  const ev = list.map(s => { const a = toMin(s.in); let b = toMin(s.out); if (b <= a) b += 1440; return {s, a, b}; });
+  const inRange = e => e.b > TL0 && e.a < TL1;
+  const vis = ev.filter(inRange).sort((p,q) => p.a - q.a), fuera = ev.filter(e => !inRange(e));
+  // eventos que se pisan van lado a lado; los demás ocupan todo el ancho
+  let group = [], lanes = [], gEnd = -1;
+  const closeGroup = () => { for (const g of group) g.n = lanes.length; group = []; lanes = []; };
+  for (const e of vis){
+    if (e.a >= gEnd) closeGroup();
+    let i = lanes.findIndex(end => end <= e.a); if (i < 0){ i = lanes.length; lanes.push(0); }
+    lanes[i] = e.b; e.lane = i; group.push(e); gEnd = Math.max(gEnd, e.b);
+  }
+  closeGroup();
+  const pct = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
+  let hours = '';
+  for (let h = 9; h <= 20; h++) hours += `<div class="tl-h" style="top:${pct(h*60)}%"><span>${h}</span></div>`;
+  const blocks = vis.map(e => {
+    const top = pct(e.a), hgt = pct(e.b) - top, lbl = e.s.note ? esc(e.s.note) : CAT_LBL[e.s.cat];
+    return `<div class="tl-ev ${e.s.cat}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
+      <b>${e.s.in}–${e.s.out}</b><span>${lbl}</span>
+      <button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></div>`;
+  }).join('');
+  const outside = fuera.length ? `<div class="tl-out"><small>Fuera de 9 a 20 h</small>${fuera.map(e => `<span class="tl-chip ${e.s.cat}">${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
+  let preview = '';
+  if (form.open){
+    const pi = parseTime(form.in) || last.in, po = parseTime(form.out) || last.out;
+    let a2 = toMin(pi), b2 = toMin(po); if (b2 <= a2) b2 += 1440;
+    if (b2 > TL0 && a2 < TL1) preview = `<div class="tl-sel ${form.cat}" id="tlPrev" style="top:${pct(a2)}%;height:${pct(b2)-pct(a2)}%"></div>`;
+  }
+  const formHTML = `
+    <div class="evform">
+      <div class="srow">
+        <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
+        <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
+        <div class="seg" role="group" aria-label="Tipo">
+          <button class="t" data-cat="trabajo" aria-pressed="${form.cat==='trabajo'}"><i></i>Trabajo</button>
+          <button class="r" data-cat="reemplazo" aria-pressed="${form.cat==='reemplazo'}"><i></i>Reemplazo</button>
+          <button class="p" data-cat="personal" aria-pressed="${form.cat==='personal'}" title="Turnos médicos, trámites y otras cosas: no suman horas ni plata"><i></i>Personal</button>
+        </div>
+        <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="Ej.: turno médico, reemplazo de Marta" maxlength="200" autocomplete="off"></div>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="cancelBtn">Cancelar</button>
+        <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':'Guardar'}</button>
+      </div>
+    </div>`;
   const ed = $('editor');
   ed.innerHTML = `
-    <button class="iconbtn sheet-close" id="sheetClose" aria-label="Cerrar">${ICON_X}</button>
+    <button class="iconbtn sheet-close" id="sheetClose" aria-label="Cerrar la agenda del día" title="Cerrar">${ICON_X}</button>
     <h2>${cap(DOWS[date.getDay()])} ${d} de ${MONTHS[m]}</h2>
-    ${list.length?`<ul class="items onlymob">${items}</ul>`:''}
-    <div class="newlbl">Nuevo turno</div>
-    <div class="srow">
-      <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
-      <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
-      <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="Ej.: turno médico, reemplazo de Marta" maxlength="200" autocomplete="off"></div>
-      <div class="seg" role="group" aria-label="Tipo de horas">
-        <button class="t" data-cat="trabajo" aria-pressed="${form.cat==='trabajo'}"><i></i>Trabajo</button>
-        <button class="r" data-cat="reemplazo" aria-pressed="${form.cat==='reemplazo'}"><i></i>Reemplazo</button>
-        <button class="p" data-cat="personal" aria-pressed="${form.cat==='personal'}" title="Turnos médicos, trámites y otras cosas: no suman horas ni plata"><i></i>Personal</button>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':'Guardar turno'}</button>
-    </div>
-    <div class="hint">Si dejás vacío, usa el horario en gris. Enter también guarda.</div>`;
-  if (focus){ const f = $('fIn'); f && f.focus(); }
+    <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
+    ${form.open ? formHTML : `<button class="addev" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuevo evento</button><p class="tlhint">o arrastrá sobre las horas para marcar el horario</p>`}
+    ${outside}
+    <div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div>`;
+  if (focus && form.open){ const f = $('fIn'); f && f.focus(); }
 }
 
 async function commit(){
@@ -768,7 +836,7 @@ async function commit(){
     if (error) throw error;
     days[k] = sortShifts([...cur, {...n, id:data.id}]);
     last = {in:n.in, out:n.out, cat:n.cat}; localStorage.setItem('misHoras.last', JSON.stringify(last));
-    form = {in:'', out:'', note:'', cat:n.cat};
+    form = {in:'', out:'', note:'', cat:n.cat, open:false};
     toast(`Guardado: ${n.in} a ${n.out}`);
   }catch(err){
     console.error(err); toast('No se pudo guardar. Revisá la conexión e intentá de nuevo.', true);
@@ -811,7 +879,52 @@ ed.addEventListener('click', e => {
   const dl = e.target.closest('[data-delid]');
   if (dl){ deleteShift(dl.dataset.delid); return; }
   if (e.target.closest('#saveBtn')) commit();
+  if (e.target.closest('#addBtn')){ form = {in:'', out:'', note:'', cat:last.cat, open:true}; renderEditor(true); }
+  if (e.target.closest('#cancelBtn')){ form.open = false; renderEditor(false); }
   if (e.target.closest('#sheetClose')) closeSheet();
+});
+// Arrastrar sobre las horas para crear un evento (como en una agenda)
+let drag = null;
+const tlMin = (tl, y) => { const r = tl.getBoundingClientRect(); const x = TL0 + (y - r.top) / r.height * (TL1 - TL0); return Math.min(TL1, Math.max(TL0, Math.round(x / 15) * 15)); };
+ed.addEventListener('pointerdown', e => {
+  const tl = e.target.closest('#tl'); if (!tl || e.target.closest('.tl-ev, .px') || e.button > 0) return;
+  e.preventDefault();
+  const m0 = Math.min(TL1 - 15, tlMin(tl, e.clientY));
+  drag = {tl, a: m0, b: m0, moved: false};
+  tl.setPointerCapture(e.pointerId);
+  drawDrag();
+});
+ed.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const b = tlMin(drag.tl, e.clientY);
+  if (b !== drag.b){ drag.b = b; drag.moved = true; drawDrag(); }
+});
+function drawDrag(){
+  const box = $('tlDrag'); if (!box || !drag) return;
+  let lo = Math.min(drag.a, drag.b), hi = Math.max(drag.a, drag.b); if (hi - lo < 15) hi = lo + 15;
+  box.hidden = false;
+  box.style.top = (lo - TL0) / (TL1 - TL0) * 100 + '%';
+  box.style.height = (hi - lo) / (TL1 - TL0) * 100 + '%';
+  box.textContent = `${hm(lo)} – ${hm(hi)}`;
+}
+function endDrag(){
+  if (!drag) return;
+  let lo = Math.min(drag.a, drag.b), hi = Math.max(drag.a, drag.b);
+  if (hi - lo < 15) hi = Math.min(lo + 60, 23*60 + 45);
+  drag = null;
+  form = {in: hm(lo), out: hm(hi), note:'', cat: (form && form.cat) || last.cat, open: true};
+  renderEditor(false);
+  const f = $('fNote'); if (f && !isMobile()) f.focus();
+}
+ed.addEventListener('pointerup', endDrag);
+ed.addEventListener('pointercancel', () => { drag = null; const b = $('tlDrag'); if (b) b.hidden = true; });
+// Al cambiar la hora a mano, se actualiza el recuadro de vista previa
+ed.addEventListener('change', e => {
+  if (e.target.id !== 'fIn' && e.target.id !== 'fOut') return;
+  const p = $('tlPrev'); if (!p) return;
+  let a = toMin(parseTime(form.in) || last.in), b = toMin(parseTime(form.out) || last.out); if (b <= a) b += 1440;
+  const pc = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
+  p.style.top = pc(a) + '%'; p.style.height = (pc(b) - pc(a)) + '%';
 });
 
 // ---------- calendar events ----------
