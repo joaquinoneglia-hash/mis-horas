@@ -62,7 +62,7 @@ const tools: Anthropic.Tool[] = [
         fecha: { type: "string", description: "AAAA-MM-DD" },
         entrada: { type: "string", description: "HH:MM 24 h" },
         salida: { type: "string", description: "HH:MM 24 h (si es menor que la entrada, termina al día siguiente)" },
-        tipo: { type: "string", enum: ["trabajo", "reemplazo", "personal"] },
+        tipo: { type: "string", description: "Uno de los tipos de la persona (ver la lista en las instrucciones)" },
         nota: { type: ["string", "null"], description: "Texto corto opcional, por ejemplo \"turno médico\" o \"reemplazo de Marta\"" },
         forzar: { type: "boolean", description: "true solo si la persona confirmó que quiere superponerlo" },
       },
@@ -81,7 +81,7 @@ const tools: Anthropic.Tool[] = [
         fecha: { type: ["string", "null"] },
         entrada: { type: ["string", "null"] },
         salida: { type: ["string", "null"] },
-        tipo: { type: ["string", "null"], description: "trabajo, reemplazo o personal" },
+        tipo: { type: ["string", "null"], description: "Uno de los tipos de la persona" },
       },
       required: ["id", "fecha", "entrada", "salida", "tipo"],
       additionalProperties: false,
@@ -101,7 +101,7 @@ const tools: Anthropic.Tool[] = [
   },
   {
     name: "resumen_mes",
-    description: "Horas y plata ganada de un mes, separadas en trabajo y reemplazo, con el valor por hora de ese mes.",
+    description: "Horas y plata ganada de un mes, separadas por cada tipo que se cobra, con el valor por hora de ese mes.",
     input_schema: {
       type: "object",
       properties: { mes: { type: "string", description: "AAAA-MM" } },
@@ -135,6 +135,26 @@ Deno.serve(async (req) => {
 
   let cambios = false;
 
+  // Los tipos de evento los define la persona en la app (nombre, color y si se cobra)
+  const { data: catRows } = await db.from("categories").select("key,name,paid").order("sort");
+  const cats = catRows?.length ? catRows : [
+    { key: "trabajo", name: "Trabajo", paid: true }, { key: "reemplazo", name: "Reemplazo", paid: true },
+    { key: "medico", name: "Médico", paid: false }, { key: "personal", name: "Personal", paid: false },
+  ];
+  const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const catKey = (t: unknown): string | null => {
+    if (typeof t !== "string" || !t.trim()) return null;
+    const c = cats.find((c) => c.key === t) ?? cats.find((c) => norm(c.name) === norm(t));
+    return c ? c.key : null;
+  };
+  const catName = (k: string) => cats.find((c) => c.key === k)?.name ?? k;
+  // si la nota nombra un tipo (por ejemplo "reemplazo de Marta"), ese es el tipo
+  const catFromText = (t: string) => {
+    const n = norm(t); let best: string | null = null, len = 0;
+    for (const c of cats) { const cn = norm(c.name); if (cn.length > 2 && n.includes(cn) && cn.length > len) { best = c.key; len = cn.length; } }
+    return best;
+  };
+
   async function solapes(fecha: string, desde: string, hasta: string, excluir?: string) {
     const prev = new Date(fecha + "T12:00:00"); prev.setDate(prev.getDate() - 1);
     const { data, error } = await db.from("shifts").select("id,day,start_time,end_time,cat,note")
@@ -145,7 +165,7 @@ Deno.serve(async (req) => {
       let [ts, te] = span(hhmm(t.start_time), hhmm(t.end_time));
       if (t.day !== fecha) { ts -= 1440; te -= 1440; }
       return ts < e && s < te;
-    }).map((t) => ({ id: t.id, fecha: t.day, entrada: hhmm(t.start_time), salida: hhmm(t.end_time), tipo: t.cat, nota: t.note || undefined }));
+    }).map((t) => ({ id: t.id, fecha: t.day, entrada: hhmm(t.start_time), salida: hhmm(t.end_time), tipo: catName(t.cat), nota: t.note || undefined }));
   }
 
   async function rateFor(ym: string) {
@@ -164,7 +184,7 @@ Deno.serve(async (req) => {
         return {
           turnos: (data ?? []).map((t) => ({
             id: t.id, fecha: t.day, dia: diaDe(t.day), entrada: hhmm(t.start_time), salida: hhmm(t.end_time),
-            tipo: t.cat, nota: t.note || undefined, duracion: fmtDur(dur(hhmm(t.start_time), hhmm(t.end_time))),
+            tipo: catName(t.cat), nota: t.note || undefined, duracion: fmtDur(dur(hhmm(t.start_time), hhmm(t.end_time))),
           })),
         };
       }
@@ -181,12 +201,16 @@ Deno.serve(async (req) => {
           const c = await solapes(fecha, entrada, salida);
           if (c.length) return { creado: false, motivo: "Se superpone con otro turno", conflictos: c };
         }
+        let nota = typeof input.nota === "string" ? input.nota.trim().slice(0, 200) : "";
+        let cat = catKey(tipo) ?? (cats.some((c) => c.key === "trabajo") ? "trabajo" : cats[0].key);
+        if (!nota && cat === "trabajo") nota = "Hospi";  // trabajo sin texto = hospital
+        cat = catFromText(nota) ?? cat;
         const { data, error } = await db.from("shifts")
-          .insert({ day: fecha, start_time: entrada, end_time: salida, cat: ["reemplazo", "personal"].includes(tipo as string) ? tipo : "trabajo", note: typeof input.nota === "string" && input.nota.trim() ? input.nota.trim().slice(0, 200) : null })
+          .insert({ day: fecha, start_time: entrada, end_time: salida, cat, note: nota || null })
           .select("id").single();
         if (error) throw error;
         cambios = true;
-        return { creado: true, id: data.id, fecha, dia: diaDe(fecha), entrada, salida, tipo };
+        return { creado: true, id: data.id, fecha, dia: diaDe(fecha), entrada, salida, tipo: catName(cat), nota: nota || undefined };
       }
       case "modificar_turno": {
         const { id } = input as Record<string, string>;
@@ -197,7 +221,7 @@ Deno.serve(async (req) => {
           day: okFecha(input.fecha) ? input.fecha as string : cur.day,
           start_time: okHora(input.entrada) ? input.entrada as string : hhmm(cur.start_time),
           end_time: okHora(input.salida) ? input.salida as string : hhmm(cur.end_time),
-          cat: ["trabajo", "reemplazo", "personal"].includes(input.tipo as string) ? input.tipo as string : cur.cat,
+          cat: catKey(input.tipo) ?? cur.cat,
         };
         const c = await solapes(n.day, n.start_time, n.end_time, id);
         const { error } = await db.from("shifts").update(n).eq("id", id);
@@ -205,8 +229,8 @@ Deno.serve(async (req) => {
         cambios = true;
         return {
           modificado: true,
-          antes: { fecha: cur.day, entrada: hhmm(cur.start_time), salida: hhmm(cur.end_time), tipo: cur.cat },
-          ahora: { fecha: n.day, dia: diaDe(n.day), entrada: n.start_time, salida: n.end_time, tipo: n.cat },
+          antes: { fecha: cur.day, entrada: hhmm(cur.start_time), salida: hhmm(cur.end_time), tipo: catName(cur.cat) },
+          ahora: { fecha: n.day, dia: diaDe(n.day), entrada: n.start_time, salida: n.end_time, tipo: catName(n.cat) },
           aviso: c.length ? { superpone_con: c } : undefined,
         };
       }
@@ -225,13 +249,17 @@ Deno.serve(async (req) => {
         const { data, error } = await db.from("shifts").select("start_time,end_time,cat")
           .gte("day", `${mes}-01`).lte("day", `${mes}-${String(fin).padStart(2, "0")}`);
         if (error) throw error;
-        let t = 0, r = 0;
-        for (const s of (data ?? []).filter((x) => x.cat !== "personal")) { const d = dur(hhmm(s.start_time), hhmm(s.end_time)); if (s.cat === "reemplazo") r += d; else t += d; }
+        const pagos = cats.filter((c) => c.paid), by: Record<string, number> = {};
+        let total = 0;
+        for (const s of data ?? []) {
+          if (!pagos.some((c) => c.key === s.cat)) continue;
+          const d = dur(hhmm(s.start_time), hhmm(s.end_time)); by[s.cat] = (by[s.cat] ?? 0) + d; total += d;
+        }
         const rate = await rateFor(mes);
         const plata = (min: number) => Math.round(min / 60 * rate * 100) / 100;
         return {
-          mes, horas_trabajo: fmtDur(t), horas_reemplazo: fmtDur(r), total_horas: fmtDur(t + r), valor_hora: rate,
-          ganado_trabajo: plata(t), ganado_reemplazo: plata(r), ganado_total: plata(t + r),
+          mes, valor_hora: rate, total_horas: fmtDur(total), ganado_total: plata(total),
+          por_tipo: pagos.map((c) => ({ tipo: c.name, horas: fmtDur(by[c.key] ?? 0), ganado: plata(by[c.key] ?? 0) })),
           aviso: rate ? undefined : "Falta cargar el valor por hora de ese mes: no se puede calcular lo ganado.",
         };
       }
@@ -242,7 +270,7 @@ Deno.serve(async (req) => {
   const system = `Sos el asistente de "Mis Horas", la agenda de turnos de trabajo de una señora mayor en Argentina.
 Hablale de vos, cálido y muy claro, en frases cortas: tus respuestas se leen en voz alta.
 Nunca uses listas con viñetas, markdown, emojis ni ids. Decí los días como "el jueves 10" y las horas como "de 8 a 16" o "de 8 y media a 17".
-Hay tres tipos: trabajo y reemplazo (se cobran igual) y personal (turnos médicos, trámites, cumpleaños y otras cosas que no son trabajo: no suman horas ni plata). Si es claramente algo personal, usá personal y poné en la nota qué es; si no dice el tipo y es trabajo, es trabajo.
+Los tipos de evento que usa son: ${cats.map((c) => `${c.name} (${c.paid ? "se cobra" : "no suma horas ni plata"})`).join(", ")}. En la herramienta pasá el tipo con ese mismo nombre. Si no dice el tipo y es trabajo, usá el primero que se cobra; si es claramente algo personal o médico, usá el tipo que corresponda y poné en la nota qué es.
 Hoy es ${diaDe(hoy)} ${hoy}${hora ? `, son las ${hora}` : ""}. Interpretá "mañana", "el viernes", "la semana que viene" a partir de hoy; un día de la semana sin más datos es el próximo.
 "A la mañana" es 06:00 a 12:00, "a la tarde" 12:00 a 20:00, "a la noche" 20:00 a 23:59.
 Usá las herramientas para todo dato de la agenda; nunca inventes turnos.
