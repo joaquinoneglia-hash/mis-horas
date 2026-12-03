@@ -302,6 +302,8 @@ body.sheet .fab{display:none}
 .dcol{display:flex;flex-direction:column;min-height:0}
 .dform .newlbl{margin-top:0}
 .dform .actions{margin-top:12px}
+.dform .addrow .primary{height:52px;font-size:17px;background:oklch(52% .15 150);box-shadow:0 6px 16px -8px oklch(45% .15 150/.6)}
+.dform .addrow .primary:hover{background:oklch(47% .15 150)}
 .dform .hint{display:block!important}
 .dhol{display:inline-block;margin-top:4px;font-size:13px;font-weight:650;color:oklch(48% .17 25);background:oklch(96% .03 25);padding:2px 8px;border-radius:6px}
 .dhol.fest{color:var(--accent);background:var(--accent-soft)}
@@ -581,6 +583,8 @@ td.warn{color:var(--danger);font-weight:600}
 .day:hover{background:oklch(98.4% .0009 260)}
 .day.out{background:oklch(98.6% .0006 260)}
 .day.sel{background:oklch(97.4% .0042 260);box-shadow:none}
+/* día elegido en la vista mes: borde verde bien visible */
+.grid:not(.week) .day.sel{background:oklch(97% .035 150);box-shadow:inset 0 0 0 3px oklch(58% .16 150);border-radius:6px;position:relative;z-index:1}
 .dtop{flex-direction:row;align-items:center;justify-content:flex-end;gap:4px;min-width:0;margin:0 -5px 4px;padding:0 5px 4px}
 .num{margin:0;width:30px;height:30px;font-size:15px;font-weight:500;color:oklch(25% .0030 260)}
 .day.past:not(.has) .num{color:oklch(55% .0018 260)}
@@ -1552,8 +1556,8 @@ function renderEditor(focus){
       <div class="catlbl"><span>Tipo</span><button class="linkbtn" id="catEditBtn">${catEdit ? 'Listo' : 'Editar tipos'}</button></div>
       ${catListHTML()}
       ${repHTML()}
-      ${form.id && form.delAsk ? `<div class="actions delask"><span>¿Borrar?</span><button class="secondary delbtn" id="delOne">Solo este</button><button class="secondary delbtn" id="delNext">Este y los que siguen</button><button class="secondary" id="delNo">No</button></div>` : form.id ? `<div class="actions"><button class="secondary delbtn" id="delBtn">Borrar turno</button><span class="autosave">Se guarda solo</span><button class="secondary" id="doneBtn">Listo</button></div>` : ''}
-      <p class="hint">${form.id ? 'Los cambios se guardan solos. <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.' : (form.in && form.out ? 'Elegí el tipo o escribí una nota y se guarda solo. <kbd>Esc</kbd> lo descarta.' : 'Arrastrá sobre las horas para crear un turno, o tocá uno para cambiarlo.')}</p>
+      ${form.id && form.delAsk ? `<div class="actions delask"><span>¿Borrar?</span><button class="secondary delbtn" id="delOne">Solo este</button><button class="secondary delbtn" id="delNext">Este y los que siguen</button><button class="secondary" id="delNo">No</button></div>` : form.id ? `<div class="actions"><button class="secondary delbtn" id="delBtn">Borrar turno</button><span class="autosave">Se guarda solo</span><button class="secondary" id="doneBtn">Listo</button></div>` : form.ask ? '' : `<div class="actions addrow"><button class="primary" id="addEvBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar</button></div>`}
+      <p class="hint">${form.id ? 'Los cambios se guardan solos. <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.' : (form.in && form.out ? 'Elegí el tipo y tocá <b>Agregar</b>. <kbd>Esc</kbd> lo descarta.' : 'Arrastrá sobre las horas para crear un turno, o tocá uno para cambiarlo.')}</p>
     </div>`;
   const ed = $('editor');
   ed.innerHTML = `
@@ -1660,7 +1664,8 @@ function refresh(){
 }
 function markDirty(){ if (!form) return; form.dirty = true; form.k ||= keyOf(sel.y, sel.m, sel.d); }
 let saveT = null, pend = null, saveQ = Promise.resolve();
-function queueSave(delay){ if (pend && pend !== form) flushSave(); pend = form; clearTimeout(saveT); saveT = setTimeout(flushSave, delay); }
+// un evento nuevo NO se guarda solo: se agrega recién con el botón "Agregar" (los ya guardados sí se guardan solos)
+function queueSave(delay){ if (form && !form.id && !form.go) return; if (pend && pend !== form) flushSave(); pend = form; clearTimeout(saveT); saveT = setTimeout(flushSave, delay); }
 function flushSave(){ clearTimeout(saveT); saveT = null; const f = pend; pend = null; if (!f) return saveQ; return saveQ = saveQ.then(() => saveForm(f)).catch(console.error); }
 async function saveForm(f){
   if (!f || !f.dirty) return;
@@ -1697,10 +1702,11 @@ async function saveForm(f){
 // Enter: guarda ya y deja el formulario listo para otro turno
 async function commit(){
   if (!form) return;
-  if (!form.id && !form.in.trim() && !form.out.trim()){ form.in = last.in; form.out = last.out; }
   if (!parseTime(form.in) || !parseTime(form.out)){ $('fIn')?.classList.toggle('bad', !parseTime(form.in)); $('fOut')?.classList.toggle('bad', !parseTime(form.out)); toast('Revisá la entrada y la salida', true); return; }
+  const isNew = !form.id; form.go = true;
   markDirty(); queueSave(0); await flushSave();
-  form = blankForm(); renderEditor(false);
+  form = blankForm(); renderCal(); renderEditor(false);
+  if (isNew) toast('Evento agregado');
 }
 async function undo(){
   await flushSave();
@@ -1785,6 +1791,7 @@ ed.addEventListener('click', e => {
   if (e.target.closest('#delNext')){ const id = form.id; flushSave().then(() => deleteFollowing(id)); return; }
   const sc = e.target.closest('[data-scope]');
   if (sc){ form.scope = sc.dataset.scope; renderEditor(false); if (form.scope === 'next'){ const cur = findShift(form.id); if (cur){ flushSave().then(async () => { await applyFollowing(cur.s, cur.k); refresh(); }); } } return; }
+  if (e.target.closest('#addEvBtn')){ commit(); return; }
   if (e.target.closest('#doneBtn')){ flushSave().then(() => { form = blankForm(); renderEditor(false); }); return; }
   const ev = e.target.closest('.tl-ev[data-eid]'); if (ev && !e.target.closest('.px')){ if (justMoved) return; editShift(ev.dataset.eid); return; }
   if (e.target.closest('#sheetClose')) closeSheet();
@@ -2439,7 +2446,7 @@ function askBanner(k){
   return `<div class="qline ${v.free ? 'free' : 'busy'}" title="${esc(v.txt)}"><b>${v.free ? 'Libre' : 'Ocupada'}</b><button class="qno" id="qNo">Descartar</button>${form.in && form.out ? `<button class="qadd" id="qAdd">${v.free ? 'Agregar' : 'Agregar igual'}</button>` : ''}</div>`;
 }
 $('editor').addEventListener('click', e => {
-  if (e.target.closest('#qAdd')){ form.ask = false; markDirty(); queueSave(0); return; }
+  if (e.target.closest('#qAdd')){ form.ask = false; commit(); return; }
   if (e.target.closest('#qNo')){ form = blankForm(); renderCal(); renderEditor(false); if (isMobile()) closeSheet(); }
 });
 $('fabAsk').onclick = askNow;
@@ -2615,7 +2622,7 @@ function voiceToForm(t){
   }
   if (p.hasTime && !p.wholeDay){ form.in = hhmm(p.inn); form.out = hhmm(p.out); }
   const ck = catFromText(t); if (ck) form.cat = ck;
-  const save = form.id || (ck && form.in && form.out);  // si dijo el tipo ("reemplazo"), ya se guarda
+  const save = form.id;  // uno nuevo se agrega con el botón
   if (save){ markDirty(); queueSave(300); }
   renderEditor(false);
   const h = $('dHeard'); if (h){ h.hidden = false; h.textContent = `“${t}”`; }
@@ -2688,7 +2695,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 45;
+const APP_V = 46;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
