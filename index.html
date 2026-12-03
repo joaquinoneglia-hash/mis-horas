@@ -2,10 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f7f6fc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis Horas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Mis Horas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -700,6 +701,84 @@ td.warn{color:var(--danger);font-weight:600}
   .tl-ev .px{display:grid}
 }
 </style>
+<style>
+/* ---------- v30: preguntar / agregar, semana, pestañas, actualizar ---------- */
+.mnav{display:flex;align-items:center;gap:10px;min-width:0}
+.mnav .mtitle{margin:0 4px}
+.wkmap{display:flex;align-items:center;gap:10px;margin:-4px 0 10px;min-width:0}
+.wkmap[hidden]{display:none}
+.wkm{font-weight:650;font-size:14px;color:var(--ink)}
+.wkn{font-size:13px;color:var(--muted);white-space:nowrap}
+.wkcs{display:flex;gap:4px;min-width:0}
+.wkc{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:8px;height:28px;padding:0 10px;font-size:13px;font-weight:550;white-space:nowrap;position:relative;font-variant-numeric:tabular-nums}
+.wkc:hover{background:var(--sunk);color:var(--ink)}
+.wkc.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wkc.hoy::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--danger)}
+.askbtn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);box-shadow:none}
+.askbtn.alt:hover{background:var(--sunk)}
+.fabs{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.fabs .fab{position:static}
+.fab.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
+body.sheet .fabs{display:none}
+.chat:not(.on){visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+.verdict{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);animation:pop .3s var(--ease)}
+.verdict b{font:650 22px/1.1 var(--font-d);display:flex;align-items:center;gap:8px}
+.verdict b::before{content:"";width:12px;height:12px;border-radius:50%;background:currentColor}
+.verdict span{font-size:17px;line-height:1.4;color:var(--ink)}
+.verdict.free{background:oklch(96% .03 150);border-color:oklch(88% .06 150)}
+.verdict.free b{color:oklch(45% .13 150)}
+.verdict.busy{background:oklch(96% .025 25);border-color:oklch(88% .06 25)}
+.verdict.busy b{color:oklch(50% .17 25)}
+.asform{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.asq{margin:4px 0 0;font-size:18px;font-weight:650}
+.asform label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.asform input,.asform select{height:48px;border:1px solid var(--line-strong);border-radius:12px;padding:0 12px;font-size:17px;background:var(--surface);color:var(--ink);font-family:inherit;min-width:0;width:100%}
+.asform input:focus,.asform select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px oklch(50% .006 260/.2)}
+.astimes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.asbtns{display:flex;gap:10px;margin-top:4px}
+.asadd{flex:1;height:52px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:17px;font-weight:650}
+.asadd:hover{background:var(--accent-hover)}
+.asadd:disabled{opacity:.6}
+.asno{height:52px;padding:0 18px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);font-size:16px;font-weight:600;color:var(--ink-2)}
+.updbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:14px;background:var(--accent);color:#fff;font-size:15px;font-weight:550;box-shadow:var(--shadow-lg);white-space:nowrap}
+.updbar[hidden]{display:none}
+.updbar button{border:0;border-radius:10px;background:#fff;color:var(--accent);font-weight:700;font-size:15px;height:34px;padding:0 14px}
+@media (min-width:981px){
+  .mhead,.yhead{display:flex}
+  .mhead .mnav,.yhead .mnav{flex:1 1 0}
+  .mhead .legend,.yhead .legend{display:none}
+  .mhead .tabs,.yhead .tabs{margin:0 0 0 auto!important;flex:none;padding:3px;border-radius:12px}
+  .tab{padding:7px 20px;font-size:16px;border-radius:9px;font-weight:600}
+  .askbtn svg{width:16px;height:16px}
+}
+@media (max-width:980px){
+  .mnav{flex:1 1 auto}
+  .mnav .mtitle{flex:1 1 auto}
+  .hspace{display:none!important}
+}
+@media (max-width:760px){
+  html,body{overscroll-behavior:none;touch-action:pan-x pan-y;position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+  .cal-layout{padding-top:calc(12px + env(safe-area-inset-top))!important}
+  .mhead #todayBtn{display:inline-flex;align-items:center;flex:none;height:32px;padding:0 7px;font-size:13.5px;font-weight:600;border-radius:9px;order:0}
+  .mnav{gap:2px!important}
+  .mhead .iconbtn{width:30px!important}
+  .mhead .tab{padding:6px 6px!important;font-size:12.5px!important}
+  .mhead,.yhead{gap:3px!important}
+  .mtitle .mshort + span{display:none}
+  .mtitle.wk{font-size:15px!important;letter-spacing:-.03em}
+  .mnav{gap:4px}
+  .mnav .mtitle{margin:0 2px 0 4px}
+  .wkmap{margin:0 2px 6px;gap:6px}
+  .wkm{display:none}
+  .wkn{display:none}
+  .wkcs{flex:1}
+  .wkc{flex:1;padding:0 2px;font-size:12px;height:26px;border-radius:7px}
+  .fabs{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));gap:10px}
+  .fabs .fab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0}
+  .fab span{display:none}
+  .updbar{font-size:14px;max-width:calc(100% - 20px)}
+}
+</style>
 <style id="catStyle"></style>
 </head>
 <body>
@@ -728,6 +807,7 @@ td.warn{color:var(--danger);font-weight:600}
     Mis Horas
   </div>
   <button class="askbtn" id="askBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Preguntar</button>
+  <button class="askbtn alt" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar evento</button>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-view="cal" data-mode="month">Mes</button>
     <button class="tab" role="tab" aria-selected="false" data-view="cal" data-mode="week">Semana</button>
@@ -746,12 +826,15 @@ td.warn{color:var(--danger);font-weight:600}
   <div class="cal-layout">
     <section>
       <div class="mhead">
-        <h1 class="mtitle" id="mtitle"></h1>
+        <div class="mnav">
         <button class="iconbtn" id="prev" title="Mes anterior" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="iconbtn" id="next" title="Mes siguiente" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        <h1 class="mtitle" id="mtitle"></h1>
         <button class="ghost" id="todayBtn">Hoy</button>
+        </div>
         <div class="legend" id="legend"></div>
       </div>
+      <div class="wkmap" id="wkmap" hidden></div>
       <div class="cal">
         <div class="dow"><div><span class="l">lunes</span><span class="s">L</span></div><div><span class="l">martes</span><span class="s">M</span></div><div><span class="l">miércoles</span><span class="s">M</span></div><div><span class="l">jueves</span><span class="s">J</span></div><div><span class="l">viernes</span><span class="s">V</span></div><div><span class="l">sábado</span><span class="s">S</span></div><div><span class="l">domingo</span><span class="s">D</span></div></div>
         <div class="grid" id="grid"></div>
@@ -767,9 +850,12 @@ td.warn{color:var(--danger);font-weight:600}
 <main id="v-stats" class="view">
   <div class="stats">
     <div class="yhead">
-      <h1 class="mtitle" id="rtitle"></h1>
+      <div class="mnav">
       <button class="iconbtn" id="rprev" title="Año anterior" aria-label="Año anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button class="iconbtn" id="rnext" title="Año siguiente" aria-label="Año siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      <h1 class="mtitle" id="rtitle"></h1>
+      </div>
+      <div class="legend hspace" aria-hidden="true"></div>
     </div>
 
     <section class="panel ryear" aria-label="Resumen del año">
@@ -791,21 +877,21 @@ td.warn{color:var(--danger);font-weight:600}
   </div>
 </main>
 
-<button class="fab" id="fab" aria-label="Hablar con el asistente">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
-  Preguntar
-</button>
+<div class="fabs">
+  <button class="fab alt" id="fabAdd" aria-label="Agregar evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar</span></button>
+  <button class="fab" id="fabAsk" aria-label="Preguntar si estoy libre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Preguntar</span></button>
+</div>
 <div class="scrim" id="scrim"></div>
 <section class="chat" id="chat" aria-label="Asistente" aria-hidden="true">
   <header>
-    <h2>Asistente</h2>
+    <h2 id="asTitle">Preguntar</h2>
     <button class="voicetog" id="voiceTog" aria-pressed="true" title="Leer las respuestas en voz alta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Voz</span></button>
     <button class="iconbtn" id="chatClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
   <div class="msgs" id="msgs"></div>
   <div class="composer">
-    <button class="mic" id="mic" aria-label="Tocá y hablá"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-    <div class="miclbl" id="micLbl">Tocá y hablá</div>
+    <button class="mic" id="mic" aria-label="Tocá para hablar y tocá de nuevo para terminar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+    <div class="miclbl" id="micLbl">Tocá para hablar</div>
     <form class="typebox" id="typeForm">
       <input id="typeIn" placeholder="O escribí acá…" autocomplete="off" enterkeyhint="send">
       <button class="send" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -813,6 +899,8 @@ td.warn{color:var(--danger);font-weight:600}
   </div>
 </section>
 </div>
+
+<div class="updbar" id="updBar" role="status" hidden><span>Hay una versión nueva</span><button id="updBtn">Actualizar</button></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></div>
 
@@ -968,7 +1056,19 @@ function renderCal(dir){
     for (let i=0;i<7;i++){ const t = new Date(sel.y, sel.m, sel.d - off + i); cells.push({y:t.getFullYear(), m:t.getMonth(), d:t.getDate()}); }
     const a = cells[0], z = cells[6];
     $('mtitle').innerHTML = `${a.d}${a.m !== z.m ? `<span class="wm1"> ${SM(a.m)}</span>` : ''}–${z.d} ${SM(z.m)} <span class="wy">${z.y}</span>`;
-  } else {
+    // en qué semana del mes está parada
+    const lead = (new Date(sel.y, sel.m, 1).getDay()+6)%7, nw = Math.ceil((lead + new Date(sel.y, sel.m+1, 0).getDate())/7), cur = Math.floor((lead + sel.d - 1)/7);
+    const tk = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+    let wk = '';
+    for (let w = 0; w < nw; w++){
+      const s0 = new Date(sel.y, sel.m, 1 - lead + 7*w), s1 = new Date(sel.y, sel.m, 7 - lead + 7*w), go = w === 0 ? new Date(sel.y, sel.m, 1) : s0;
+      let hoy = false; for (let i = 0; i < 7; i++){ const t = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate()+i); if (keyOf(t.getFullYear(), t.getMonth(), t.getDate()) === tk) hoy = true; }
+      wk += `<button class="wkc${w === cur ? ' on' : ''}${hoy ? ' hoy' : ''}" data-y="${go.getFullYear()}" data-m="${go.getMonth()}" data-d="${go.getDate()}" aria-label="Semana del ${s0.getDate()} al ${s1.getDate()}"${w === cur ? ' aria-current="true"' : ''}>${s0.getDate()}–${s1.getDate()}</button>`;
+    }
+    $('wkmap').innerHTML = `<span class="wkm">${cap(MONTHS[sel.m])}</span><div class="wkcs">${wk}</div><span class="wkn">Semana ${cur+1} de ${nw}</span>`;
+  }
+  $('wkmap').hidden = calMode !== 'week';
+  if (calMode !== 'week'){
     $('mtitle').innerHTML = `<span class="mlong">${cap(MONTHS[M])}</span><span class="mshort">${SM(M)}</span> <span>${Y}</span>`;
     const lead = (new Date(Y,M,1).getDay()+6)%7, dim = new Date(Y,M+1,0).getDate(), n = Math.ceil((lead+dim)/7)*7;
     for (let i=0;i<n;i++){ const d = i-lead+1; cells.push(d<1||d>dim ? null : {y:Y, m:M, d}); }
@@ -1435,6 +1535,7 @@ function goMonth(delta){
 $('grid').addEventListener('keydown', e => { const b = e.target.closest('.day[data-d]'); if (b && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openDay(+b.dataset.y,+b.dataset.m,+b.dataset.d,true,true); } });
 const stepCal = n => { if (calMode === 'week'){ const t = new Date(sel.y, sel.m, sel.d + 7*n); openDay(t.getFullYear(), t.getMonth(), t.getDate(), false); } else goMonth(n); };
 $('prev').onclick = () => stepCal(-1);
+$('wkmap').onclick = e => { const b = e.target.closest('.wkc'); if (b) openDay(+b.dataset.y, +b.dataset.m, +b.dataset.d, false); };
 $('next').onclick = () => stepCal(1);
 $('todayBtn').onclick = () => openDay(now.getFullYear(), now.getMonth(), now.getDate());
 $('mtitle').onclick = () => { if (isMobile()) openDay(now.getFullYear(), now.getMonth(), now.getDate(), false); };
@@ -1525,7 +1626,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if (t.dataset
 function placeTabs(v){
   const nav = document.querySelector('nav.tabs');
   const host = document.querySelector(v === 'stats' ? '.yhead' : '.mhead');
-  host.insertBefore(nav, host.querySelector('.legend'));
+  host.insertBefore(nav, host.querySelector('.legend'));  // queda en el medio: .mnav y .legend ocupan lo mismo a cada lado
 }
 placeTabs('cal');
 document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === 'cal' && t.dataset.mode === calMode));
@@ -1611,68 +1712,180 @@ $('exportBtn').onclick = () => {
 };
 $('logoutBtn').onclick = async () => { if (confirm('¿Cerrar la sesión en este equipo?')){ await sb.auth.signOut(); location.reload(); } };
 
-// ---------- asistente ----------
+// ---------- asistente (sin IA: entiende día y horario y se fija en el calendario) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let chatLog = [];
 let speakOn = localStorage.getItem('misHoras.voz') !== 'no';
-let rec = null, recording = false, busy = false;
-const SUGG = ['¿Tengo libre el viernes a la tarde?', '¿Qué tengo esta semana?', 'Agendá mañana de 8 a 16', '¿Cuánto llevo ganado este mes?'];
+let rec = null, recording = false, wantStop = false;
+let as = null; // {mode, heard, k, in, out, cat, note, hasTime, period}
 
-function openChat(){
+const NUMW = {primero:1,uno:1,una:1,un:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiuna:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30};
+const MONTHS_N = MONTHS.map(m => m.replace('septiembre','(?:septiembre|setiembre)'));
+const DOWS_N = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+const hhmm = m => `${pad(Math.floor(m/60) % 24)}:${pad(m % 60)}`;
+
+// "¿tengo libre el viernes de 8 a 2?" → {k:'2026-12-04', in:'08:00', out:'14:00'}
+function parseAsk(raw){
+  const today = new Date(); today.setHours(0,0,0,0);
+  let t = ' ' + raw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿?¡!,.;]/g, m => m === '.' ? '.' : ' ') + ' ';
+  t = t.replace(/treinta y (uno|una)/g, '31').replace(/\b([a-z]+)\b/g, w => NUMW[w] != null ? String(NUMW[w]) : w);
+  t = t.replace(/(\d{1,2})[.:](\d{2})\b/g, '$1:$2').replace(/(\d{1,2})\s*y\s*media\b/g, '$1:30').replace(/(\d{1,2})\s*y\s*cuarto\b/g, '$1:15').replace(/(\d{1,2})\s*menos\s*cuarto\b/g, (_, h) => `${+h - 1}:45`);
+  t = t.replace(/(\d)\s*(?:hs|h|horas|hrs)\b/g, '$1').replace(/\b(?:a|por|de|en) la manana\b/g, ' pmanana ');
+  let date = null;
+  const at = (n) => { const d = new Date(today); d.setDate(d.getDate() + n); return d; };
+  let m;
+  if ((m = t.match(/\b(\d{1,2})\s*(?:de|del)?\s*(MONTHS)\b/.source.replace('MONTHS', MONTHS_N.join('|'))))){
+    const d = +m[1], mo = MONTHS_N.findIndex(x => new RegExp('^' + x + '$').test(m[2]));
+    let dt = new Date(today.getFullYear(), mo, d); if (dt < at(-31)) dt = new Date(today.getFullYear() + 1, mo, d);
+    date = dt; t = t.replace(m[0], ' ');
+  } else if ((m = t.match(/\b(\d{1,2})\/(\d{1,2})\b/))){
+    let dt = new Date(today.getFullYear(), +m[2] - 1, +m[1]); if (dt < at(-31)) dt.setFullYear(dt.getFullYear() + 1);
+    date = dt; t = t.replace(m[0], ' ');
+  } else if (/pasado\s+manana/.test(t)){ date = at(2); t = t.replace(/pasado\s+manana/, ' '); }
+  else if (/\bhoy\b/.test(t)){ date = at(0); t = t.replace(/\bhoy\b/, ' '); }
+  else if (/\bmanana\b/.test(t)){ date = at(1); t = t.replace(/\bmanana\b/, ' '); }
+  else if ((m = t.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/))){
+    let diff = (DOWS_N.indexOf(m[1]) - today.getDay() + 7) % 7;
+    if (diff === 0 && /proximo|que viene|siguiente/.test(t)) diff = 7;
+    if (/semana que viene|proxima semana/.test(t) && diff < 7 && diff <= (7 - today.getDay()) % 7) diff += 7;
+    date = at(diff); t = t.replace(m[0], ' ');
+  } else if ((m = t.match(/\b(?:el|dia)\s+(\d{1,2})\b(?!\s*:)/))){
+    const d = +m[1]; let dt = new Date(today.getFullYear(), today.getMonth(), d);
+    if (d < today.getDate()) dt = new Date(today.getFullYear(), today.getMonth() + 1, d);
+    date = dt; t = t.replace(m[0], ' ');
+  }
+  // momento del día
+  const period = /\bmediodia\b/.test(t) ? 'mediodia' : /\bnoche\b/.test(t) ? 'noche' : /\btarde\b/.test(t) ? 'tarde' : /\bpmanana\b/.test(t) ? 'manana' : /todo el dia|dia entero/.test(t) ? 'dia' : null;
+  const hm = (h, mi) => ({h: +h, m: +(mi || 0)});
+  let a = null, b = null;
+  if ((m = t.match(/(?:de|desde|entre)?\s*(?:las?\s*)?(\d{1,2})(?::(\d{2}))?\s*(?:a|hasta|y|al?)\s*(?:las?\s*)?(\d{1,2})(?::(\d{2}))?\b/))){ a = hm(m[1], m[2]); b = hm(m[3], m[4]); }
+  else if ((m = t.match(/(?:a|desde)\s*las?\s*(\d{1,2})(?::(\d{2}))?\b/) || t.match(/\b(\d{1,2}):(\d{2})\b/))){ a = hm(m[1], m[2]); }
+  const pm = period === 'tarde' || period === 'noche';
+  // sin "de la tarde": de 1 a 6 se entiende a la tarde (los turnos arrancan desde las 7)
+  const toPm = x => x.h < 12 && (pm || (x.h <= 6 && period !== 'manana'));
+  if (b && toPm(b)) b.h += 12;
+  if (a && toPm(a) && (!b || pm || a.h + 12 < b.h)) a.h += 12;
+  let inn = null, out = null;
+  const ok = x => x && x.h <= 24 && x.m < 60;
+  if (ok(a)){ inn = Math.min(a.h * 60 + a.m, 1439); out = ok(b) ? b.h * 60 + b.m : inn + Math.max(60, Math.min(720, toMin(last.out) - toMin(last.in) || 60)); }
+  else if (period){ [inn, out] = {manana:[480, 720], mediodia:[720, 840], tarde:[780, 1140], noche:[1140, 1380], dia:[0, 1440]}[period]; }
+  return { date, inn, out, hasTime: inn != null, wholeDay: period === 'dia' };
+}
+
+function overlaps(k, a, b){
+  const span = x => { const c = toMin(x.in); let d = toMin(x.out); if (d <= c) d += 1440; return [c, d]; };
+  return (days[k] || []).filter(x => { const [c, d] = span(x); return a < d && c < b; });
+}
+const dayName = k => { const [y, m, d] = k.split('-').map(Number), dt = new Date(y, m - 1, d), t = new Date(); t.setHours(0,0,0,0);
+  const diff = Math.round((dt - t) / 864e5), base = `${DOWS[dt.getDay()]} ${d} de ${MONTHS[m - 1]}`;
+  return diff === 0 ? `hoy, ${base}` : diff === 1 ? `mañana, ${base}` : `el ${base}`; };
+const rangeTxt = (a, b) => `de ${shortT(a)} a ${shortT(b)}`;
+const evTxt = x => `${x.note || catOf(x.cat).name} ${rangeTxt(x.in, x.out)}`;
+
+function openAs(mode){
+  speechSynthesis.cancel();
+  const k = keyOf(sel.y, sel.m, sel.d);
+  as = {mode, heard:'', k: mode === 'add' ? k : null, in: last.in, out: last.out, cat: last.cat || cats[0].key, note:'', hasTime: mode === 'add'};
+  $('asTitle').textContent = mode === 'add' ? 'Agregar evento' : 'Preguntar';
   $('chat').classList.add('on'); $('chat').setAttribute('aria-hidden','false'); $('scrim').classList.add('on');
-  if (!chatLog.length) renderMsgs();
-  if (!isMobile()) $('typeIn').focus();
+  renderAs();
 }
 function closeChat(){
   $('chat').classList.remove('on'); $('chat').setAttribute('aria-hidden','true');
   if (!$('editor').classList.contains('open')) $('scrim').classList.remove('on');
-  stopRec(); speechSynthesis.cancel();
+  wantStop = true; if (rec && recording) rec.abort();
+  speechSynthesis.cancel();
 }
-$('fab').onclick = openChat;
-$('askBtn').onclick = openChat;
+$('fabAsk').onclick = () => openAs('ask');
+$('fabAdd').onclick = () => openAs('add');
+$('askBtn').onclick = () => openAs('ask');
+$('addBtn').onclick = () => openAs('add');
 $('chatClose').onclick = closeChat;
 $('scrim').onclick = () => { closeChat(); closeSheet(); };
 
 function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function renderMsgs(){
-  const box = $('msgs');
-  if (!chatLog.length){
-    box.innerHTML = `<p class="intro">Preguntame por tus horarios o pedime que agende, mueva o borre un turno. Podés hablarme con el micrófono.</p>
-      <div class="chips">${SUGG.map(s=>`<button class="chip">${s}</button>`).join('')}</div>`;
-    return;
-  }
-  box.innerHTML = chatLog.map(m => `<div class="bub ${m.rol==='usuario'?'me':'bot'}">${esc(m.texto)}</div>`).join('')
-    + (busy ? '<div class="bub bot typing" aria-label="Pensando"><span></span><span></span><span></span></div>' : '');
-  box.scrollTop = box.scrollHeight;
-}
-$('msgs').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) ask(c.textContent); });
+const EXAMPLES = ['¿Tengo libre el viernes de 8 a 14?', '¿Estoy libre mañana a la tarde?', '¿Qué tengo el 20 de diciembre?'];
 
-async function ask(text){
-  text = text.trim(); if (!text || busy) return;
-  speechSynthesis.cancel();
-  chatLog.push({rol:'usuario', texto:text});
-  busy = true; renderMsgs();
-  let reply;
-  try{
-    const d = new Date();
-    const { data, error } = await sb.functions.invoke('asistente', { body: {
-      historial: chatLog.slice(-12),
-      hoy: keyOf(d.getFullYear(), d.getMonth(), d.getDate()),
-      hora: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-    }});
-    if (error) throw error;
-    reply = data.respuesta || data.error || 'No entendí, ¿me lo repetís?';
-    if (data.cambios){ await loadAll(); openDay(sel.y, sel.m, sel.d, false); }
-  }catch(err){
-    console.error(err);
-    reply = 'No me pude conectar. Fijate que haya internet y probá de nuevo.';
+// texto que dice si está libre u ocupado
+function verdict(){
+  if (!as.k) return null;
+  if (!as.hasTime){
+    const l = days[as.k] || [];
+    return l.length ? {free:false, txt:`${cap(dayName(as.k))} tenés ${l.map(evTxt).join(', ')}.`} : {free:true, txt:`${cap(dayName(as.k))} no tenés nada. Estás libre.`};
   }
-  busy = false;
-  chatLog.push({rol:'asistente', texto:reply});
-  renderMsgs();
-  speak(reply);
+  let a = toMin(as.in), b = toMin(as.out); if (b <= a) b += 1440;
+  const hit = overlaps(as.k, a, b);
+  const when = `${cap(dayName(as.k))} ${rangeTxt(as.in, as.out)}`;
+  return hit.length ? {free:false, txt:`${when} no estás libre: tenés ${hit.map(evTxt).join(', ')}.`} : {free:true, txt:`${when} estás libre.`};
 }
-$('typeForm').addEventListener('submit', e => { e.preventDefault(); const v = $('typeIn').value; $('typeIn').value=''; ask(v); });
+
+function renderAs(){
+  const box = $('msgs'), v = verdict();
+  let h = '';
+  if (as.heard) h += `<div class="bub me">${esc(as.heard)}</div>`;
+  if (as.mode === 'ask' && !as.k){
+    h += as.heard
+      ? `<div class="bub bot">No entendí qué día. Probá decir, por ejemplo, “el viernes de 8 a 14”.</div>`
+      : `<p class="intro">Tocá el micrófono, preguntá y volvé a tocarlo cuando termines. Por ejemplo:</p><div class="chips">${EXAMPLES.map(s=>`<button class="chip">${s}</button>`).join('')}</div>`;
+  }
+  if (as.k){
+    if (as.mode === 'ask' || as.heard) h += `<div class="verdict ${v.free ? 'free' : 'busy'}" id="asVerdict"><b>${v.free ? 'Libre' : 'Ocupada'}</b><span>${esc(v.txt)}</span></div>`;
+    else h += `<p class="intro">Decí el día y el horario con el micrófono, o completalo acá abajo.</p>`;
+    h += `<form class="asform" id="asForm">
+      ${as.mode === 'ask' ? '<p class="asq">¿Querés agregar un evento?</p>' : ''}
+      <label class="asday">Día<input type="date" id="asDay" value="${as.k}" required></label>
+      <div class="astimes"><label>Entra<input type="time" id="asIn" value="${as.in}" required step="900"></label><label>Sale<input type="time" id="asOut" value="${as.out}" required step="900"></label></div>
+      <label>Tipo<select id="asCat">${cats.map(c => `<option value="${c.key}"${c.key === as.cat ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Nota<input id="asNote" value="${esc(as.note)}" placeholder="${as.cat === 'trabajo' ? 'Hospi' : 'Opcional'}" maxlength="200" autocomplete="off"></label>
+      <div class="asbtns"><button type="submit" class="asadd">Agregar evento</button>${as.mode === 'ask' ? '<button type="button" class="asno" id="asNo">No, gracias</button>' : ''}</div>
+    </form>`;
+  }
+  box.innerHTML = h;
+}
+function updVerdict(){ const v = verdict(), el = $('asVerdict'); if (!v || !el) return; el.className = `verdict ${v.free ? 'free' : 'busy'}`; el.querySelector('b').textContent = v.free ? 'Libre' : 'Ocupada'; el.querySelector('span').textContent = v.txt; }
+$('msgs').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (c) handleText(c.textContent);
+  if (e.target.closest('#asNo')) closeChat();
+});
+$('msgs').addEventListener('input', e => {
+  const id = e.target.id; if (!as) return;
+  if (id === 'asDay' && e.target.value) as.k = e.target.value;
+  if (id === 'asIn' && e.target.value){ as.in = e.target.value; as.hasTime = true; }
+  if (id === 'asOut' && e.target.value){ as.out = e.target.value; as.hasTime = true; }
+  if (id === 'asCat'){ as.cat = e.target.value; $('asNote').placeholder = as.cat === 'trabajo' ? 'Hospi' : 'Opcional'; }
+  if (id === 'asNote') as.note = e.target.value;
+  updVerdict();
+});
+$('msgs').addEventListener('change', e => { if (e.target.id === 'asCat'){ as.cat = e.target.value; } });
+$('msgs').addEventListener('submit', async e => {
+  e.preventDefault(); if (!as || !as.k) return;
+  const n = {in: as.in, out: as.out, cat: as.cat, note: as.note.trim().slice(0, 200)};
+  if (!n.note && n.cat === 'trabajo') n.note = 'Hospi';
+  { const k2 = catFromText(n.note); if (k2) n.cat = k2; }
+  const btn = e.target.querySelector('.asadd'); btn.disabled = true;
+  const id = await dbInsert(as.k, n);
+  if (!id){ btn.disabled = false; toast('No se pudo guardar. Revisá la conexión.', true); return; }
+  days[as.k] = sortShifts([...(days[as.k] || []), {...n, id}]);
+  undoStack.push({type:'insert', id});
+  last = {in:n.in, out:n.out, cat:n.cat}; localStorage.setItem('misHoras.last', JSON.stringify(last));
+  const [y, m, d] = as.k.split('-').map(Number);
+  closeChat();
+  openDay(y, m - 1, d, false);
+  toast(`Agregado: ${dayName(as.k)} ${rangeTxt(n.in, n.out)}`);
+});
+
+function handleText(text){
+  text = text.trim(); if (!text) return;
+  const p = parseAsk(text);
+  as.heard = text;
+  if (p.date) as.k = keyOf(p.date.getFullYear(), p.date.getMonth(), p.date.getDate());
+  if (p.hasTime){ as.in = hhmm(p.inn); as.out = hhmm(p.out); as.hasTime = !p.wholeDay; if (p.wholeDay){ as.in = last.in; as.out = last.out; } }
+  else if (as.mode === 'ask' && p.date) as.hasTime = false;
+  renderAs();
+  const v = verdict();
+  if (v) speak(v.txt + (as.mode === 'ask' ? ' ¿Querés agregar un evento?' : ''));
+  else speak('No entendí qué día. Probá de nuevo.');
+}
+$('typeForm').addEventListener('submit', e => { e.preventDefault(); const v = $('typeIn').value; $('typeIn').value=''; handleText(v); });
 
 function speak(t){
   if (!speakOn || !('speechSynthesis' in window)) return;
@@ -1686,24 +1899,41 @@ function setVoiceTog(){ $('voiceTog').setAttribute('aria-pressed', speakOn); $('
 $('voiceTog').onclick = () => { speakOn = !speakOn; localStorage.setItem('misHoras.voz', speakOn?'si':'no'); setVoiceTog(); if (!speakOn) speechSynthesis.cancel(); };
 setVoiceTog();
 
+// pitido corto al empezar (sube) y al terminar (baja)
+let actx = null;
+function beep(up){
+  try{
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime, tones = up ? [660, 990] : [990, 560];
+    tones.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), s = t0 + i * .13;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.22, s + .015); g.gain.exponentialRampToValueAtTime(.001, s + .12);
+      o.connect(g).connect(actx.destination); o.start(s); o.stop(s + .13);
+    });
+  }catch{}
+}
+
 if (!SR){ $('mic').hidden = true; $('micLbl').hidden = true; }
-function stopRec(){ if (rec && recording){ rec.stop(); } }
+const MIC_IDLE = 'Tocá para hablar';
 $('mic').onclick = () => {
-  if (recording){ stopRec(); return; }
-  speechSynthesis.cancel();
-  rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = true; rec.maxAlternatives = 1;
-  let finalText = '';
-  rec.onstart = () => { recording = true; $('mic').classList.add('rec'); $('micLbl').textContent = 'Te escucho… tocá para terminar'; };
-  rec.onresult = e => {
-    let interim = ''; finalText = '';
-    for (const r of e.results){ if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; }
-    $('typeIn').value = finalText || interim;
-  };
-  rec.onerror = e => { if (e.error === 'not-allowed') toast('Hay que permitir el micrófono para hablar', true); };
+  if (recording){ wantStop = true; rec.stop(); return; }
+  speechSynthesis.cancel(); beep(true);
+  rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+  wantStop = false;
+  let text = '';
+  rec.onstart = () => { recording = true; $('mic').classList.add('rec'); $('micLbl').textContent = 'Te escucho… tocá de nuevo para terminar'; };
+  rec.onresult = e => { text = Array.from(e.results).map(r => r[0].transcript).join(' '); $('typeIn').value = text; };
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Hay que permitir el micrófono para hablar', true); };
   rec.onend = () => {
-    recording = false; $('mic').classList.remove('rec'); $('micLbl').textContent = 'Tocá y hablá';
-    const t = (finalText || $('typeIn').value).trim(); $('typeIn').value = '';
-    if (t) ask(t);
+    // si se cortó solo (silencio largo) y ella no tocó, seguimos escuchando
+    if (!wantStop && $('chat').classList.contains('on')){ try{ rec.start(); return; }catch{} }
+    recording = false; $('mic').classList.remove('rec'); $('micLbl').textContent = MIC_IDLE;
+    if (!$('chat').classList.contains('on')) return;
+    beep(false);
+    const t = (text || $('typeIn').value).trim(); $('typeIn').value = '';
+    if (t) handleText(t);
   };
   rec.start();
 };
@@ -1765,6 +1995,27 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && user && !saving){ try{ await loadAll(); renderCal(); if (!isMobile() || !$('editor').classList.contains('open')) renderEditor(false); }catch{} }
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
+const APP_V = 30;
+// en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
+['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
+let newV = false;
+async function checkUpdate(){
+  try{
+    const t = await (await fetch('sw.js?c=' + Date.now(), {cache:'no-store'})).text();
+    const v = +(t.match(/mis-horas-v(\d+)/) || [])[1];
+    if (v > APP_V){ newV = true; $('updBar').hidden = false; }
+  }catch{}
+}
+const busyNow = () => (form && form.dirty) || $('chat').classList.contains('on') || recording || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+$('updBtn').onclick = () => location.reload();
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) return;
+  await checkUpdate();
+  if (newV && !busyNow()) location.reload();   // al volver a abrir la app, se actualiza sola
+});
+setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 20 * 60 * 1000);
 // Botón "Instalar app": aparece cuando el navegador permite instalarla (Chrome / Edge).
 // En iPhone no existe ese aviso: se muestra el botón con las instrucciones para Safari.
 {
