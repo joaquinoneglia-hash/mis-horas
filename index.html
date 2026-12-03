@@ -107,12 +107,14 @@ svg{display:block}
 .num{font-weight:600;font-size:15px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;margin:-2px 0 0 -3px;flex:none}
 .day.today .num{background:var(--trabajo);color:#fff}
 .day.sel{background:oklch(96% 0.022 55);box-shadow:inset 0 0 0 2px var(--trabajo)}
-.shift{display:block;font-size:12.5px;line-height:1.25;padding:3px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12.5px;line-height:1.25;padding:3px 6px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.shift em{font-style:normal;font-weight:500;opacity:.85;flex:none}
 .shift b{font-weight:600}
 .shift .s{display:none}
 .shift.trabajo{background:var(--trabajo-soft);color:var(--trabajo-ink)}
 .shift.reemplazo{background:var(--reemplazo-soft);color:var(--reemplazo-ink)}
-.dtotal{margin-top:auto;font-size:12px;color:var(--muted);text-align:right}
+.dtotal{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--ink);text-align:right}
+.dtotal .l{font-weight:500;color:var(--muted)}
 .kbd-hint{margin-top:10px;font-size:13px;color:var(--muted)}
 kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--surface);color:var(--ink-2)}
 
@@ -143,6 +145,7 @@ kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-botto
 .seg button[aria-pressed="true"].r{background:var(--reemplazo);color:#fff}
 .seg button[aria-pressed="true"] i{background:#fff!important}
 .shift-sep{height:1px;background:var(--line);margin:2px 0}
+.newlbl{font-size:13px;font-weight:600;color:var(--trabajo-ink);margin-bottom:-4px}
 .addshift{align-self:flex-start;border:0;background:transparent;color:var(--trabajo-ink);font-weight:600;font-size:14.5px;padding:4px 2px;display:flex;gap:6px;align-items:center}
 .addshift:hover{text-decoration:underline;text-underline-offset:3px}
 .addshift svg{width:16px;height:16px}
@@ -323,7 +326,8 @@ td.money{font-weight:650}
   .num{margin:0;width:28px;height:28px;font-size:15px}
   .shift{width:100%;text-align:center;padding:2px 1px;font-size:11.5px;border-radius:5px}
   .shift .l{display:none}.shift .s{display:inline}
-  .dtotal{display:none}
+  .shift{justify-content:center}.shift em{display:none}
+  .dtotal{display:block;width:100%;text-align:center;font-size:11.5px}.dtotal .l{display:none}
   .kbd-hint{display:none}
   .cal{border-radius:12px}
   /* editor: bottom sheet */
@@ -584,11 +588,11 @@ function renderCal(dir){
     let tot = 0, inner = '';
     for (const s of list){
       tot += shiftMin(s);
-      inner += `<span class="shift ${s.cat}"><b class="l">${s.in}–${s.out}</b><b class="s">${shortT(s.in)}–${shortT(s.out)}</b></span>`;
+      inner += `<span class="shift ${s.cat}"><b class="l">${s.in}–${s.out}</b><b class="s">${shortT(s.in)}–${shortT(s.out)}</b><em>${fmtHShort(shiftMin(s))}</em></span>`;
     }
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ocupado ${fmtH(tot)}`:', libre');
-    h += `<button class="${cls}" data-d="${d}" aria-label="${label}"><span class="num">${d}</span>${inner}${list.length?`<span class="dtotal">${fmtHShort(tot)}</span>`:''}</button>`;
+    h += `<button class="${cls}" data-d="${d}" aria-label="${label}"><span class="num">${d}</span>${inner}${list.length?`<span class="dtotal"><span class="l">Total </span>${fmtHShort(tot)}</span>`:''}</button>`;
   }
   const g = $('grid');
   g.innerHTML = h;
@@ -616,7 +620,7 @@ const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function openDay(y,m,d, focus=true, sheet=false){
   sel = {y,m,d};
   const saved = days[keyOf(y,m,d)];
-  draft = saved && saved.length ? saved.map(s=>({...s})) : [{in:'', out:'', cat:last.cat, suggest:true}];
+  draft = saved && saved.length ? [...saved.map(s=>({...s})), {in:'', out:'', cat:last.cat, blank:true}] : [{in:'', out:'', cat:last.cat, suggest:true}];
   if (y!==Y||m!==M){ const dir = (y*12+m) > (Y*12+M) ? 1 : -1; Y=y; M=m; renderCal(dir); }
   else renderCal();
   renderEditor(focus && !isMobile());
@@ -634,7 +638,7 @@ function renderEditor(focus){
   const tot = list.reduce((a,s)=>a+shiftMin(s),0);
   let rows = '';
   draft.forEach((s,i)=>{
-    rows += (i?'<div class="shift-sep"></div>':'') + `
+    rows += (i?'<div class="shift-sep"></div>':'') + (s.blank?'<div class="newlbl">Otro horario este día (opcional)</div>':'') + `
     <div class="srow" data-i="${i}">
       <div class="field"><label for="in${i}">Entrada</label><input class="tin" id="in${i}" data-f="in" value="${s.in}" placeholder="${s.suggest?last.in:'08:00'}" inputmode="numeric" autocomplete="off"></div>
       <div class="field"><label for="out${i}">Salida</label><input class="tin" id="out${i}" data-f="out" value="${s.out}" placeholder="${s.suggest?last.out:'16:00'}" inputmode="numeric" autocomplete="off"></div>
@@ -661,9 +665,10 @@ function renderEditor(focus){
     <div class="hint">Para otro horario el mismo día, tocá “Agregar otro turno”.</div>`;
   if (!isMobile()){ ed.classList.remove('flash'); void ed.offsetWidth; ed.classList.add('flash'); }
   updateDayHours();
-  if (focus){ const f = $('in0'); f && f.focus(); }
+  if (focus){ const i = draft.findIndex(s => !s.in); const f = $('in' + (i < 0 ? 0 : i)); f && f.focus(); }
 }
 
+const isEmptyRow = s => s.blank && !String(s.in).trim() && !String(s.out).trim();
 function effective(s){
   return {
     in: parseTime(s.in) || (s.suggest && !s.in ? last.in : null),
@@ -673,7 +678,7 @@ function effective(s){
 }
 function updateDayHours(){
   let tot=0, ok=true;
-  for (const s of draft){ const e = effective(s); if (e.in&&e.out) tot+=shiftMin(e); else ok=false; }
+  for (const s of draft){ if (isEmptyRow(s)) continue; const e = effective(s); if (e.in&&e.out) tot+=shiftMin(e); else ok=false; }
   $('dayhours').innerHTML = ok ? `Total del día: <b>${fmtH(tot)}</b>` : 'Completá entrada y salida.';
 }
 
@@ -682,11 +687,13 @@ async function commit(advance){
   const out = [];
   let bad = false;
   draft.forEach((s,i)=>{
+    if (isEmptyRow(s)) return;
     const e = effective(s);
     $('in'+i).classList.toggle('bad', !e.in); $('out'+i).classList.toggle('bad', !e.out);
     if (!e.in||!e.out) bad = true; else out.push(e);
   });
   if (bad){ toast('Revisá las horas marcadas en rojo', true); return; }
+  if (!out.length){ toast('Escribí la entrada y la salida', true); return; }
   const k = keyOf(sel.y,sel.m,sel.d);
   const oldIds = (days[k]||[]).map(s=>s.id);
   saving = true; renderEditor(false);
@@ -703,9 +710,9 @@ async function commit(advance){
     saving = false; renderEditor(false); return;
   }
   saving = false;
-  if (isMobile()){ closeSheet(); renderCal(); renderEditor(false); return; }
+  if (isMobile()){ openDay(sel.y, sel.m, sel.d, false); return; }
   if (advance){ const n = new Date(sel.y,sel.m,sel.d+1); openDay(n.getFullYear(), n.getMonth(), n.getDate()); }
-  else { renderCal(); renderEditor(false); }
+  else openDay(sel.y, sel.m, sel.d, true);
 }
 
 async function clearDay(){
@@ -741,10 +748,11 @@ ed.addEventListener('click', e => {
   const dl = e.target.closest('[data-del]');
   if (dl){
     draft.splice(+dl.dataset.del,1);
-    if (!draft.length){ clearDay(); return; }
+    if (!draft.length || (draft.every(isEmptyRow) && (days[keyOf(sel.y,sel.m,sel.d)]||[]).length)){ clearDay(); return; }
+    if (!draft.length) draft.push({in:'', out:'', cat:last.cat, suggest:true});
     renderEditor(false); return;
   }
-  if (e.target.closest('#addShift')){ draft.push({in:'',out:'',cat:draft[draft.length-1].cat}); renderEditor(false); $('in'+(draft.length-1)).focus(); return; }
+  if (e.target.closest('#addShift')){ if (draft.some(isEmptyRow)){ $('in'+draft.findIndex(isEmptyRow)).focus(); return; } draft.push({in:'',out:'',cat:draft[draft.length-1].cat, blank:true}); renderEditor(false); $('in'+(draft.length-1)).focus(); return; }
   if (e.target.closest('#saveBtn')) commit(false);
   if (e.target.closest('#clearBtn')) clearDay();
   if (e.target.closest('#sheetClose')) closeSheet();
