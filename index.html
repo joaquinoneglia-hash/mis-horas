@@ -936,7 +936,7 @@ body.sheet .fabs{display:none}
 .qline{min-width:0;max-width:100%;box-sizing:border-box}
 .qline b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qline b::before{flex:none}
-@media (min-width:761px){.qline{gap:5px;padding:5px 5px 5px 10px}.qline b{font-size:14px;gap:6px}.qline .qadd,.qline .qno{height:30px;padding:0 9px;font-size:13px}}
+@media (min-width:761px){.qline{flex-wrap:wrap;gap:8px;padding:10px 10px 10px 14px}.qline b{flex:1 0 100%;font-size:16px;gap:8px}.qline .qadd,.qline .qno{flex:1 1 0;height:44px;padding:0 10px;font-size:16px;border-radius:11px}}
 .qline .qadd{color:#fff;border:0;font-weight:650}
 .qline.free .qadd{background:oklch(50% .15 150)}
 .qline.busy .qadd{background:oklch(52% .19 25)}
@@ -1537,7 +1537,7 @@ function renderEditor(focus){
   const formHTML = `
     <div class="dform">
       ${form.ask && !form.id ? askBanner(keyOf(y,m,d)) : ''}
-      <div class="newlbl"><span>${form.id ? 'Editando turno' : 'Turno'}</span>${SR ? `<button type="button" class="dmic${recording ? ' rec' : ''}" id="dMic" title="Decí el día y el horario, y tocá de nuevo para terminar">${recording ? ICON_STOP : ICON_MIC}<span>${recording ? 'Grabando… tocá para terminar' : 'Decilo'}</span></button>` : ''}</div>
+      <div class="newlbl"><span>${form.id ? 'Editando turno' : 'Turno'}</span>${false && SR ? `<button type="button" class="dmic${recording ? ' rec' : ''}" id="dMic" title="Decí el día y el horario, y tocá de nuevo para terminar">${recording ? ICON_STOP : ICON_MIC}<span>${recording ? 'Grabando… tocá para terminar' : 'Decilo'}</span></button>` : ''}</div>
       <div class="dheard" id="dHeard" hidden></div>
       <div class="srow">
         <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
@@ -2677,7 +2677,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 43;
+const APP_V = 44;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
