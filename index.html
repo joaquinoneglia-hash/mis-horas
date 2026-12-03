@@ -584,9 +584,13 @@ td.warn{color:var(--danger);font-weight:600}
 .day.out{background:oklch(98.6% .0006 260)}
 .day.sel{background:oklch(97.4% .0042 260);box-shadow:none}
 /* día elegido en la vista mes: borde verde bien visible */
+/* resaltado verde del día elegido: solo en la compu (en el celular el día se abre en pantalla completa) */
+@media (min-width:761px){
 .grid:not(.week) .day.sel{background:oklch(97% .035 150);box-shadow:none;position:relative;z-index:1}
 /* el borde verde va por ENCIMA de los eventos, así nada lo tapa */
 .grid:not(.week) .day.sel::after{content:"";position:absolute;inset:0;border:3px solid oklch(58% .16 150);border-radius:8px;pointer-events:none;z-index:6}
+}
+@media (max-width:760px){ .grid:not(.week) .day.sel{background:transparent;box-shadow:none} }
 .dtop{flex-direction:row;align-items:center;justify-content:flex-end;gap:4px;min-width:0;margin:0 -5px 4px;padding:0 5px 4px}
 .num{margin:0;width:30px;height:30px;font-size:15px;font-weight:500;color:oklch(25% .0030 260)}
 .day.past:not(.has) .num{color:oklch(55% .0018 260)}
@@ -3111,7 +3115,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 53;
+const APP_V = 54;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
