@@ -1108,6 +1108,19 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 
 /* escritorio: con el panel del día abierto ya se está agregando ahí, el + flotante sobra */
 @media (min-width:761px){body.split #fabAdd{display:none!important}}
+
+/* recordatorio/tarea: una sola línea gris de media hora con checkbox a la izquierda (como Google Calendar) */
+.tk{background:oklch(94.5% .003 260);border:1px solid oklch(86% .004 260);color:oklch(30% .006 260);box-shadow:none}
+.tk.tkprev{border:2px dashed oklch(55% .01 260);background:oklch(94% .003 260/.8);color:oklch(35% .006 260)}
+.tkchk{border-radius:5px;border-color:oklch(55% .008 260);color:transparent;background:#fff}
+.tkchk:hover{color:oklch(45% .01 260)}
+.done > .tkchk,.tkrow.done .tkchk{background:oklch(45% .008 260);border-color:oklch(45% .008 260);color:#fff}
+.tkm{color:oklch(32% .006 260)}
+.tkm .tkchk{border-radius:3px}
+.kindsw button svg{width:17px;height:17px}
+.dform .addrow .primary.tksave{background:oklch(42% .01 260);box-shadow:0 6px 16px -8px oklch(30% .01 260/.6)}
+.dform .addrow .primary.tksave:hover{background:oklch(35% .01 260)}
+.tkacts .tkdone.on{background:oklch(45% .008 260)}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -1457,7 +1470,7 @@ function renderCal(dir){
         inner += `<div class="tl-sel wq c-${form.cat}${cl}" style="top:${wp(a2)}%;height:${Math.max(wp(b2) - wp(a2), 3.5)}%"><b>${shortT(form.in)}-${shortT(form.out)}</b></div>`;
       }
       inner += tasksOf(k).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, wp, list)).join('');
-      if (isSel && form && form.task && !form.tid) inner += `<div class="tk tkprev" style="top:${wp(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Nueva tarea</span></div>`;
+      if (isSel && form && form.task && !form.tid) inner += `<div class="tk tkprev" style="top:${wp(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Recordatorio</span></div>`;
       h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${inner}</div></div>`;
       continue;
     }
@@ -1680,7 +1693,7 @@ function renderEditor(focus){
     <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
     ${hol ? `<span class="dhol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}">${hol.name}</span>` : ''}
     <div class="dbody">
-      ${calMode === 'week' && !isMobile() ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}${tasksOf(keyOf(y,m,d)).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, pct, list)).join('')}${form.task && !form.tid ? `<div class="tk tkprev" style="top:${pct(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Nueva tarea</span></div>` : ''}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
+      ${calMode === 'week' && !isMobile() ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}${tasksOf(keyOf(y,m,d)).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, pct, list)).join('')}${form.task && !form.tid ? `<div class="tk tkprev" style="top:${pct(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Recordatorio</span></div>` : ''}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
       ${form.task ? taskFormHTML() : formHTML}
     </div>`;
   ed.classList.toggle('wkform', calMode === 'week' && !isMobile()); document.body.classList.toggle('wkside', calMode === 'week');
@@ -2339,23 +2352,24 @@ function taskFormHTML(){
   const t = form.tid && tasks.find(x => x.id === form.tid);
   const opts = HALF_HOURS.map(h => `<option value="${h}"${h === form.at ? ' selected' : ''}>${h}</option>`).join('');
   return `<div class="dform tkform">
-    ${t ? `<div class="newlbl"><span>Tarea</span></div>` : kindSwitch('tk')}
+    ${t ? `<div class="newlbl"><span>Recordatorio</span></div>` : kindSwitch('tk')}
     <div class="field"><label for="tkTitle">¿Qué tenés que hacer?</label><input class="tin tnote" id="tkTitle" value="${esc(form.title || '')}" placeholder="Ej.: llamar al médico" maxlength="200" autocomplete="off" enterkeyhint="done"></div>
     <div class="field tkatf"><label for="tkAt">Hora del aviso</label><select id="tkAt">${opts}</select></div>
     ${t ? `<div class="actions tkacts"><button class="secondary tkdone${t.done ? ' on' : ''}" id="tkDoneBtn">${ICON_CHECK}${t.done ? 'Hecha' : 'Marcar como hecha'}</button><button class="secondary delbtn" id="tkDel">Borrar</button><button class="secondary" id="tkOk">Listo</button></div>`
-        : `<div class="actions addrow"><button class="primary tksave" id="tkSave">${ICON_CHECK}Guardar tarea</button></div>`}
+        : `<div class="actions addrow"><button class="primary tksave" id="tkSave">${ICON_CHECK}Guardar recordatorio</button></div>`}
     <p class="hint">Te aviso en el celular y en la compu a esa hora. Tocá el círculo gris para marcarla como hecha.</p>
   </div>`;
 }
-const kindSwitch = on => `<div class="kindsw" role="radiogroup" aria-label="Qué querés crear"><button data-kind="ev" role="radio" aria-checked="${on === 'ev'}">Evento</button><button data-kind="tk" role="radio" aria-checked="${on === 'tk'}">${ICON_CHECK}Tarea</button></div>`;
+const ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.5 2.5 4.6-4.9"/></svg>';
+const kindSwitch = on => `<div class="kindsw" role="radiogroup" aria-label="Qué querés crear"><button data-kind="ev" role="radio" aria-checked="${on === 'ev'}">Evento</button><button data-kind="tk" role="radio" aria-checked="${on === 'tk'}">${ICON_BOX}Recordatorio</button></div>`;
 async function tkSaveNew(){
   const title = ($('tkTitle')?.value || '').trim(), at = $('tkAt')?.value || form.at, day = keyOf(sel.y, sel.m, sel.d);
-  if (!title){ $('tkTitle')?.classList.add('bad'); $('tkTitle')?.focus(); toast('Escribí qué tarea es', true); return; }
+  if (!title){ $('tkTitle')?.classList.add('bad'); $('tkTitle')?.focus(); toast('Escribí de qué es el recordatorio', true); return; }
   const id = await tkInsert({day, at, title});
   if (!id){ toast('No se pudo guardar. Revisá la conexión.', true); return; }
   tasks.push({id, day, at, title, done: false});
   form = blankForm(); refreshTasks();
-  toast(`Tarea guardada. Te aviso a las ${shortT(at)}`);
+  toast(`Recordatorio guardado. Te aviso a las ${shortT(at)}`);
 }
 let tkT = null;
 async function tkSaveEdit(patch){
@@ -3051,7 +3065,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 49;
+const APP_V = 50;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
