@@ -584,7 +584,9 @@ td.warn{color:var(--danger);font-weight:600}
 .day.out{background:oklch(98.6% .0006 260)}
 .day.sel{background:oklch(97.4% .0042 260);box-shadow:none}
 /* día elegido en la vista mes: borde verde bien visible */
-.grid:not(.week) .day.sel{background:oklch(97% .035 150);box-shadow:inset 0 0 0 3px oklch(58% .16 150);border-radius:6px;position:relative;z-index:1}
+.grid:not(.week) .day.sel{background:oklch(97% .035 150);box-shadow:none;position:relative;z-index:1}
+/* el borde verde va por ENCIMA de los eventos, así nada lo tapa */
+.grid:not(.week) .day.sel::after{content:"";position:absolute;inset:0;border:3px solid oklch(58% .16 150);border-radius:8px;pointer-events:none;z-index:6}
 .dtop{flex-direction:row;align-items:center;justify-content:flex-end;gap:4px;min-width:0;margin:0 -5px 4px;padding:0 5px 4px}
 .num{margin:0;width:30px;height:30px;font-size:15px;font-weight:500;color:oklch(25% .0030 260)}
 .day.past:not(.has) .num{color:oklch(55% .0018 260)}
@@ -603,6 +605,8 @@ td.warn{color:var(--danger);font-weight:600}
 .shift .px{width:18px;height:18px;background:transparent;color:oklch(58% .19 25)}
 .shift .px svg{width:12px;height:12px}
 .shift .px:hover{background:oklch(95% .04 25);color:var(--danger)}
+/* la cruz de borrar aparece al pasar el mouse: más lugar para leer el evento */
+@media (min-width:761px){ .grid:not(.week) .shift .px{display:none} .grid:not(.week) .shift:hover .px,.grid:not(.week) .shift:focus-within .px{display:grid} }
 /* estirar desde abajo en la vista del día */
 .tl-ev .rs{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;touch-action:none}
 .tl-ev .rs::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--c);opacity:.5}
@@ -645,7 +649,10 @@ td.warn{color:var(--danger);font-weight:600}
 
 /* ---------- vista de semana ---------- */
 .mshort{display:none}
-.mtitle .mlong,.mtitle .mshort,.mtitle .wm1{color:inherit;font-weight:inherit}
+.mtitle .mlong,.mtitle .mshort,.mtitle .wm1,.mtitle .wrng,.mtitle .wmo{color:inherit;font-weight:inherit}
+.mtitle .wmo{display:none}
+#rtitle .ra{color:inherit;font-weight:inherit}
+@media (max-width:760px){ #rtitle .ra{display:none} #rtitle span{color:inherit} .mtitle .wrng{display:none} .mtitle .wmo{display:inline;font-size:19px;letter-spacing:-.02em} }
 .grid.week{grid-auto-rows:minmax(0,1fr)}
 .grid.week .day{min-height:420px}
 .grid.week .shift{white-space:normal}
@@ -741,7 +748,11 @@ td.warn{color:var(--danger);font-weight:600}
   body.split .wkmap.wtop .wkm,body.sumopen .wkmap.wtop .wkm{display:none}
   body.split .tab .tl-l,body.sumopen .tab .tl-l{display:none}
   body.split .tab .tl-s,body.sumopen .tab .tl-s{display:inline}
-  body.split .tkbtn .tkl{display:none}
+  body.split .tkbtn .tkl,body.sumopen .tkbtn .tkl{display:none}
+  /* con el panel abierto, las 5 semanas tienen que seguir entrando */
+  body.split .wkmap.wtop .wkc,body.sumopen .wkmap.wtop .wkc{height:34px;padding:0 8px;font-size:14px;border-radius:9px}
+  body.split .wkmap.wtop .wkcs,body.sumopen .wkmap.wtop .wkcs{gap:4px}
+  body.split #mtitle .wy,body.sumopen #mtitle .wy{display:none}
 }
 .wkc.hoy::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--danger)}
 .askbtn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);box-shadow:none}
@@ -834,8 +845,8 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 .wtl .tl-drag{left:1px;right:1px;font-size:11px;padding:1px 4px}
 .tl-h{border-top-color:oklch(93% .003 260)}
 /* línea de la hora actual, de punta a punta de la semana */
-.wnow{position:absolute;left:-1px;right:-1px;height:0;border-top:2px solid oklch(62% .15 150 / .55);z-index:3;pointer-events:none}
-.wnow.on{border-top-color:oklch(55% .17 150)}
+.wnow{position:absolute;left:-1px;right:-1px;height:0;border-top:2px solid oklch(62% .15 150 / .55);z-index:0;pointer-events:none}
+.wnow.on{border-top-color:oklch(55% .17 150);z-index:3}
 .wnow.on::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:oklch(55% .17 150)}
 .wtl.first .wnow{left:0}
 @media (min-width:761px){ .wnow{border-top-width:2.5px} .wnow.on::before{width:12px;height:12px;left:-6px;top:-7.25px} }
@@ -855,7 +866,7 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
   .wtl.first .wh span{font-size:9.5px;right:calc(100% + 3px)}
   .wtl .tl-drag{font-size:10px;padding:1px 2px;white-space:nowrap;overflow:hidden;letter-spacing:-.02em;border-radius:5px}
   .wev{padding:1px 1px 1px 3px;font-size:10px;border-left-width:2px}
-  .wev b{font-size:9.5px;letter-spacing:-.02em}
+  .wev b{font-size:9.5px;letter-spacing:-.02em;white-space:normal;line-height:1.15}
   .wev:hover .px{display:none}
 }
 
@@ -1082,7 +1093,11 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 .tksec{margin:10px 0 14px}
 .tksec h3,.tksec summary{margin:0 4px 8px;font-size:14px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
 .tksec h3 span,.tksec summary span{font-size:12px;background:var(--sunk);border-radius:9px;padding:1px 7px;color:var(--muted)}
-.tksec summary{cursor:pointer;list-style:none}
+.tksec summary{cursor:pointer;list-style:none;min-height:36px;margin-bottom:4px}
+.tksec summary::-webkit-details-marker{display:none}
+.tksec summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s var(--ease)}
+.tksec[open] summary::after{transform:rotate(225deg) translateY(-2px)}
+.tkbulk button{white-space:nowrap}
 .tksec ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .tkrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:13px;background:var(--surface);border:1px solid var(--line);cursor:pointer}
 .tkrow:hover{border-color:var(--line-strong)}
@@ -1107,6 +1122,9 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
   .wtl .tk{font-size:9.5px;min-height:16px;gap:2px}
   .wtl .tk b{display:none}
   .wtl .tk .tkchk{width:14px;height:14px}
+  /* al lado de un evento no entra el texto: queda solo la casilla */
+  .wtl .tk.tkside{width:auto;padding:0 2px;gap:0}
+  .wtl .tk.tkside span{display:none}
   .tkm{font-size:10px;gap:2px}
   .tkm b{display:none}
   .tkm .tkchk{width:12px;height:12px}
@@ -1417,7 +1435,7 @@ function renderCal(dir){
     const base = new Date(sel.y, sel.m, sel.d), off = (base.getDay()+6)%7;
     for (let i=0;i<7;i++){ const t = new Date(sel.y, sel.m, sel.d - off + i); cells.push({y:t.getFullYear(), m:t.getMonth(), d:t.getDate()}); }
     const a = cells[0], z = cells[6];
-    $('mtitle').innerHTML = `${a.d}${a.m !== z.m ? `<span class="wm1"> ${SM(a.m)}</span>` : ''}–${z.d} ${SM(z.m)} <span class="wy">${z.y}</span>`;
+    $('mtitle').innerHTML = `<span class="wrng">${a.d}${a.m !== z.m ? `<span class="wm1"> ${SM(a.m)}</span>` : ''}–${z.d} ${SM(z.m)} <span class="wy">${z.y}</span></span><span class="wmo">${SM(M)}</span>`;
     // en qué semana del mes está parada
     const lead = (new Date(sel.y, sel.m, 1).getDay()+6)%7, nw = Math.ceil((lead + new Date(sel.y, sel.m+1, 0).getDate())/7), cur = Math.floor((lead + sel.d - 1)/7);
     const tk = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1480,7 +1498,7 @@ function renderCal(dir){
       }
       inner += tasksOf(k).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, wp, list)).join('');
       if (isSel && form && form.task && !form.tid) inner += `<div class="tk tkprev" style="top:${wp(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Recordatorio</span></div>`;
-      h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${showNow ? `<i class="wnow${k === nowK ? ' on' : ''}" style="top:${wp(nowM)}%"></i>` : ''}${inner}</div></div>`;
+      h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${showNow ? `<i class="wnow${k === nowK ? ' on' : ''}" data-k="${nowK}" style="top:${wp(nowM)}%"></i>` : ''}${inner}</div></div>`;
       continue;
     }
     h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${tasksOf(k).length ? `<div class="tkms">${tasksOf(k).map(t => `<span class="tkm${t.done ? ' done' : ''}" data-tid="${t.id}" title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="Marcar como hecha">${ICON_CHECK}</button><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span>`).join('')}</div>` : ''}${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
@@ -1497,12 +1515,13 @@ function renderCal(dir){
 setInterval(() => {
   const n = new Date(), m = n.getHours()*60 + n.getMinutes(), ls = document.querySelectorAll('.wnow');
   if (!ls.length) return;
-  if (m < TL0 || m > TL1 || !document.querySelector(`.wtl[data-k="${keyOf(n.getFullYear(), n.getMonth(), n.getDate())}"] .wnow.on`)){ renderCal(); return; }
+  const nk = keyOf(n.getFullYear(), n.getMonth(), n.getDate());
+  if (m < TL0 || m > TL1 || [...ls].some(l => l.dataset.k !== nk)){ renderCal(); return; }
   ls.forEach(l => l.style.top = (m - TL0) / (TL1 - TL0) * 100 + '%');
 }, 60000);
 
 function renderSummary(){
-  $('rtitle').innerHTML = `Año <span>${Y}</span>`;
+  $('rtitle').innerHTML = `<span class="ra">Año </span><span>${Y}</span>`;
   $('reportBtn').lastChild.textContent = `Copiar detalle de ${MONTHS[M]}`;
   renderTable();
 }
@@ -1510,7 +1529,7 @@ function renderSummary(){
 function renderTable(){
   const a = document.activeElement, fym = a && a.dataset && a.dataset.ym, c0 = a && a.selectionStart, raw = a && a.value;
   const paid = cats.filter(c => c.paid), tot = {}; let all = 0, earn = 0, missing = false;
-  const hc = m => m ? `<td class="tcat">${fmtH(m)}</td>` : '<td class="tcat z">—</td>';
+  const hc = m => m ? `<td class="tcat">${fmtHShort(m)}</td>` : '<td class="tcat z">—</td>';
   const curYm = ymOf(now.getFullYear(), now.getMonth());
   const rows = MONTHS.map((mn, m) => {
     const st = monthStats(Y, m), ym = ymOf(Y, m);
@@ -1523,7 +1542,7 @@ function renderTable(){
   }).join('');
   $('dtable').innerHTML = `<table class="dtab"><thead><tr><th>Mes</th>${paid.map(c => `<th class="tcat">${esc(c.name)}</th>`).join('')}<th>Horas</th><th>Valor hora</th><th>Cobrás</th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><td>Total</td>${paid.map(c => `<td class="tcat">${fmtH(tot[c.key]||0)}</td>`).join('')}<td><span class="lg">${fmtH(all)}</span><span class="sm">${fmtHShort(all)}</span></td><td></td><td>${money(earn)}${missing ? ' *' : ''}</td></tr></tfoot></table>
+    <tfoot><tr><td>Total</td>${paid.map(c => `<td class="tcat">${fmtHShort(tot[c.key]||0)}</td>`).join('')}<td><span class="lg">${fmtH(all)}</span><span class="sm">${fmtHShort(all)}</span></td><td colspan="2">${money(earn)}${missing ? ' *' : ''}</td></tr></tfoot></table>
     ${missing ? '<p class="rnote">* Hay meses con horas y sin valor de la hora: escribilo en la columna "Valor hora".</p>' : '<p class="rnote">Tocá un mes para elegirlo. Solo se cuentan los tipos que se cobran.</p>'}`;
   $('ysum').innerHTML = `<div class="yt main"><small>Total anual</small><b>${money(earn)}${missing ? ' *' : ''}</b></div><div class="yt"><small>Horas</small><b>${fmtH(all)}</b></div>${paid.map(c => `<div class="yt c-${c.key}"><small><i></i>${esc(c.name)}</small><b>${fmtH(tot[c.key]||0)}</b></div>`).join('')}`;
   if (fym){ const i = $('dtable').querySelector(`input[data-ym="${fym}"]`); if (i){ i.value = raw; i.focus(); try{ i.setSelectionRange(c0, c0); }catch{} } }  // mientras escribe, se deja el número tal cual lo tipea
@@ -1673,6 +1692,8 @@ function renderEditor(focus){
   const pct = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
   let hours = '';
   for (let h = TL0/60; h <= TL1/60; h++) hours += `<div class="tl-h" style="top:${pct(h*60)}%"><span>${h}</span></div>`;
+  { const nw = new Date(), nm = nw.getHours()*60 + nw.getMinutes(), nk = keyOf(nw.getFullYear(), nw.getMonth(), nw.getDate());
+    if (nk === keyOf(y,m,d) && nm >= TL0 && nm <= TL1) hours += `<i class="wnow on" data-k="${nk}" style="top:${pct(nm)}%"></i>`; }
   const blocks = vis.map(e => {
     const top = pct(e.a), hgt = pct(e.b) - top, lbl = e.s.note ? esc(e.s.note) : esc(catOf(e.s.cat).name);
     return `<div class="tl-ev c-${e.s.cat}${form.id === e.s.id ? ' editing' : ''}" data-eid="${e.s.id}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
@@ -2498,7 +2519,7 @@ function renderTasks(){
   const late = pend.filter(tkLate), today = pend.filter(t => !tkLate(t) && t.day === tk), next = pend.filter(t => !tkLate(t) && t.day > tk);
   const done = tasks.filter(t => t.done).sort((a, b) => (b.day + b.at).localeCompare(a.day + a.at)).slice(0, 40);
   const sec = (title, list, extra = '') => list.length ? `<section class="tksec"><h3>${title} <span>${list.length}</span></h3>${extra}<ul>${list.map(tkRow).join('')}</ul></section>` : '';
-  const bulk = late.length ? `<div class="tkbulk"><button class="secondary" id="tkAllDone">${ICON_CHECK}Marcar todas como hechas</button><button class="secondary delbtn" id="tkAllDel">${tkConfirm ? `¿Seguro? Borrar ${late.length}` : 'Borrar todas'}</button></div>` : '';
+  const bulk = late.length ? `<div class="tkbulk"><button class="secondary" id="tkAllDone">${ICON_CHECK}Todas hechas</button><button class="secondary delbtn" id="tkAllDel">${tkConfirm ? `¿Seguro? Borrar ${late.length}` : 'Borrar todas'}</button></div>` : '';
   $('tkList').innerHTML = (pend.length ? '' : `<p class="tkempty">No tenés tareas pendientes.<br>Para crear una, tocá una hora en la agenda del día.</p>`)
     + sec('Vencidas', late, bulk) + sec('Hoy', today) + sec('Próximas', next)
     + (done.length ? `<details class="tksec tkdonesec"><summary>Hechas <span>${done.length}</span></summary><ul>${done.map(tkRow).join('')}</ul></details>` : '');
@@ -3090,7 +3111,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 52;
+const APP_V = 53;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
