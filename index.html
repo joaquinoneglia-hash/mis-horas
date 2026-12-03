@@ -833,6 +833,12 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 .wev.moving{opacity:.85;box-shadow:0 6px 16px -6px oklch(25% .01 260/.4);z-index:5}
 .wtl .tl-drag{left:1px;right:1px;font-size:11px;padding:1px 4px}
 .tl-h{border-top-color:oklch(93% .003 260)}
+/* línea de la hora actual, de punta a punta de la semana */
+.wnow{position:absolute;left:-1px;right:-1px;height:0;border-top:2px solid oklch(62% .15 150 / .55);z-index:3;pointer-events:none}
+.wnow.on{border-top-color:oklch(55% .17 150)}
+.wnow.on::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:oklch(55% .17 150)}
+.wtl.first .wnow{left:0}
+@media (min-width:761px){ .wnow{border-top-width:2.5px} .wnow.on::before{width:12px;height:12px;left:-6px;top:-7.25px} }
 /* escritorio: horas y números del día bien grandes, para leer sin esfuerzo */
 @media (min-width:761px){
   .cal.wkmode{margin-left:48px}
@@ -1440,6 +1446,9 @@ function renderCal(dir){
   const wk = calMode === 'week', wp = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
   let wlines = '';
   if (wk) for (let hh = TL0/60; hh <= TL1/60; hh++) wlines += `<i class="wh" style="top:${wp(hh*60)}%"><span>${hh}</span></i>`;
+  // línea de "ahora": cruza toda la semana si hoy está a la vista
+  const nw = new Date(), nowM = nw.getHours()*60 + nw.getMinutes(), nowK = keyOf(nw.getFullYear(), nw.getMonth(), nw.getDate());
+  const showNow = wk && nowM >= TL0 && nowM <= TL1 && cells.some(c => c && keyOf(c.y,c.m,c.d) === nowK);
   for (const c of cells){
     idx++;
     if (!c){ h += `<div class="day out" aria-hidden="true"></div>`; continue; }
@@ -1471,7 +1480,7 @@ function renderCal(dir){
       }
       inner += tasksOf(k).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, wp, list)).join('');
       if (isSel && form && form.task && !form.tid) inner += `<div class="tk tkprev" style="top:${wp(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Recordatorio</span></div>`;
-      h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${inner}</div></div>`;
+      h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${showNow ? `<i class="wnow${k === nowK ? ' on' : ''}" style="top:${wp(nowM)}%"></i>` : ''}${inner}</div></div>`;
       continue;
     }
     h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${tasksOf(k).length ? `<div class="tkms">${tasksOf(k).map(t => `<span class="tkm${t.done ? ' done' : ''}" data-tid="${t.id}" title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="Marcar como hecha">${ICON_CHECK}</button><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span>`).join('')}</div>` : ''}${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
@@ -1483,6 +1492,14 @@ function renderCal(dir){
   if (dir){ g.classList.remove('anim','back'); void g.offsetWidth; g.classList.add('anim'); if (dir<0) g.classList.add('back'); }
   renderSummary();
 }
+
+// mueve la línea de "ahora" cada minuto sin redibujar todo
+setInterval(() => {
+  const n = new Date(), m = n.getHours()*60 + n.getMinutes(), ls = document.querySelectorAll('.wnow');
+  if (!ls.length) return;
+  if (m < TL0 || m > TL1 || !document.querySelector(`.wtl[data-k="${keyOf(n.getFullYear(), n.getMonth(), n.getDate())}"] .wnow.on`)){ renderCal(); return; }
+  ls.forEach(l => l.style.top = (m - TL0) / (TL1 - TL0) * 100 + '%');
+}, 60000);
 
 function renderSummary(){
   $('rtitle').innerHTML = `Año <span>${Y}</span>`;
@@ -3073,7 +3090,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 51;
+const APP_V = 52;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
