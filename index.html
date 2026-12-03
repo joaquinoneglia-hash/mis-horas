@@ -140,7 +140,24 @@ svg{display:block}
 .catopt[aria-checked="true"] small{color:var(--ci)}
 .catdot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
 .catopt[aria-checked="true"] .catdot{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--c)}
-.catedit{display:flex;flex-direction:column;gap:8px}
+.catedit{display:flex;flex-direction:column;gap:10px}
+.catscreen{position:fixed;inset:0;z-index:80;background:var(--bg,#f6f6f8);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));animation:csIn .22s var(--ease)}
+@keyframes csIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cshead{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 0 10px;background:inherit}
+.cshead h2{flex:1;margin:0;font:650 21px/1.2 var(--font-d,inherit);letter-spacing:-.01em}
+.csback{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;place-items:center;color:var(--ink)}
+.csback svg{width:20px;height:20px}
+.csdone{height:42px;padding:0 20px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:650;font-size:16px}
+.cshint{margin:0 2px 14px;color:var(--muted);font-size:14px;line-height:1.4}
+.catscreen .cerow{padding:12px}
+.catscreen .cename{height:44px;font-size:17px}
+.catscreen .cesw{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:12px 0 10px}
+.catscreen .sw{width:100%;height:auto;aspect-ratio:1;max-width:36px}
+.catscreen .cepaid{font-size:15px}
+.catscreen .cepaid input{width:22px;height:22px}
+.catscreen .cedel{width:40px;height:40px}
+.catscreen .ceadd{height:50px;font-size:16px}
+@media (min-width:761px){ .catscreen{inset:6vh auto auto 50%;transform:translateX(-50%);width:min(520px,92vw);max-height:88vh;border-radius:18px;box-shadow:0 30px 80px -20px oklch(25% .01 260/.45),0 0 0 100vmax oklch(20% .01 260/.35);animation:none} }
 .cerow{padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
 .cetop{display:flex;align-items:center;gap:8px}
 .cename{flex:1;min-width:0;height:36px;border:1px solid var(--line-strong);border-radius:8px;padding:0 10px;font-weight:600;font-size:15px}
@@ -288,6 +305,10 @@ body.sheet .fab{display:none}
 .tl-h span{position:absolute;left:-34px;top:-9px;width:26px;text-align:right;font-size:12.5px;font-weight:600;color:var(--muted)}
 .tl-ev{position:absolute;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:2px 24px 2px 8px;border-radius:7px;overflow:hidden;font-size:13.5px;line-height:1.2;cursor:default;background:var(--cs);color:var(--ci);box-shadow:0 1px 2px oklch(25% .0150 260/.08)}
 .tl-ev b{font-weight:700;white-space:nowrap}
+/* eventos cortos (menos de 1 hora): hora y nombre en una sola línea, así se lee */
+.tl-ev.short{flex-direction:row;align-items:center;gap:8px;padding-top:0;padding-bottom:0;line-height:1.05}
+.tl-ev.short b{flex:none}
+.tl-ev.short span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-ev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
 .tl-ev .px{position:absolute;top:3px;right:3px;display:grid}
 .tl-ev[data-eid]{cursor:grab}
@@ -757,6 +778,8 @@ td.warn{color:var(--danger);font-weight:600}
   body.split .wkmap.wtop .wkc,body.sumopen .wkmap.wtop .wkc{height:34px;padding:0 8px;font-size:14px;border-radius:9px}
   body.split .wkmap.wtop .wkcs,body.sumopen .wkmap.wtop .wkcs{gap:4px}
   body.split #mtitle .wy,body.sumopen #mtitle .wy{display:none}
+  /* en la vista semana, la etiqueta corta "Resumen" deja lugar para las 5 semanas */
+  body.wkside .tab .tl-l{display:none} body.wkside .tab .tl-s{display:inline}
 }
 .wkc.hoy::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--danger)}
 .askbtn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);box-shadow:none}
@@ -842,6 +865,9 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 .wev{padding:1px 3px 1px 5px;font-size:11.5px;border-radius:5px;border-left:3px solid var(--c);z-index:1}
 .wev b{font-size:11px}
 .wev span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.wev.short{gap:5px}
+.wev.short span{display:block;white-space:nowrap}
+@media (max-width:760px){ .wev.short{flex-direction:column;align-items:stretch;gap:0;padding-top:1px} .wev.short span{white-space:normal} }
 .wev .px{display:none}
 .wev:hover .px{display:grid;width:16px;height:16px;top:1px;right:1px}
 .wev .rs{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
@@ -1040,6 +1066,21 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
   #v-stats .trate{height:24px;border-radius:6px}
   body.statsview .fabs{display:none}
 }
+/* celular: arriba quedan Hoy / Mes / Semana; Resumen y Recordatorios abajo a la izquierda, grandes y con texto */
+.botnav{display:none}
+@media (max-width:760px){
+  .tabs .tab[data-view="stats"],.tabs .tkbtn{display:none!important}
+  .botnav{display:flex;position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:31;gap:8px}
+  .botnav button{position:relative;display:flex;align-items:center;gap:7px;height:52px;padding:0 16px 0 13px;border:1px solid var(--line-strong);border-radius:26px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px;font-weight:650;box-shadow:0 6px 18px -8px oklch(25% .01 260/.45)}
+  .botnav svg{width:21px;height:21px;flex:none}
+  .botnav i{position:absolute;top:-5px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:oklch(56% .2 25);color:#fff;font:700 12px/20px system-ui;font-style:normal;text-align:center}
+  .botnav i[hidden]{display:none}
+  body.statsview #bnSum,body.tasksopen #bnTk{background:var(--ink);color:#fff;border-color:var(--ink)}
+  body.sheet .botnav{display:none}
+  body.tasksopen .botnav{z-index:61}
+  #v-stats{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
+  #v-cal{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
+}
 
 /* Samsung Internet oscurece las páginas a la fuerza salvo que traigan su "modo oscuro": este es el mismo claro */
 @media (prefers-color-scheme: dark){
@@ -1183,7 +1224,7 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
     <button class="tab" role="tab" aria-selected="true" data-view="cal" data-mode="month">Mes</button>
     <button class="tab" role="tab" aria-selected="false" data-view="cal" data-mode="week">Semana</button>
     <button class="tab" role="tab" aria-selected="false" data-view="stats"><span class="tl-l">Resumen y estadísticas</span><span class="tl-s">Resumen</span></button>
-    <button class="tkbtn" id="tkBtn" aria-pressed="false" title="Tareas" aria-label="Tareas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.5 9.4"/></svg><span class="tkl">Tareas</span><i id="tkCount" hidden></i></button>
+    <button class="tkbtn" id="tkBtn" aria-pressed="false" title="Recordatorios" aria-label="Recordatorios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.5 9.4"/></svg><span class="tkl">Recordatorios</span><i id="tkCount" hidden></i></button>
   </nav>
   <div class="foot">
     <span id="who"></span> ·
@@ -1243,6 +1284,10 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
   </div>
 </main>
 
+<div class="botnav" aria-label="Accesos">
+  <button id="bnSum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>Resumen</span></button>
+  <button id="bnTk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.5 9.4"/></svg><span>Recordatorios</span><i id="bnCount" hidden></i></button>
+</div>
 <div class="fabs">
   <button class="fab alt" id="fabAdd" aria-label="Agregar evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar</span></button>
   <button class="fab ask" id="fabAsk" aria-label="Preguntar si estoy libre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3v.5"/><path d="M12 18.2v.1"/></svg><span>Preguntar</span></button>
@@ -1266,7 +1311,7 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 </div>
 
 <button class="recpill" id="recPill" hidden><span id="recTxt">Te escucho…</span></button>
-<aside class="tkpanel" id="tkPanel" aria-label="Tareas"><div class="tkhead"><h2>Tareas</h2><button class="iconbtn" id="tkClose" aria-label="Cerrar tareas" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tklist" id="tkList"></div></aside>
+<aside class="tkpanel" id="tkPanel" aria-label="Recordatorios"><div class="tkhead"><h2>Recordatorios</h2><button class="iconbtn" id="tkClose" aria-label="Cerrar recordatorios" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tklist" id="tkList"></div></aside>
 <div class="pushbar" id="pushBar" hidden><span id="pushTxt">¿Querés que te avise de tus turnos y tareas?</span><button id="pushOk">Activar avisos</button><button class="pushno" id="pushNo" aria-label="Ahora no">✕</button></div>
 <div class="updbar" id="updBar" role="status" hidden><span>Hay una versión nueva</span><button id="updBtn">Actualizar</button></div>
 
@@ -1493,7 +1538,7 @@ function renderCal(dir){
       // semana: cada evento en su franja horaria, como una agenda
       inner = lanesOf(list).map(e => {
         const out = e.b <= TL0 || e.a >= TL1, top = out ? (e.a >= TL1 ? 96 : 0) : wp(e.a), hg = out ? 4 : Math.max(wp(e.b) - wp(e.a), 3.5), lbl = esc(e.s.note || catOf(e.s.cat).name);
-        return `<div class="tl-ev wev c-${e.s.cat}" data-sid="${e.s.id}" style="top:${top}%;height:${hg}%;left:calc(${e.lane/e.n*100}% + 1px);width:calc(${100/e.n}% - 2px)" title="${e.s.in} a ${e.s.out} · ${lbl}"><b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span><button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el turno de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs"></i></div>`;
+        return `<div class="tl-ev wev c-${e.s.cat}${e.b - e.a < 45 ? ' short' : ''}" data-sid="${e.s.id}" style="top:${top}%;height:${hg}%;left:calc(${e.lane/e.n*100}% + 1px);width:calc(${100/e.n}% - 2px)" title="${e.s.in} a ${e.s.out} · ${lbl}"><b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span><button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el turno de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs"></i></div>`;
       }).join('');
       if (isSel && form && !form.id && parseTime(form.in) && parseTime(form.out)){
         const a2 = toMin(parseTime(form.in)); let b2 = toMin(parseTime(form.out)); if (b2 <= a2) b2 += 1440;
@@ -1555,6 +1600,7 @@ function renderTable(){
 // ---------- editor: los turnos del día en lista (cada uno con ×) y abajo el formulario para uno nuevo ----------
 const ICON_STOP = '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg>';
 const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+const ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const sortShifts = l => l.sort((a,b) => a.in.localeCompare(b.in));
 function openDay(y,m,d, focus=true, sheet=false){
@@ -1664,18 +1710,23 @@ function catFromText(text){
   return hit ? hit.key : null;
 }
 function catListHTML(){
-  if (!catEdit) return `<div class="catlist" role="radiogroup" aria-label="Tipo">${cats.map(c => `<button class="catopt c-${c.key}" data-cat="${c.key}" role="radio" aria-checked="${form.cat===c.key}"><span>${esc(c.name)}</span>${c.paid ? '<small>se cobra</small>' : ''}</button>`).join('')}</div>`;
-  return `<div class="catedit">${cats.map(c => `
+  const list = `<div class="catlist" role="radiogroup" aria-label="Tipo">${cats.map(c => `<button class="catopt c-${c.key}" data-cat="${c.key}" role="radio" aria-checked="${form.cat===c.key}"><span>${esc(c.name)}</span>${c.paid ? '<small>se cobra</small>' : ''}</button>`).join('')}</div>`;
+  if (!catEdit) return list;
+  // pantalla propia para editar los tipos (tapa el formulario; Listo vuelve)
+  return list + `<div class="catscreen" role="dialog" aria-modal="true" aria-label="Tipos de evento"><div class="cshead"><button class="cetoggle csback" aria-label="Volver">${ICON_BACK}</button><h2>Tipos de evento</h2><button class="cetoggle csdone">Listo</button></div><p class="cshint">Cambiá el nombre, el color y si se cobra. Los cambios se guardan solos.</p><div class="catedit">${cats.map(c => `
     <div class="cerow c-${c.key}">
       <div class="cetop"><input class="cename" data-ck="${c.key}" value="${esc(c.name)}" maxlength="30" aria-label="Nombre del tipo"><button class="cedel" data-cdel="${c.key}" title="Borrar este tipo" aria-label="Borrar ${esc(c.name)}">${ICON_X}</button></div>
       <div class="cesw">${Object.keys(PALETTE).map(p => `<button class="sw${c.color===p ? ' on' : ''}" data-ccol="${c.key}" data-col="${p}" style="background:${solidOf(p)}" title="${p}" aria-label="Color ${p}"></button>`).join('')}</div>
       <label class="cepaid"><input type="checkbox" data-cpaid="${c.key}" ${c.paid ? 'checked' : ''}> Se cobra (suma horas y plata)</label>
-    </div>`).join('')}<button class="ceadd" id="catAdd">+ Agregar tipo</button></div>`;
+    </div>`).join('')}<button class="ceadd" id="catAdd">+ Agregar tipo</button></div></div>`;
 }
 // ---------- agenda del día (vista lateral) ----------
 const TL0 = 8*60, TL1 = 21*60;
 const hm = x => `${pad(Math.floor(x/60))}:${pad(x%60)}`;
 function renderEditor(focus){
+  // si la pantalla de tipos está abierta, que no salte arriba ni se reanime al tocar un color
+  const cs0 = document.querySelector('.catscreen'), csTop = cs0 ? cs0.scrollTop : 0;
+  if (cs0) queueMicrotask(() => { const c = document.querySelector('.catscreen'); if (c){ c.style.animation = 'none'; c.scrollTop = csTop; } });
   const {y,m,d} = sel;
   const date = new Date(y,m,d);
   const list = days[keyOf(y,m,d)]||[];
@@ -1700,7 +1751,7 @@ function renderEditor(focus){
     if (nk === keyOf(y,m,d) && nm >= TL0 && nm <= TL1) hours += `<i class="wnow on" data-k="${nk}" style="top:${pct(nm)}%"></i>`; }
   const blocks = vis.map(e => {
     const top = pct(e.a), hgt = pct(e.b) - top, lbl = e.s.note ? esc(e.s.note) : esc(catOf(e.s.cat).name);
-    return `<div class="tl-ev c-${e.s.cat}${form.id === e.s.id ? ' editing' : ''}" data-eid="${e.s.id}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
+    return `<div class="tl-ev c-${e.s.cat}${form.id === e.s.id ? ' editing' : ''}${e.b - e.a < 45 ? ' short' : ''}" data-eid="${e.s.id}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
       <b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span>
       <button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs" title="Arrastrá para cambiar la hora de salida"></i></div>`;
   }).join('');
@@ -1722,7 +1773,7 @@ function renderEditor(focus){
         <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
         <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="${form.cat === 'trabajo' ? 'Hospi' : 'Ej.: turno médico, reemplazo de Marta'}" maxlength="200" autocomplete="off"></div>
       </div>
-      <div class="catlbl"><span>Tipo</span><button class="linkbtn" id="catEditBtn">${catEdit ? 'Listo' : 'Editar tipos'}</button></div>
+      <div class="catlbl"><span>Tipo</span><button class="linkbtn" id="catEditBtn">Editar tipos</button></div>
       ${catListHTML()}
       ${repHTML()}
       ${form.id && form.delAsk ? `<div class="actions delask"><span>¿Borrar?</span><button class="secondary delbtn" id="delOne">Solo este</button><button class="secondary delbtn" id="delNext">Este y los que siguen</button><button class="secondary" id="delNo">No</button></div>` : form.id ? `<div class="actions"><button class="secondary delbtn" id="delBtn">Borrar turno</button><span class="autosave">Se guarda solo</span><button class="secondary" id="doneBtn">Listo</button></div>` : form.ask ? '' : `<div class="actions addrow"><button class="primary" id="addEvBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar</button></div>`}
@@ -1935,7 +1986,7 @@ ed.addEventListener('click', e => {
   if (c){ form.cat = c.dataset.cat; markDirty(); renderEditor(false); queueSave(0); return; }
   const dl = e.target.closest('[data-delid]');
   if (dl){ deleteShift(dl.dataset.delid); return; }
-  if (e.target.closest('#catEditBtn')){ catEdit = !catEdit; renderEditor(false); return; }
+  if (e.target.closest('#catEditBtn, .cetoggle')){ catEdit = !catEdit; renderEditor(false); return; }
   const sw = e.target.closest('[data-ccol]');
   if (sw){ const c = catOf(sw.dataset.ccol); c.color = sw.dataset.col; saveCat(c); applyCats(); renderCal(); renderEditor(false); return; }
   const cd = e.target.closest('[data-cdel]');
@@ -2261,6 +2312,7 @@ $('todayBtn').onclick = () => openDay(now.getFullYear(), now.getMonth(), now.get
 $('mtitle').onclick = () => { if (isMobile()) openDay(now.getFullYear(), now.getMonth(), now.getDate(), false); };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
+    if (catEdit){ catEdit = false; renderEditor(false); return; }
     if (document.body.classList.contains('tasksopen')){ closeTasks(); return; }
     if (form && form.task){ form = blankForm(); renderCal(); renderEditor(false); return; }
     if ($('chat').classList.contains('on')){ closeChat(); return; }
@@ -2374,7 +2426,7 @@ async function tkToggle(id){
   toast(t.done ? 'Tarea hecha' : 'Tarea pendiente otra vez');
 }
 function refreshTasks(){ renderCal(); if (form) renderEditor(false); if (document.body.classList.contains('tasksopen')) renderTasks(); tkBadge(); }
-function tkBadge(){ const n = tasks.filter(t => !t.done && t.day <= keyOf(now.getFullYear(), now.getMonth(), now.getDate())).length, b = $('tkCount'); if (b){ b.textContent = n; b.hidden = !n; } }
+function tkBadge(){ const n = tasks.filter(t => !t.done && t.day <= keyOf(now.getFullYear(), now.getMonth(), now.getDate())).length, b = $('tkCount'); if (b){ b.textContent = n; b.hidden = !n; } const b2 = $('bnCount'); if (b2){ b2.textContent = n; b2.hidden = !n; } }
 // abrir una tarea para cambiarla
 function openTask(id){
   const t = tasks.find(x => x.id === id); if (!t) return;
@@ -2562,6 +2614,8 @@ function placeTabs(v){
 placeTabs('cal');
 document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === 'cal' && t.dataset.mode === calMode));
 addEventListener('resize', () => placeTabs($('v-stats').classList.contains('on') ? 'stats' : 'cal'));
+$('bnSum').onclick = () => { if (document.body.classList.contains('tasksopen')) closeTasks(); if (document.body.classList.contains('statsview')) document.querySelector(`.tab[data-mode="${calMode}"]`).click(); else document.querySelector('.tab[data-view="stats"]').click(); };
+$('bnTk').onclick = () => $('tkBtn').click();
 function showView(v){
   placeTabs(v);
   document.body.classList.toggle('statsview', v === 'stats');
@@ -3115,7 +3169,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 54;
+const APP_V = 55;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
