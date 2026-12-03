@@ -576,7 +576,7 @@ td.warn{color:var(--danger);font-weight:600}
 .day:hover{background:oklch(98.4% .0009 260)}
 .day.out{background:oklch(98.6% .0006 260)}
 .day.sel{background:oklch(97.4% .0042 260);box-shadow:none}
-.dtop{flex-direction:row;align-items:center;justify-content:flex-end;gap:4px;min-width:0;margin:0 -5px 4px;padding:0 5px 4px;border-bottom:1px solid oklch(91% .0015 260)}
+.dtop{flex-direction:row;align-items:center;justify-content:flex-end;gap:4px;min-width:0;margin:0 -5px 4px;padding:0 5px 4px}
 .num{margin:0;width:30px;height:30px;font-size:15px;font-weight:500;color:oklch(25% .0030 260)}
 .day.past:not(.has) .num{color:oklch(55% .0018 260)}
 .day.today .num{background:var(--accent);color:#fff;box-shadow:none;font-weight:600}
@@ -654,7 +654,8 @@ td.warn{color:var(--danger);font-weight:600}
   #v-cal.on{display:flex;flex-direction:column}
   #v-stats.on{overflow-y:auto;-webkit-overflow-scrolling:touch}
   .cal-layout{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))}
-  .cal-layout > section{flex:1;min-height:0;display:flex;flex-direction:column}
+  .cal-layout{align-items:stretch!important}
+  .cal-layout > section{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;align-self:stretch}
   .stats{padding:calc(8px + env(safe-area-inset-top)) 8px 90px}
   .mhead,.yhead{flex-wrap:nowrap;gap:4px;margin:0 2px 6px!important}
   .mtitle{font-size:19px!important;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 2px 0 0}
@@ -777,6 +778,31 @@ body.sheet .fabs{display:none}
   .fabs .fab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0}
   .fab span{display:none}
   .updbar{font-size:14px;max-width:calc(100% - 20px)}
+}
+
+/* ---------- semana como agenda por horas ---------- */
+.grid.week .day{display:flex;flex-direction:column;padding:0!important;overflow:visible}
+.grid.week .dtop{padding:4px 6px;flex:none}
+.wtl{position:relative;flex:1;min-height:0;margin:2px 0 8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.wh{position:absolute;left:0;right:0;height:0;border-top:1px solid oklch(93% .003 260);pointer-events:none}
+.wh span{display:none}
+.wtl.first .wh span{display:block;position:absolute;right:calc(100% + 5px);top:-7px;font-size:10.5px;font-weight:600;color:var(--muted);font-style:normal;line-height:1}
+.cal.wkmode{margin-left:24px;overflow:visible}
+.wev{padding:1px 3px 1px 5px;font-size:11.5px;border-radius:5px;border-left:3px solid var(--c);z-index:1}
+.wev b{font-size:11px}
+.wev span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.wev .px{display:none}
+.wev:hover .px{display:grid;width:16px;height:16px;top:1px;right:1px}
+.wev .rs{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
+.wev.moving{opacity:.85;box-shadow:0 6px 16px -6px oklch(25% .01 260/.4);z-index:5}
+.wtl .tl-drag{left:1px;right:1px;font-size:11px;padding:1px 4px}
+.tl-h{border-top-color:oklch(93% .003 260)}
+@media (max-width:760px){
+  .cal.wkmode{margin-left:18px}
+  .wtl.first .wh span{font-size:9.5px;right:calc(100% + 3px)}
+  .wev{padding:1px 1px 1px 3px;font-size:10px;border-left-width:2px}
+  .wev b{font-size:9.5px;letter-spacing:-.02em}
+  .wev:hover .px{display:none}
 }
 </style>
 <style id="catStyle"></style>
@@ -955,6 +981,18 @@ async function loadCats(){
 const isMobile = () => matchMedia('(max-width:760px)').matches;
 // En pantallas chicas o con Windows en 125–150 % se achica todo un poco para que entre sin scroll.
 // Si un día tiene muchos eventos, oculta las notas de ese día para que entren los horarios.
+// eventos que se pisan van lado a lado
+function lanesOf(list){
+  const ev = list.map(s => { const a = toMin(s.in); let b = toMin(s.out); if (b <= a) b += 1440; return {s, a, b}; }).sort((p,q) => p.a - q.a);
+  let group = [], lanes = [], gEnd = -1;
+  const close = () => { for (const g of group) g.n = lanes.length; group = []; lanes = []; };
+  for (const e of ev){
+    if (e.a >= gEnd) close();
+    let i = lanes.findIndex(end => end <= e.a); if (i < 0){ i = lanes.length; lanes.push(0); }
+    lanes[i] = e.b; e.lane = i; group.push(e); gEnd = Math.max(gEnd, e.b);
+  }
+  close(); return ev;
+}
 function fitDays(){ for (const el of document.querySelectorAll('#grid .day.has')){ el.classList.remove('tight'); if (el.scrollHeight > el.clientHeight + 1) el.classList.add('tight'); } }
 addEventListener('resize', () => requestAnimationFrame(fitDays));
 function fitZoom(){
@@ -1074,8 +1112,12 @@ function renderCal(dir){
     for (let i=0;i<n;i++){ const d = i-lead+1; cells.push(d<1||d>dim ? null : {y:Y, m:M, d}); }
   }
   const todayK = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
-  let h = '';
+  let h = '', idx = -1;
+  const wk = calMode === 'week', wp = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
+  let wlines = '';
+  if (wk) for (let hh = TL0/60; hh <= TL1/60; hh++) wlines += `<i class="wh" style="top:${wp(hh*60)}%"><span>${hh}</span></i>`;
   for (const c of cells){
+    idx++;
     if (!c){ h += `<div class="day out" aria-hidden="true"></div>`; continue; }
     const {y:cy, m:cm, d} = c;
     const k = keyOf(cy,cm,d);
@@ -1092,10 +1134,19 @@ function renderCal(dir){
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
     const hol = holidayOf(k);
+    if (wk){
+      // semana: cada evento en su franja horaria, como una agenda
+      inner = lanesOf(list).map(e => {
+        const out = e.b <= TL0 || e.a >= TL1, top = out ? (e.a >= TL1 ? 96 : 0) : wp(e.a), hg = out ? 4 : Math.max(wp(e.b) - wp(e.a), 3.5), lbl = esc(e.s.note || catOf(e.s.cat).name);
+        return `<div class="tl-ev wev c-${e.s.cat}" data-sid="${e.s.id}" style="top:${top}%;height:${hg}%;left:calc(${e.lane/e.n*100}% + 1px);width:calc(${100/e.n}% - 2px)" title="${e.s.in} a ${e.s.out} · ${lbl}"><b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span><button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el turno de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs"></i></div>`;
+      }).join('');
+      h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${inner}</div></div>`;
+      continue;
+    }
     h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
   }
   const g = $('grid');
-  g.classList.toggle('week', calMode === 'week'); $('mtitle').classList.toggle('wk', calMode === 'week');
+  g.classList.toggle('week', calMode === 'week'); document.querySelector('.cal').classList.toggle('wkmode', calMode === 'week'); $('mtitle').classList.toggle('wk', calMode === 'week');
   g.innerHTML = h;
   fitDays();
   if (dir){ g.classList.remove('anim','back'); void g.offsetWidth; g.classList.add('anim'); if (dir<0) g.classList.add('back'); }
@@ -1209,7 +1260,7 @@ function catListHTML(){
     </div>`).join('')}<button class="ceadd" id="catAdd">+ Agregar tipo</button></div>`;
 }
 // ---------- agenda del día (vista lateral) ----------
-const TL0 = 9*60, TL1 = 20*60;
+const TL0 = 8*60, TL1 = 21*60;
 const hm = x => `${pad(Math.floor(x/60))}:${pad(x%60)}`;
 function renderEditor(focus){
   const {y,m,d} = sel;
@@ -1231,14 +1282,14 @@ function renderEditor(focus){
   closeGroup();
   const pct = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
   let hours = '';
-  for (let h = 9; h <= 20; h++) hours += `<div class="tl-h" style="top:${pct(h*60)}%"><span>${h}</span></div>`;
+  for (let h = TL0/60; h <= TL1/60; h++) hours += `<div class="tl-h" style="top:${pct(h*60)}%"><span>${h}</span></div>`;
   const blocks = vis.map(e => {
     const top = pct(e.a), hgt = pct(e.b) - top, lbl = e.s.note ? esc(e.s.note) : esc(catOf(e.s.cat).name);
     return `<div class="tl-ev c-${e.s.cat}${form.id === e.s.id ? ' editing' : ''}" data-eid="${e.s.id}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
       <b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span>
       <button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs" title="Arrastrá para cambiar la hora de salida"></i></div>`;
   }).join('');
-  const outside = fuera.length ? `<div class="tl-out"><small>Fuera de 9 a 20 h</small>${fuera.map(e => `<span class="tl-chip c-${e.s.cat}">${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
+  const outside = fuera.length ? `<div class="tl-out"><small>Fuera de ${TL0/60} a ${TL1/60} h</small>${fuera.map(e => `<span class="tl-chip c-${e.s.cat}">${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
   let preview = '';
   if (!form.id && parseTime(form.in) && parseTime(form.out)){
     const pi = parseTime(form.in), po = parseTime(form.out);
@@ -1276,9 +1327,10 @@ const undoStack = [];
 const snap = x => ({in:x.in, out:x.out, cat:x.cat, note:x.note||''});
 const findShift = id => { for (const k in days){ const x = (days[k]||[]).find(z => z.id === id); if (x) return {k, s:x}; } return null; };
 const blankForm = () => ({in:'', out:'', note:'', cat:(form && form.cat) || last.cat});
-async function dbUpdate(id, n){ if (DEMO) return true; const { error } = await sb.from('shifts').update({start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).eq('id', id); if (error) console.error(error); return !error; }
+async function dbUpdate(id, n){ if (DEMO) return true; const { error } = await sb.from('shifts').update({start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null, ...(n.day ? {day:n.day} : {})}).eq('id', id); if (error) console.error(error); return !error; }
 async function dbInsert(k, n){ if (DEMO) return 'd' + Math.random().toString(36).slice(2, 9); const { data, error } = await sb.from('shifts').insert({day:k, start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).select('id').single(); if (error) console.error(error); return error ? null : data.id; }
 async function dbDelete(id){ if (DEMO) return true; const { error } = await sb.from('shifts').delete().eq('id', id); if (error) console.error(error); return !error; }
+function moveLocal(sh, from, to){ days[from] = (days[from]||[]).filter(x => x !== sh); if (!days[from].length) delete days[from]; days[to] = sortShifts([...(days[to]||[]), sh]); }
 function dropLocal(id){ for (const k in days){ if (days[k].some(x => x.id === id)){ days[k] = days[k].filter(x => x.id !== id); if (!days[k].length) delete days[k]; } } }
 // vuelve a dibujar sin sacarle el cursor a lo que está escribiendo
 function refresh(){
@@ -1334,7 +1386,8 @@ async function undo(){
   let ok = true;
   if (op.type === 'update'){
     const f = findShift(op.id); if (!f) return undo();
-    ok = await dbUpdate(op.id, op.before);
+    ok = await dbUpdate(op.id, op.k ? {...op.before, day: op.k} : op.before);
+    if (ok && op.k && op.k !== f.k){ moveLocal(f.s, f.k, op.k); f.k = op.k; }
     if (ok){ Object.assign(f.s, op.before); sortShifts(days[f.k]); if (form && form.id === op.id) form = {...form, ...op.before, undo:false}; }
   } else if (op.type === 'insert'){
     if (!findShift(op.id)) return undo();
@@ -1519,14 +1572,87 @@ ed.addEventListener('change', e => {
 
 // ---------- calendar events ----------
 $('grid').addEventListener('click', e => {
+  if (gridJust) return;
   const x = e.target.closest('[data-delid]');
   if (x){ e.stopPropagation(); deleteShift(x.dataset.delid); return; }
   const b = e.target.closest('.day[data-d]'); if (!b) return;
-  const sh = e.target.closest('.shift[data-sid]');
+  const sh = e.target.closest('[data-sid]');
   form = null;  // espacio en blanco: turno nuevo
   openDay(+b.dataset.y,+b.dataset.m,+b.dataset.d,!sh,true);
   if (sh) editShift(sh.dataset.sid);  // clic en un turno: se abre para cambiarlo
 });
+// Semana: arrastrar en una franja vacía crea un evento; arrastrar uno lo mueve (también a otro día); desde abajo se estira
+let wd = null, gridJust = false;
+const wMin = (wtl, y) => { const r = wtl.getBoundingClientRect(); return TL0 + (y - r.top) / r.height * (TL1 - TL0); };
+const wPc = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
+$('grid').addEventListener('pointerdown', e => {
+  if (calMode !== 'week' || e.button > 0) return;
+  const wtl = e.target.closest('.wtl'); if (!wtl || e.target.closest('.px')) return;
+  const ev = e.target.closest('.wev[data-sid]');
+  if (ev){
+    const f = findShift(ev.dataset.sid); if (!f) return;
+    const a = toMin(f.s.in); let b = toMin(f.s.out); if (b <= a) b += 1440;
+    wd = {type: e.target.closest('.rs') ? 'resize' : 'move', ev, s:f.s, k:f.k, nk:f.k, wtl, x0:e.clientX, y0:e.clientY, a, dur:b - a, na:a, nd:b - a, moved:false};
+  } else {
+    const m0 = Math.min(TL1 - 30, Math.max(TL0, Math.floor(wMin(wtl, e.clientY) / 30) * 30));
+    wd = {type:'new', wtl, k: wtl.dataset.k, x0:e.clientX, y0:e.clientY, a:m0, b:m0, moved:false};
+  }
+  if (e.pointerType === 'mouse') e.preventDefault();
+  try{ wtl.setPointerCapture(e.pointerId); }catch{}
+});
+$('grid').addEventListener('pointermove', e => {
+  if (!wd) return;
+  const dx = e.clientX - wd.x0, dy = e.clientY - wd.y0;
+  if (!wd.moved){
+    if (Math.hypot(dx, dy) < 6) return;
+    if (wd.type === 'new' && e.pointerType !== 'mouse' && Math.abs(dx) > Math.abs(dy)){ wd = null; return; } // deslizar de costado = cambiar de semana
+    wd.moved = true; tx = null;
+    if (wd.ev) wd.ev.classList.add('moving');
+  }
+  if (wd.type === 'new'){
+    wd.b = Math.min(TL1, Math.max(TL0, Math.round(wMin(wd.wtl, e.clientY) / 30) * 30));
+    let box = wd.wtl.querySelector('.tl-drag'); if (!box){ box = document.createElement('div'); box.className = 'tl-drag'; wd.wtl.appendChild(box); }
+    let lo = Math.min(wd.a, wd.b), hi = Math.max(wd.a, wd.b); if (hi - lo < 30) hi = lo + 30;
+    box.style.top = wPc(lo) + '%'; box.style.height = (wPc(hi) - wPc(lo)) + '%'; box.textContent = `${shortT(hm(lo))}-${shortT(hm(hi))}`;
+    return;
+  }
+  const r = wd.wtl.getBoundingClientRect(), dm = dy / r.height * (TL1 - TL0);
+  if (wd.type === 'resize') wd.nd = Math.max(30, Math.min(23*60 + 30 - wd.a, Math.round((wd.a + wd.dur + dm) / 30) * 30 - wd.a));
+  else {
+    wd.na = Math.max(0, Math.min(24*60 - 30, Math.round((wd.a + dm) / 30) * 30));
+    const col = document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest && el.closest('.wtl')).find(Boolean);
+    if (col && col !== wd.ev.parentElement){ col.appendChild(wd.ev); wd.ev.style.left = '1px'; wd.ev.style.width = 'calc(100% - 2px)'; wd.nk = col.dataset.k; }
+  }
+  wd.ev.style.top = wPc(wd.na) + '%'; wd.ev.style.height = Math.max(wPc(wd.na + wd.nd) - wPc(wd.na), 3.5) + '%';
+  wd.ev.querySelector('b').textContent = `${shortT(hm(wd.na))}-${shortT(hm((wd.na + wd.nd) % 1440))}`;
+});
+async function endWeekDrag(){
+  const w = wd; wd = null; if (!w || !w.moved) return;
+  gridJust = true; setTimeout(() => gridJust = false, 0);
+  if (w.type === 'new'){
+    let lo = Math.min(w.a, w.b), hi = Math.max(w.a, w.b); if (hi - lo < 30) hi = lo + 60;
+    const [y, m, d] = w.k.split('-').map(Number);
+    openDay(y, m - 1, d, false, true);
+    form = {in: hm(lo), out: hm(hi), note:'', cat: last.cat, open:false};
+    renderEditor(false);
+    const f = $('fNote'); if (f && !isMobile()) f.focus();
+    return;
+  }
+  const {s, k, nk, na, nd, a, dur} = w; w.ev.classList.remove('moving');
+  if (na === a && nd === dur && nk === k){ renderCal(); return; }
+  await flushSave();
+  const before = snap(s), n = {...before, in: hm(na), out: hm((na + nd) % 1440)};
+  Object.assign(s, n); if (nk !== k) moveLocal(s, k, nk); else sortShifts(days[k]);
+  if (form && form.id === s.id){ form.in = n.in; form.out = n.out; }
+  renderCal(); renderEditor(false);
+  if (!await dbUpdate(s.id, nk !== k ? {...n, day: nk} : n)){
+    Object.assign(s, before); if (nk !== k) moveLocal(s, nk, k); refresh(); toast('No se pudo guardar el cambio. Probá de nuevo.', true); return;
+  }
+  undoStack.push(nk !== k ? {type:'update', id:s.id, before, k} : {type:'update', id:s.id, before});
+  toast(nk !== k ? `Pasado ${dayName(nk).replace(/^el /, 'al ').replace(/^(hoy|mañana)/, 'a $1')}, ${rangeTxt(n.in, n.out)}` : `Ahora de ${shortT(n.in)} a ${shortT(n.out)}`);
+}
+$('grid').addEventListener('pointerup', endWeekDrag);
+$('grid').addEventListener('pointercancel', () => { if (wd){ wd = null; renderCal(); } });
 function goMonth(delta){
   const n = new Date(Y, M+delta, 1);
   const dim = new Date(n.getFullYear(), n.getMonth()+1, 0).getDate();
@@ -1996,7 +2122,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 30;
+const APP_V = 31;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
