@@ -164,6 +164,33 @@ kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-botto
 body.sheet .fab{display:none}
 @media (max-width:760px){.tab .tl-l{display:none}.tab .tl-s{display:inline}.top{flex-wrap:wrap}.top .foot{order:3;width:100%;margin:0;font-size:13px}}
 .sumpanel{margin-bottom:20px}
+/* resumen y estadísticas */
+.stats .panel{padding:22px}
+.rmonth{margin-bottom:20px}
+.hero{padding:20px 22px;border-radius:16px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,oklch(58% .2 300) 0%,transparent 55%),linear-gradient(135deg,oklch(46% .21 280),oklch(36% .17 278));box-shadow:0 14px 30px -16px oklch(40% .2 283/.8)}
+.hero small{display:block;font-size:15px;color:oklch(90% .04 285)}
+.hero strong{display:block;font:700 42px/1.1 var(--font-d);letter-spacing:-.025em;margin:4px 0 6px;word-break:break-word}
+.hero span{font-size:15px;color:oklch(90% .04 285)}
+.hero.warn{background:oklch(96% .03 25);color:oklch(42% .15 25);box-shadow:none;border:1.5px solid oklch(80% .08 25)}
+.hero.warn small,.hero.warn span{color:oklch(45% .1 25)}
+.hero.warn strong{font-size:26px}
+.rmonth .rate{padding:18px 0 4px}
+.rmonth .rate label{font-size:16px;color:var(--ink);font-weight:600}
+.brk{margin-top:14px;border-top:1px solid var(--line)}
+.brow{display:grid;grid-template-columns:12px 1fr auto auto;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16.5px}
+.brow i{width:11px;height:11px;border-radius:4px}
+.brow i.t{background:var(--trabajo)}.brow i.r{background:var(--reemplazo)}
+.brow b{font-weight:650;text-align:right;min-width:70px}
+.brow b:last-child{min-width:110px}
+.brow.tot{border-bottom:0;font-weight:700}
+.brow.tot b{font-weight:800}
+.rnote{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.ryhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ryhead h2{margin:0;flex:1;font:650 21px/1.2 var(--font-d)}
+.ryhead .legend{display:flex;margin:0}
+.ysum{margin:6px 0 10px;font-size:16.5px;color:var(--ink-2)}
+.ysum b{color:var(--ink)}
+.chart{overflow-x:auto}
 .sumhead{display:flex;align-items:center;gap:6px}.sumhead h2{flex:1}
 .sumhead .iconbtn{width:34px;height:34px}
 .foot{margin-left:auto}
@@ -424,22 +451,13 @@ td.warn{color:var(--danger);font-weight:600}
   .earn .split{margin-top:3px}
   .foot{flex:none}
   #v-stats.on{overflow:hidden}
-  .stats{height:100%;max-width:none;padding:12px 24px 16px;display:grid;grid-template-columns:300px minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:20px}
-  .sumpanel{grid-column:1;grid-row:1/-1;align-self:start;margin:0!important}
-  .chartbox{grid-column:2;grid-row:3}
-  .tablebox{grid-column:3;grid-row:3}
-  .yhead{grid-column:2/-1;margin-bottom:6px}
-  .yline{grid-column:2/-1;margin-bottom:12px;gap:8px 34px}
-  .yline .big{font-size:32px}
-  .yline .mid{font-size:20px}
-  .chartbox{margin:0;min-height:0;display:flex;flex-direction:column;padding:16px 16px 8px;overflow:hidden}
-  .chartbox p{margin-bottom:4px}
-  .chart{flex:1;min-height:0}
+  .stats{height:100%;max-width:none;padding:10px 24px 16px;display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 22px}
+  .yhead{grid-column:1/-1;margin-bottom:10px}
+  .rmonth,.ryear{min-height:0}
+  .ryear{display:flex;flex-direction:column}
+  .ryear .chart{flex:1;min-height:0}
   .chart svg{min-width:0}
-  .tablebox{min-height:0;display:flex;flex-direction:column;padding:16px;overflow:auto}
-  .tablebox table{font-size:13.5px;margin-top:4px}
-  .tablebox th{padding:5px 7px;font-size:12px;white-space:normal;vertical-align:bottom}
-  .tablebox td{padding:6px 7px}
+  .rmonth{overflow-y:auto}
 }
 @media (min-width:981px) and (max-height:760px){
   .kbd-hint{display:none}
@@ -478,9 +496,6 @@ td.warn{color:var(--danger);font-weight:600}
   .editor h2{font-size:22px;padding-right:50px}
   .hint{display:none}
   .fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));height:58px}
-  .yline{gap:14px 26px}
-  .yline .big{font-size:32px}
-  .yline .mid{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -547,46 +562,44 @@ td.warn{color:var(--danger);font-weight:600}
 
 <main id="v-stats" class="view">
   <div class="stats">
-    <div class="panel sumpanel">
-      <div class="sumhead"><h2>Resumen del mes</h2><button class="iconbtn" id="sumPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="iconbtn" id="sumNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div>
-      <div class="sub" id="sumSub"></div>
-      <div class="rate" id="rateBox">
-        <label for="rate">Valor por hora <span id="rateMonth"></span></label>
-        <div class="money"><span>$</span><input id="rate" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-      </div>
-      <div class="ratewarn" id="rateWarn" hidden>Cargá el valor por hora de este mes para calcular lo ganado.</div>
-      <div class="sum-grid">
-        <span></span><small>Horas</small><small>Ganado</small>
-        <span><i style="background:var(--trabajo)"></i>Trabajo</span><b id="sT"></b><b id="sTm"></b>
-        <span><i style="background:var(--reemplazo)"></i>Reemplazo</span><b id="sR"></b><b id="sRm"></b>
-      </div>
-      <div class="earn">
-        <small id="earnLbl">Ganado este mes</small>
-        <strong id="earn"></strong>
-        <div class="split" id="earnSplit"></div>
-      </div>
-      <button class="reportbtn" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar detalle para el hospital</button>
+    <div class="yhead">
+      <h1 class="mtitle" id="rtitle"></h1>
+      <button class="iconbtn" id="rprev" title="Mes anterior" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="iconbtn" id="rnext" title="Mes siguiente" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
 
-    <div class="yhead">
-      <h1 class="mtitle" id="ytitle"></h1>
-      <button class="iconbtn" id="yprev" aria-label="Año anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <button class="iconbtn" id="ynext" aria-label="Año siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-    </div>
-    <div class="yline" id="yline"></div>
-    <div class="chartbox">
-      <h3>Horas por mes</h3>
-      <p>Arriba de cada barra, lo ganado ese mes. Tocá una barra para abrir ese mes.</p>
+    <section class="panel rmonth" aria-label="Resumen del mes">
+      <div class="hero" id="hero">
+        <small id="heroLbl"></small>
+        <strong id="heroAmt"></strong>
+        <span id="heroSub"></span>
+      </div>
+
+      <div class="rate" id="rateBox">
+        <label for="rate">Valor de la hora <span id="rateMonth"></span></label>
+        <div class="money"><span>$</span><input id="rate" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      </div>
+      <div class="ratewarn" id="rateWarn" hidden>Escribí cuánto te pagan la hora este mes para calcular lo que cobrás.</div>
+
+      <div class="brk">
+        <div class="brow"><i class="t"></i><span>Trabajo</span><b id="sT"></b><b id="sTm"></b></div>
+        <div class="brow"><i class="r"></i><span>Reemplazo</span><b id="sR"></b><b id="sRm"></b></div>
+        <div class="brow tot"><i></i><span>Total</span><b id="sA"></b><b id="sAm"></b></div>
+      </div>
+
+      <button class="reportbtn" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar detalle para el hospital</button>
+      <p class="rnote">Los eventos personales no se cuentan.</p>
+    </section>
+
+    <section class="panel ryear" aria-label="Resumen del año">
+      <div class="ryhead">
+        <h2 id="ytitle"></h2>
+        <div class="legend"><span><i style="background:var(--trabajo)"></i>Trabajo</span><span><i style="background:var(--reemplazo)"></i>Reemplazo</span></div>
+      </div>
+      <p class="ysum" id="ysum"></p>
       <div class="chart" id="chart"></div>
-    </div>
-    <div class="tablebox">
-      <h3>Mes a mes</h3>
-      <table>
-        <thead><tr><th>Mes</th><th>Días</th><th>Horas trabajo</th><th>Horas reemplazo</th><th>Valor hora</th><th>$ trabajo</th><th>$ reemplazo</th><th>Ganado</th></tr></thead>
-        <tbody id="tbody"></tbody>
-        <tfoot id="tfoot"></tfoot>
-      </table>
-    </div>
+      <p class="rnote">Tocá un mes para ver su resumen.</p>
+    </section>
   </div>
 </main>
 
@@ -717,7 +730,6 @@ const now = new Date();
 let Y = now.getFullYear(), M = now.getMonth();
 let sel = {y:Y, m:M, d:now.getDate()};
 let form = null;
-let statsYear = Y;
 let saving = false;
 
 // ---------- calendar ----------
@@ -753,23 +765,25 @@ function renderCal(dir){
 }
 
 function renderSummary(){
-  const s = monthStats(Y,M);
-  $('sumSub').textContent = `${cap(MONTHS[M])} ${Y} · ${s.days} ${s.days===1?'día':'días'} con horas`;
-  $('sT').textContent = fmtH(s.t);
-  $('sR').textContent = fmtH(s.r);
-  $('sTm').textContent = s.rate ? money(s.earnT) : '—';
-  $('sRm').textContent = s.rate ? money(s.earnR) : '—';
-  $('rateMonth').textContent = `de ${MONTHS[M]}`;
+  const s = monthStats(Y,M), mes = MONTHS[M];
+  $('rtitle').innerHTML = `${cap(mes)} <span>${Y}</span>`;
+  const missing = !s.rate && s.all > 0;
+  $('hero').classList.toggle('warn', missing);
+  $('heroLbl').textContent = s.all ? `En ${mes} cobrás` : `En ${mes}`;
+  $('heroAmt').textContent = s.all ? (s.rate ? money(s.earn) : 'Falta el valor de la hora') : 'Sin horas cargadas';
+  $('heroSub').textContent = s.all ? `${fmtH(s.all)} trabajadas en ${s.days} ${s.days===1?'día':'días'}` : 'Cargá los turnos desde el calendario.';
+  $('rateMonth').textContent = `en ${mes}`;
   const rin = $('rate');
   if (document.activeElement !== rin) rin.value = s.rate ? nf.format(s.rate) : '';
   const pr = prevRate(ymOf(Y,M));
-  rin.placeholder = pr ? `antes: ${nf.format(pr)}` : '0';
-  const missing = !s.rate && s.all > 0;
+  rin.placeholder = pr ? `antes ${nf.format(pr)}` : '0';
   $('rateBox').classList.toggle('need', missing);
   $('rateWarn').hidden = !missing;
-  $('earnLbl').textContent = `Ganado en ${MONTHS[M]}`;
-  $('earn').textContent = money(s.earn);
-  $('earnSplit').textContent = `${fmtH(s.all)} en total`;
+  const m$ = v => s.rate ? money(v) : '—';
+  $('sT').textContent = fmtH(s.t); $('sTm').textContent = m$(s.earnT);
+  $('sR').textContent = fmtH(s.r); $('sRm').textContent = m$(s.earnR);
+  $('sA').textContent = fmtH(s.all); $('sAm').textContent = m$(s.earn);
+  if ($('v-stats').classList.contains('on')) renderStats();
 }
 
 // ---------- editor: los turnos del día en lista (cada uno con ×) y abajo el formulario para uno nuevo ----------
@@ -1074,7 +1088,6 @@ $('rate').addEventListener('input', e => {
   }, 600);
 });
 $('rate').addEventListener('blur', () => renderSummary());
-$('sumPrev').onclick = () => goMonth(-1);
 // Detalle del mes en texto, para presentar en el hospital
 $('reportBtn').onclick = () => {
   const ym = ymOf(Y, M), st = monthStats(Y, M), L = [];
@@ -1110,7 +1123,6 @@ $('reportBtn').onclick = () => {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast('Detalle descargado');
 };
-$('sumNext').onclick = () => goMonth(1);
 
 // ---------- tabs ----------
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => showView(t.dataset.view));
@@ -1128,81 +1140,53 @@ function showView(v){
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view===v));
   $('v-cal').classList.toggle('on', v==='cal');
   $('v-stats').classList.toggle('on', v==='stats');
-  if (v==='stats'){ statsYear = Y; renderStats(); } else renderCal();
+  if (v==='stats') renderSummary(); else renderCal();
 }
 
 // ---------- stats ----------
 function renderStats(){
-  const y = statsYear;
-  $('ytitle').innerHTML = `Año <span>${y}</span>`;
+  const y = Y;
   const ms = MONTHS.map((_,m)=>monthStats(y,m));
-  const tot = ms.reduce((a,s)=>({t:a.t+s.t,r:a.r+s.r,all:a.all+s.all,days:a.days+s.days,earn:a.earn+s.earn,earnT:a.earnT+s.earnT,earnR:a.earnR+s.earnR}),{t:0,r:0,all:0,days:0,earn:0,earnT:0,earnR:0});
-  const active = ms.filter(s=>s.all>0);
-  const avg = active.length ? tot.earn/active.length : 0;
-  let best = -1; ms.forEach((s,i)=>{ if (s.earn>0 && (best<0||s.earn>ms[best].earn)) best=i; });
-  $('yline').innerHTML = `
-    <div><small>Ganado en ${y}</small><div class="big">${money(tot.earn)}</div></div>
-    <div><small>Horas en el año</small><div class="mid">${fmtH(tot.all)}</div></div>
-    <div><small>Por trabajo</small><div class="mid">${money(tot.earnT)} <em>· ${fmtH(tot.t)}</em></div></div>
-    <div><small>Por reemplazo</small><div class="mid">${money(tot.earnR)} <em>· ${fmtH(tot.r)}</em></div></div>
-    <div><small>Promedio por mes trabajado</small><div class="mid">${money(avg)}</div></div>
-    <div><small>Mejor mes</small><div class="mid">${best>=0?cap(MONTHS[best]):'—'}</div></div>`;
+  const tot = ms.reduce((a,s)=>({all:a.all+s.all, earn:a.earn+s.earn, days:a.days+s.days}),{all:0,earn:0,days:0});
+  $('ytitle').textContent = `Todo el año ${y}`;
+  $('ysum').innerHTML = tot.all ? `En ${y} cobraste <b>${money(tot.earn)}</b> por <b>${fmtH(tot.all)}</b> en ${tot.days} días.` : `Todavía no hay horas cargadas en ${y}.`;
 
   const box = $('chart'), fit = matchMedia('(min-width:981px)').matches && box.clientHeight > 120;
-  const W = fit ? box.clientWidth : 1080, H = fit ? box.clientHeight : 300, L=46, R=10, T=30, B=34;
+  const W = fit ? box.clientWidth : 720, H = fit ? box.clientHeight : 300, L=8, R=8, T=34, B=30;
   const maxH = Math.max(10, ...ms.map(s=>s.all/60));
-  const step = maxH>200?50:maxH>100?25:maxH>40?10:5;
-  const top = Math.ceil(maxH/step)*step;
-  const cw = (W-L-R)/12, bw = Math.min(46, cw*0.56);
-  const yy = v => T + (H-T-B) * (1 - v/top);
+  const cw = (W-L-R)/12, bw = Math.min(44, cw*0.6);
+  const yy = v => T + (H-T-B) * (1 - v/maxH);
   const TR = 'oklch(56% 0.15 150)', RE = 'oklch(68% 0.16 55)';
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" ${fit?`height="${H}"`:''} role="img" aria-label="Horas por mes en ${y}">`;
-  for (let v=0; v<=top; v+=step){
-    svg += `<line x1="${L}" x2="${W-R}" y1="${yy(v)}" y2="${yy(v)}" stroke="oklch(92% .004 285)" ${v?'stroke-dasharray="3 4"':''}/>`;
-    svg += `<text x="${L-10}" y="${yy(v)+4}" text-anchor="end" font-size="12" fill="oklch(52% .01 285)">${v} h</text>`;
-  }
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" ${fit?`height="${H}"`:''} role="img" aria-label="Horas y plata por mes en ${y}">`;
+  svg += `<line x1="${L}" x2="${W-R}" y1="${yy(0)}" y2="${yy(0)}" stroke="oklch(86% .016 285)"/>`;
   ms.forEach((s,m)=>{
-    const cx = L + cw*m + cw/2, x = cx-bw/2;
-    const th = s.t/60, rh = s.r/60;
-    const isNow = y===now.getFullYear() && m===now.getMonth();
-    svg += `<g class="col" data-m="${m}" style="cursor:pointer"><title>${cap(MONTHS[m])}: ${fmtH(s.all)} — ${money(s.earn)}</title>`;
-    svg += `<rect class="hl" x="${L+cw*m+3}" y="${T-24}" width="${cw-6}" height="${H-T-B+24}" rx="8" fill="oklch(96.2% .004 285)"/>`;
+    const cx = L + cw*m + cw/2, x = cx-bw/2, on = m === M;
+    const th = s.t/60, rh = s.r/60, base = yy(0);
+    svg += `<g class="col" data-m="${m}" style="cursor:pointer"><title>${cap(MONTHS[m])}: ${fmtH(s.all)}${s.earn?' · '+money(s.earn):''}</title>`;
+    svg += `<rect x="${L+cw*m+2}" y="4" width="${cw-4}" height="${H-8}" rx="10" fill="${on?'oklch(95.5% .03 285)':'transparent'}" class="${on?'':'hl'}"/>`;
     if (s.all){
-      const yT = yy(th), yR = yy(th+rh), base = yy(0);
-      if (th) svg += `<rect x="${x}" y="${yT}" width="${bw}" height="${base-yT}" fill="${TR}"/>`;
-      if (rh) svg += `<rect x="${x}" y="${yR}" width="${bw}" height="${yT-yR}" fill="${RE}"/>`;
-      svg += `<rect x="${x}" y="${yR}" width="${bw}" height="${Math.min(6,base-yR)}" rx="5" fill="${rh?RE:TR}"/>`;
-      if (s.earn) svg += `<text x="${cx}" y="${yR-8}" text-anchor="middle" font-size="12" font-weight="650" fill="oklch(24% .012 285)">${shortMoney(s.earn)}</text>`;
+      const yT = yy(th), yR = yy(th+rh);
+      if (th) svg += `<rect x="${x}" y="${yT}" width="${bw}" height="${base-yT}" rx="3" fill="${TR}"/>`;
+      if (rh) svg += `<rect x="${x}" y="${yR}" width="${bw}" height="${yT-yR}" rx="3" fill="${RE}"/>`;
+      svg += `<text x="${cx}" y="${yR-9}" text-anchor="middle" font-size="12.5" font-weight="700" fill="oklch(24% .03 285)">${s.earn?shortMoney(s.earn):fmtHShort(s.all)}</text>`;
     }
-    svg += `<text x="${cx}" y="${H-12}" text-anchor="middle" font-size="13" font-weight="${isNow?700:500}" fill="${isNow?'oklch(44% .15 255)':'oklch(40% .012 285)'}">${cap(MONTHS[m].slice(0,3))}</text></g>`;
+    svg += `<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="13.5" font-weight="${on?750:500}" fill="${on?'oklch(45% .21 283)':'oklch(45% .02 285)'}">${cap(MONTHS[m].slice(0,3))}</text></g>`;
   });
-  $('chart').innerHTML = svg + `</svg>`;
-
-  $('tbody').innerHTML = ms.map((s,m)=>`
-    <tr data-m="${m}" class="${s.all?'':'empty'}">
-      <td>${cap(MONTHS[m])}</td><td>${s.days||'—'}</td>
-      <td>${s.t?fmtH(s.t):'—'}</td><td>${s.r?fmtH(s.r):'—'}</td>
-      <td class="${s.all&&!s.rate?'warn':''}">${s.rate?money(s.rate):(s.all?'falta cargar':'—')}</td>
-      <td>${s.earnT?money(s.earnT):'—'}</td><td>${s.earnR?money(s.earnR):'—'}</td>
-      <td class="money">${s.earn?money(s.earn):'—'}</td>
-    </tr>`).join('');
-  $('tfoot').innerHTML = `<tr><td>Total ${y}</td><td>${tot.days}</td><td>${fmtH(tot.t)}</td><td>${fmtH(tot.r)}</td><td></td><td>${money(tot.earnT)}</td><td>${money(tot.earnR)}</td><td>${money(tot.earn)}</td></tr>`;
+  box.innerHTML = svg + `</svg>`;
 }
 function shortMoney(v){
   if (v>=1e6) return '$ ' + nf.format(Math.round(v/1e5)/10) + ' M';
   if (v>=1e4) return '$ ' + nf.format(Math.round(v/1e3)) + ' mil';
   return money(v);
 }
-function openMonthFromStats(m){
-  showView('cal');
-  const dim = new Date(statsYear,m+1,0).getDate();
-  openDay(statsYear, m, Math.min(sel.d,dim), false);
+function selectMonth(y, m){
+  const dim = new Date(y, m+1, 0).getDate();
+  openDay(y, m, Math.min(sel.d, dim), false);
 }
-$('chart').addEventListener('click', e => { const g = e.target.closest('[data-m]'); if (g) openMonthFromStats(+g.dataset.m); });
-$('tbody').addEventListener('click', e => { const r = e.target.closest('tr[data-m]'); if (r) openMonthFromStats(+r.dataset.m); });
-$('yprev').onclick = () => { statsYear--; renderStats(); };
+$('chart').addEventListener('click', e => { const g = e.target.closest('[data-m]'); if (g) selectMonth(Y, +g.dataset.m); });
+$('rprev').onclick = () => goMonth(-1);
+$('rnext').onclick = () => goMonth(1);
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if ($('v-stats').classList.contains('on')) renderStats(); }, 150); });
-$('ynext').onclick = () => { statsYear++; renderStats(); };
 
 // ---------- copia ----------
 $('exportBtn').onclick = () => {
