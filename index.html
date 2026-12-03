@@ -891,6 +891,18 @@ body.sheet .fabs{display:none}
 .verdict.busy .qadd{background:oklch(52% .19 25)}
 .qno{height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);font-size:15px;font-weight:600;color:var(--ink-2)}
 
+
+/* ---------- agarrar eventos: mantener apretado, se levanta con un "clac" ---------- */
+@media (max-width:760px){ .side{z-index:55} }   /* el panel del día siempre por encima del calendario */
+.wev,.shift[data-sid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.grid .shift[data-sid]{touch-action:none}
+@keyframes grab{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1.03)}}
+.grab{animation:grab .22s var(--ease) forwards}
+.wev.moving,.shift.moving{box-shadow:0 10px 24px -8px oklch(25% .02 260/.45);z-index:6}
+.shift.moving{opacity:.35}
+.mghost{position:fixed;z-index:70;pointer-events:none;transform:scale(1.06) rotate(-1.5deg);box-shadow:0 14px 30px -10px oklch(25% .02 260/.5);opacity:.95;margin:0}
+.day.droptarget{background:oklch(94% .04 150)!important;box-shadow:inset 0 0 0 2px oklch(56% .15 150)}
+.wtl .tl-drag{animation:grab .22s var(--ease)}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -1689,17 +1701,42 @@ $('grid').addEventListener('pointerdown', e => {
     const m0 = Math.min(TL1 - 30, Math.max(TL0, Math.floor(wMin(wtl, e.clientY) / 30) * 30));
     wd = {type:'new', wtl, k: wtl.dataset.k, x0:e.clientX, y0:e.clientY, a:m0, b:m0, moved:false};
   }
+  // con el dedo hay que mantener apretado medio segundo: así deslizar de costado sigue cambiando de semana
+  wd.armed = e.pointerType === 'mouse';
   if (e.pointerType === 'mouse') e.preventDefault();
+  else wd.timer = setTimeout(() => {
+    if (!wd) return; wd.armed = true; wd.moved = true; tx = null; grabFx(wd.ev || wd.wtl);
+    if (wd.ev) wd.ev.classList.add('moving');
+    else { wd.b = wd.a + 60; drawWeekBox(wd); }
+  }, LONG_MS);
   try{ wtl.setPointerCapture(e.pointerId); }catch{}
 });
+const LONG_MS = 450;
+function drawWeekBox(w){
+  let box = w.wtl.querySelector('.tl-drag'); if (!box){ box = document.createElement('div'); box.className = 'tl-drag'; w.wtl.appendChild(box); }
+  let lo = Math.min(w.a, w.b), hi = Math.max(w.a, w.b); if (hi - lo < 30) hi = lo + 30;
+  box.style.top = wPc(lo) + '%'; box.style.height = (wPc(hi) - wPc(lo)) + '%'; box.textContent = `${shortT(hm(lo))}-${shortT(hm(hi))}`;
+}
+// "clac" corto + vibración + el evento se levanta: se entiende que quedó agarrado
+function grabFx(el){
+  try{
+    actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(1400, t0); o.frequency.exponentialRampToValueAtTime(500, t0 + .05);
+    g.gain.setValueAtTime(.25, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .06);
+    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .07);
+  }catch{}
+  try{ navigator.vibrate && navigator.vibrate(18); }catch{}
+  if (el){ el.classList.remove('grab'); void el.offsetWidth; el.classList.add('grab'); }
+}
 $('grid').addEventListener('pointermove', e => {
   if (!wd) return;
   const dx = e.clientX - wd.x0, dy = e.clientY - wd.y0;
+  if (!wd.armed){ if (Math.hypot(dx, dy) > 8){ clearTimeout(wd.timer); wd = null; } return; }  // se movió antes del medio segundo: es deslizar
   if (!wd.moved){
     if (Math.hypot(dx, dy) < 6) return;
-    if (wd.type === 'new' && e.pointerType !== 'mouse' && Math.abs(dx) > Math.abs(dy)){ wd = null; return; } // deslizar de costado = cambiar de semana
     wd.moved = true; tx = null;
-    if (wd.ev) wd.ev.classList.add('moving');
+    if (wd.ev){ wd.ev.classList.add('moving'); grabFx(wd.ev); }
   }
   if (wd.type === 'new'){
     wd.b = Math.min(TL1, Math.max(TL0, Math.round(wMin(wd.wtl, e.clientY) / 30) * 30));
@@ -1719,7 +1756,9 @@ $('grid').addEventListener('pointermove', e => {
   wd.ev.querySelector('b').textContent = `${shortT(hm(wd.na))}-${shortT(hm((wd.na + wd.nd) % 1440))}`;
 });
 async function endWeekDrag(){
-  const w = wd; wd = null; if (!w || !w.moved) return;
+  const w = wd; wd = null; if (w) clearTimeout(w.timer);
+  if (w && w.ev) w.ev.classList.remove('grab');
+  if (!w || !w.moved) return;
   gridJust = true; setTimeout(() => gridJust = false, 0);
   if (w.type === 'new'){
     let lo = Math.min(w.a, w.b), hi = Math.max(w.a, w.b); if (hi - lo < 30) hi = lo + 60;
@@ -1744,7 +1783,55 @@ async function endWeekDrag(){
   toast(nk !== k ? `Pasado ${dayName(nk).replace(/^el /, 'al ').replace(/^(hoy|mañana)/, 'a $1')}, ${rangeTxt(n.in, n.out)}` : `Ahora de ${shortT(n.in)} a ${shortT(n.out)}`);
 }
 $('grid').addEventListener('pointerup', endWeekDrag);
-$('grid').addEventListener('pointercancel', () => { if (wd){ wd = null; renderCal(); } });
+$('grid').addEventListener('pointercancel', () => { if (wd){ clearTimeout(wd.timer); wd = null; renderCal(); } });
+$('grid').addEventListener('contextmenu', e => { if (e.target.closest('[data-sid], .wtl')) e.preventDefault(); });
+
+// Mes: mantener apretado un evento y soltarlo en otro día lo pasa a ese día (mismo horario)
+let md = null;
+$('grid').addEventListener('pointerdown', e => {
+  if (calMode !== 'month' || e.button > 0) return;
+  const ev = e.target.closest('.shift[data-sid]'); if (!ev || e.target.closest('.px')) return;
+  const f = findShift(ev.dataset.sid); if (!f) return;
+  md = {ev, s:f.s, k:f.k, x0:e.clientX, y0:e.clientY, armed: e.pointerType === 'mouse', on:false, ghost:null, target:null};
+  if (!md.armed) md.timer = setTimeout(() => { if (md){ md.armed = true; startMonthDrag(e.clientX, e.clientY); } }, LONG_MS);
+  try{ ev.setPointerCapture(e.pointerId); }catch{}
+});
+function startMonthDrag(x, y){
+  md.on = true; tx = null;
+  const r = md.ev.getBoundingClientRect(), g = md.ev.cloneNode(true);
+  g.classList.remove('grab', 'moving'); g.classList.add('mghost');
+  grabFx(md.ev); md.ev.classList.add('moving'); g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+  md.dx = x - r.left; md.dy = y - r.top;
+  document.body.appendChild(g); md.ghost = g;
+}
+$('grid').addEventListener('pointermove', e => {
+  if (!md) return;
+  const dist = Math.hypot(e.clientX - md.x0, e.clientY - md.y0);
+  if (!md.armed){ if (dist > 8){ clearTimeout(md.timer); md = null; } return; }
+  if (!md.on){ if (dist < 6) return; startMonthDrag(e.clientX, e.clientY); }
+  md.ghost.style.left = (e.clientX - md.dx) + 'px'; md.ghost.style.top = (e.clientY - md.dy) + 'px';
+  const cell = document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest && el.closest('.day[data-d]')).find(Boolean);
+  if (md.target && md.target !== cell) md.target.classList.remove('droptarget');
+  md.target = cell || null; if (cell) cell.classList.add('droptarget');
+});
+async function endMonthDrag(){
+  const m = md; md = null; if (!m) return; clearTimeout(m.timer);
+  if (!m.on) return;
+  m.ghost && m.ghost.remove(); m.ev.classList.remove('moving');
+  if (m.target) m.target.classList.remove('droptarget');
+  gridJust = true; setTimeout(() => gridJust = false, 0);
+  if (!m.target){ renderCal(); return; }
+  const nk = keyOf(+m.target.dataset.y, +m.target.dataset.m, +m.target.dataset.d);
+  if (nk === m.k){ renderCal(); return; }
+  await flushSave();
+  const s = m.s, before = snap(s);
+  moveLocal(s, m.k, nk); renderCal(); renderEditor(false);
+  if (!await dbUpdate(s.id, {...before, day: nk})){ moveLocal(s, nk, m.k); refresh(); toast('No se pudo mover. Probá de nuevo.', true); return; }
+  undoStack.push({type:'update', id:s.id, before, k:m.k});
+  toast(`Pasado ${dayName(nk).replace(/^el /, 'al ').replace(/^(hoy|mañana)/, 'a $1')}, ${rangeTxt(s.in, s.out)}`);
+}
+$('grid').addEventListener('pointerup', endMonthDrag);
+$('grid').addEventListener('pointercancel', () => { if (md){ clearTimeout(md.timer); md.ghost && md.ghost.remove(); md = null; renderCal(); } });
 function goMonth(delta){
   const n = new Date(Y, M+delta, 1);
   const dim = new Date(n.getFullYear(), n.getMonth()+1, 0).getDate();
@@ -2333,7 +2420,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 32;
+const APP_V = 33;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
