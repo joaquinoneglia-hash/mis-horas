@@ -219,6 +219,18 @@ body.sheet .fab{display:none}
 .brow.tot{border-bottom:0;font-weight:700}
 .brow.tot b{font-weight:800}
 .rnote{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.rtable{margin-top:20px;display:flex;flex-direction:column}
+.rthead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.rthead h2{margin:0;flex:1;font:650 19px/1.2 var(--font-d)}
+.rthead .reportbtn{width:auto;margin:0;min-height:38px;padding:6px 14px;font-size:14px}
+.tscroll{overflow:auto;min-height:0;border:1px solid var(--line);border-radius:10px}
+.dtab{width:100%;border-collapse:collapse;font-size:14.5px}
+.dtab th{position:sticky;top:0;background:var(--sunk);text-align:right;font-weight:600;color:var(--ink-2);padding:7px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.dtab th:first-child,.dtab td:first-child{text-align:left}
+.dtab td{padding:6px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.dtab td.z{color:oklch(75% .01 285)}
+.dtab tfoot td{position:sticky;bottom:0;background:var(--surface);font-weight:750;border-top:1.5px solid var(--line-strong);border-bottom:0}
+.dtab .empty{text-align:center!important;color:var(--muted);padding:18px}
 .ryhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ryhead h2{margin:0;flex:1 0 auto;font:650 21px/1.2 var(--font-d)}
 .ryhead .legend{display:flex;margin:0}
@@ -480,7 +492,11 @@ td.warn{color:var(--danger);font-weight:600}
   .earn .split{margin-top:3px}
   .foot{flex:none}
   #v-stats.on{overflow:hidden}
-  .stats{height:100%;max-width:none;padding:10px 24px 16px;display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 22px}
+  .stats{height:100%;max-width:none;padding:10px 24px 16px;display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);gap:0 22px}
+  .rmonth{grid-row:2/4}
+  .ryear{grid-column:2;grid-row:2;padding:16px 22px!important}
+  .rtable{grid-column:2;grid-row:3;min-height:0;margin-top:14px;padding:16px 22px!important}
+  .ryear .ysum{margin:2px 0 4px}
   .yhead{grid-column:1/-1;margin-bottom:10px}
   .rmonth,.ryear{min-height:0}
   .ryear{display:flex;flex-direction:column}
@@ -655,7 +671,6 @@ td.warn{color:var(--danger);font-weight:600}
 
       <div class="brk" id="brk"></div>
 
-      <button class="reportbtn" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar detalle para el hospital</button>
       <p class="rnote">Solo se cuentan los tipos que se cobran.</p>
     </section>
 
@@ -667,6 +682,14 @@ td.warn{color:var(--danger);font-weight:600}
       <p class="ysum" id="ysum"></p>
       <div class="chart" id="chart"></div>
       <p class="rnote">Tocá un mes para ver su resumen.</p>
+    </section>
+
+    <section class="panel rtable" aria-label="Detalle de horas del mes">
+      <div class="rthead">
+        <h2 id="ttitle">Detalle del mes</h2>
+        <button class="reportbtn" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar para el hospital</button>
+      </div>
+      <div class="tscroll" id="dtable"></div>
     </section>
   </div>
 </main>
@@ -887,7 +910,25 @@ function renderSummary(){
   const m$ = v => s.rate ? money(v) : '—';
   const rows = cats.filter(c => c.paid).map(c => { const mm = s.by[c.key]||0; return `<div class="brow"><i class="c-${c.key}"></i><span>${esc(c.name)}</span><b>${fmtH(mm)}</b><b>${m$(mm/60*s.rate)}</b></div>`; }).join('');
   $('brk').innerHTML = rows + `<div class="brow tot"><i style="visibility:hidden"></i><span>Total</span><b>${fmtH(s.all)}</b><b>${m$(s.earn)}</b></div>`;
+  $('ttitle').textContent = `Detalle de ${mes}`;
+  renderTable();
   if ($('v-stats').classList.contains('on')) renderStats();
+}
+// tabla del mes: un renglón por día trabajado, con las horas de cada tipo que se cobra y el total
+function renderTable(){
+  const pre = ymOf(Y,M) + '-', paid = cats.filter(c => c.paid), tot = {}; let all = 0;
+  const hc = m => m ? `<td>${fmtH(m)}</td>` : '<td class="z">—</td>';
+  const rows = Object.keys(days).filter(k => k.startsWith(pre)).sort().map(k => {
+    const work = days[k].filter(x => isPaid(x.cat)); if (!work.length) return '';
+    const by = {}; let t = 0;
+    for (const x of work){ const mm = shiftMin(x); by[x.cat] = (by[x.cat]||0) + mm; t += mm; tot[x.cat] = (tot[x.cat]||0) + mm; }
+    all += t;
+    const dt = new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+    return `<tr><td>${cap(DOWS[dt.getDay()]).slice(0,3)} ${+k.slice(8,10)}</td>${paid.map(c => hc(by[c.key])).join('')}<td><b>${fmtH(t)}</b></td></tr>`;
+  }).join('');
+  $('dtable').innerHTML = `<table class="dtab"><thead><tr><th>Día</th>${paid.map(c => `<th>${esc(c.name)}</th>`).join('')}<th>Total</th></tr></thead>
+    <tbody>${rows || `<tr><td class="empty" colspan="${paid.length + 2}">No hay horas cargadas en ${MONTHS[M]}.</td></tr>`}</tbody>
+    ${rows ? `<tfoot><tr><td>Total</td>${paid.map(c => `<td>${fmtH(tot[c.key]||0)}</td>`).join('')}<td>${fmtH(all)}</td></tr></tfoot>` : ''}</table>`;
 }
 
 // ---------- editor: los turnos del día en lista (cada uno con ×) y abajo el formulario para uno nuevo ----------
