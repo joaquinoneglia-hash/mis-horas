@@ -1156,9 +1156,20 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 .tkbulk{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .tkbulk button{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14.5px}
 .tkbulk button svg{width:16px;height:16px}
+.tknew{flex:none;margin:4px 14px 6px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.tknl{font-size:13px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin:0 2px}
+.tknew .tin{height:46px;font-size:16px;font-weight:500;letter-spacing:0}
+.tknrow{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.tknf{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tknf span{font-size:12.5px;font-weight:600;color:var(--ink-2);margin-left:2px}
+.tknf .tin{padding:0 10px;min-width:0;-webkit-appearance:none;appearance:none;text-align:left}
+.tknadd{flex:none;height:48px;font-size:16px;background:oklch(52% .15 255);box-shadow:0 6px 16px -8px oklch(45% .15 255/.6)}
+.tknadd:hover{background:oklch(47% .15 255)}
+.tknadd svg{width:20px;height:20px}
 .tkempty{margin:40px 10px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5}
 @media (max-width:760px){
   .tkpanel{width:100%;border-left:0;z-index:60}
+  .tklist{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .tkbtn{padding:6px 7px!important;border-radius:7px}
   .tkbtn .tkl{display:none}
   .tkbtn svg{width:18px;height:18px}
@@ -1311,7 +1322,7 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 </div>
 
 <button class="recpill" id="recPill" hidden><span id="recTxt">Te escucho…</span></button>
-<aside class="tkpanel" id="tkPanel" aria-label="Recordatorios"><div class="tkhead"><h2>Recordatorios</h2><button class="iconbtn" id="tkClose" aria-label="Cerrar recordatorios" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tklist" id="tkList"></div></aside>
+<aside class="tkpanel" id="tkPanel" aria-label="Recordatorios"><div class="tkhead"><h2>Recordatorios</h2><button class="iconbtn" id="tkClose" aria-label="Cerrar recordatorios" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><form class="tknew" id="tkNew" autocomplete="off"><label class="tknl" for="tkNTitle">Nuevo recordatorio</label><input class="tin tnote" id="tkNTitle" placeholder="¿Qué tenés que hacer?" maxlength="200" enterkeyhint="done"><div class="tknrow"><label class="tknf"><span>Día</span><input type="date" class="tin" id="tkNDay" required></label><label class="tknf"><span>Hora</span><input type="time" class="tin" id="tkNAt" required></label></div><button class="primary tknadd" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar recordatorio</button></form><div class="tklist" id="tkList"></div></aside>
 <div class="pushbar" id="pushBar" hidden><span id="pushTxt">¿Querés que te avise de tus turnos y tareas?</span><button id="pushOk">Activar avisos</button><button class="pushno" id="pushNo" aria-label="Ahora no">✕</button></div>
 <div class="updbar" id="updBar" role="status" hidden><span>Hay una versión nueva</span><button id="updBtn">Actualizar</button></div>
 
@@ -2561,7 +2572,7 @@ let tkConfirm = false;
 function openTasks(){
   if (!isMobile()){ closeSheet(); setSum(false); }
   else closeSheet();
-  tkConfirm = false; document.body.classList.add('tasksopen'); renderTasks();
+  tkConfirm = false; document.body.classList.add('tasksopen'); tkNewReset(false); renderTasks();
   $('tkBtn').setAttribute('aria-pressed', 'true');
 }
 function closeTasks(){ document.body.classList.remove('tasksopen'); $('tkBtn')?.setAttribute('aria-pressed', 'false'); }
@@ -2576,10 +2587,30 @@ function renderTasks(){
   const done = tasks.filter(t => t.done).sort((a, b) => (b.day + b.at).localeCompare(a.day + a.at)).slice(0, 40);
   const sec = (title, list, extra = '') => list.length ? `<section class="tksec"><h3>${title} <span>${list.length}</span></h3>${extra}<ul>${list.map(tkRow).join('')}</ul></section>` : '';
   const bulk = late.length ? `<div class="tkbulk"><button class="secondary" id="tkAllDone">${ICON_CHECK}Todas hechas</button><button class="secondary delbtn" id="tkAllDel">${tkConfirm ? `¿Seguro? Borrar ${late.length}` : 'Borrar todas'}</button></div>` : '';
-  $('tkList').innerHTML = (pend.length ? '' : `<p class="tkempty">No tenés tareas pendientes.<br>Para crear una, tocá una hora en la agenda del día.</p>`)
+  $('tkList').innerHTML = (pend.length ? '' : `<p class="tkempty">No tenés tareas pendientes.<br>Escribí uno arriba y tocá «Agregar».</p>`)
     + sec('Vencidas', late, bulk) + sec('Hoy', today) + sec('Próximas', next)
     + (done.length ? `<details class="tksec tkdonesec"><summary>Hechas <span>${done.length}</span></summary><ul>${done.map(tkRow).join('')}</ul></details>` : '');
 }
+// crear un recordatorio desde el listado: texto, día y hora
+function tkNewReset(clear = true){
+  const d = new Date(), m = Math.min(1410, Math.ceil((d.getHours() * 60 + d.getMinutes() + 1) / 30) * 30);
+  if (clear) $('tkNTitle').value = '';
+  $('tkNTitle').classList.remove('bad');
+  if (clear || !$('tkNDay').value) $('tkNDay').value = keyOf(d.getFullYear(), d.getMonth(), d.getDate());
+  if (clear || !$('tkNAt').value) $('tkNAt').value = hm(m);
+}
+$('tkNew').addEventListener('submit', async e => {
+  e.preventDefault();
+  const ti = $('tkNTitle'), title = ti.value.trim(), day = $('tkNDay').value, at = ($('tkNAt').value || '').slice(0, 5);
+  if (!title){ ti.classList.add('bad'); ti.focus(); toast('Escribí de qué es el recordatorio', true); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(at)){ toast('Elegí el día y la hora', true); return; }
+  const btn = e.submitter || $('tkNew').querySelector('button'); btn.disabled = true;
+  const id = await tkInsert({day, at, title}); btn.disabled = false;
+  if (!id){ toast('No se pudo guardar. Revisá la conexión.', true); return; }
+  tasks.push({id, day, at, title, done: false}); refreshTasks(); tkNewReset();
+  toast(`Recordatorio guardado: ${dayName(day)} a las ${shortT(at)}`);
+});
+$('tkNTitle').addEventListener('input', e => e.target.classList.remove('bad'));
 $('tkBtn').onclick = () => document.body.classList.contains('tasksopen') ? closeTasks() : openTasks();
 $('tkClose').onclick = closeTasks;
 $('tkList').addEventListener('click', async e => {
@@ -3169,7 +3200,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 55;
+const APP_V = 56;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
