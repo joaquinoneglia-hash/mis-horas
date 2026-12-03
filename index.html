@@ -299,15 +299,13 @@ td.money{font-weight:650}
 <div class="login" id="login" hidden>
   <form id="loginForm" autocomplete="on">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="oklch(54% 0.135 42)"/><circle cx="32" cy="34" r="17" fill="none" stroke="#fff8ef" stroke-width="5"/><path d="M32 24v10l7 5" fill="none" stroke="#fff8ef" stroke-width="5" stroke-linecap="round"/></svg>
-    <h1 id="loginTitle">Mis Horas</h1>
-    <p id="loginSub">Entrá con tu email y tu contraseña. Vas a quedar conectada en este equipo.</p>
-    <label for="email">Email</label>
-    <input id="email" type="email" autocomplete="username" required>
+    <h1>Mis Horas</h1>
+    <p>Escribí tu contraseña. Vas a quedar conectada en este equipo.</p>
+    <input type="text" name="username" autocomplete="username" value="agenda@example.com" hidden>
     <label for="pass">Contraseña</label>
-    <input id="pass" type="password" autocomplete="current-password" required minlength="6">
+    <input id="pass" type="password" autocomplete="current-password" required>
     <button class="primary" id="loginBtn" type="submit">Entrar</button>
     <div class="msg" id="loginMsg" role="alert"></div>
-    <div class="switch"><span id="switchTxt">¿Primera vez?</span> <button type="button" class="linkbtn" id="switchBtn">Crear cuenta</button></div>
   </form>
 </div>
 
@@ -942,34 +940,19 @@ function toast(msg, warn){
   t.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), warn ? 3200 : 1900);
 }
 
-// ---------- login ----------
-let signup = false;
-$('switchBtn').onclick = () => {
-  signup = !signup;
-  $('loginTitle').textContent = signup ? 'Crear cuenta' : 'Mis Horas';
-  $('loginSub').textContent = signup ? 'Elegí un email y una contraseña (mínimo 6 letras o números).' : 'Entrá con tu email y tu contraseña. Vas a quedar conectada en este equipo.';
-  $('loginBtn').textContent = signup ? 'Crear cuenta' : 'Entrar';
-  $('switchTxt').textContent = signup ? '¿Ya tenés cuenta?' : '¿Primera vez?';
-  $('switchBtn').textContent = signup ? 'Entrar' : 'Crear cuenta';
-  $('pass').autocomplete = signup ? 'new-password' : 'current-password';
-  $('loginMsg').textContent = '';
-};
+// ---------- login (solo contraseña: la cuenta es una sola, con un email fijo que no se muestra) ----------
+const ACCOUNT_EMAIL = 'agenda@example.com';
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const email = $('email').value.trim(), password = $('pass').value;
-  const msg = $('loginMsg'); msg.className = 'msg'; msg.textContent = signup ? 'Creando la cuenta…' : 'Entrando…';
+  const msg = $('loginMsg'); msg.className = 'msg'; msg.textContent = 'Entrando…';
   $('loginBtn').disabled = true;
-  const { data, error } = signup ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+  const { error } = await sb.auth.signInWithPassword({ email: ACCOUNT_EMAIL, password: $('pass').value });
   $('loginBtn').disabled = false;
   if (error){
     msg.className = 'msg err';
-    msg.textContent = /invalid login/i.test(error.message) ? 'El email o la contraseña no coinciden.'
-      : /not confirmed/i.test(error.message) ? 'Falta confirmar el email: abrí el mail que te llegó y tocá el enlace.'
-      : /already registered/i.test(error.message) ? 'Ese email ya tiene cuenta. Tocá "Entrar".'
-      : 'No se pudo: ' + error.message;
-    return;
+    msg.textContent = /invalid login/i.test(error.message) ? 'Esa contraseña no es. Probá de nuevo.' : 'No se pudo entrar. Revisá la conexión.';
+    $('pass').select();
   }
-  if (signup && !data.session){ msg.textContent = 'Listo. Te mandamos un mail: tocá el enlace para confirmar y después entrá acá.'; return; }
 });
 
 async function start(session){
@@ -978,7 +961,7 @@ async function start(session){
   if (!user){ $('login').hidden = false; $('app').hidden = true; return; }
   $('login').hidden = true;
   try{ await loadAll(); }catch(err){ console.error(err); toast('No se pudieron cargar los datos. Revisá la conexión.', true); }
-  $('who').textContent = user.email;
+  $('who').textContent = 'Conectada';
   $('app').hidden = false;
   openDay(sel.y, sel.m, sel.d, false);
 }
