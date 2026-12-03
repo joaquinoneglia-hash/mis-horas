@@ -223,11 +223,27 @@ body.sheet .fab{display:none}
 .rthead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .rthead h2{margin:0;flex:1;font:650 19px/1.2 var(--font-d)}
 .rthead .reportbtn{width:auto;margin:0;min-height:38px;padding:6px 14px;font-size:14px}
-.tscroll{overflow:auto;min-height:0;border:1px solid var(--line);border-radius:10px}
-.dtab{width:100%;border-collapse:collapse;font-size:14.5px}
+.tscroll{overflow-x:hidden;overflow-y:auto;min-height:0;border:1px solid var(--line);border-radius:10px}
+.dtab{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.dtab tbody tr{cursor:pointer}
+.dtab tbody tr:hover td{background:oklch(98% .006 285)}
+.dtab tr.on td{background:var(--accent-soft)}
+.dtab tr.on .tm{font-weight:700;color:var(--accent)}
+.dtab tr.fut td{color:oklch(70% .01 285)}
+.dtab td.trc{padding:3px 8px;position:relative}
+.tcur{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.trate{width:100%;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--surface);text-align:right;padding:0 8px 0 20px;font:inherit;font-weight:600;color:var(--ink)}
+.trate:hover{border-color:var(--line-strong)}
+.trate:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px oklch(50% .21 283/.18)}
+.trate.need{border-color:oklch(70% .14 25);background:oklch(97.5% .02 25)}
+.tmoney{font-weight:700}
+.tneed{font-weight:600;font-size:13px;color:oklch(50% .17 25)}
+.dtab .sm{display:none}
+.rthead h2{white-space:nowrap}
+@media (max-width:760px){.dtab .lg{display:none}.dtab .sm{display:inline}.dtab{table-layout:auto}.dtab td{overflow:visible}.dtab .tcat{display:none}.dtab{font-size:13.5px}.dtab th,.dtab td{padding:6px 4px}.dtab td.trc{padding:3px 2px}.tcur{left:7px}.trate{width:72px;padding:0 4px 0 14px}.dtab th:first-child,.dtab td:first-child{padding-left:8px}.dtab th:last-child,.dtab td:last-child{padding-right:8px}}
 .dtab th{position:sticky;top:0;background:var(--sunk);text-align:right;font-weight:600;color:var(--ink-2);padding:7px 12px;font-size:13px;border-bottom:1px solid var(--line)}
 .dtab th:first-child,.dtab td:first-child{text-align:left}
-.dtab td{padding:6px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.dtab td{padding:5px 12px;overflow:hidden;text-overflow:ellipsis;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 .dtab td.z{color:oklch(75% .01 285)}
 .dtab tfoot td{position:sticky;bottom:0;background:var(--surface);font-weight:750;border-top:1.5px solid var(--line-strong);border-bottom:0}
 .dtab .empty{text-align:center!important;color:var(--muted);padding:18px}
@@ -492,10 +508,9 @@ td.warn{color:var(--danger);font-weight:600}
   .earn .split{margin-top:3px}
   .foot{flex:none}
   #v-stats.on{overflow:hidden}
-  .stats{height:100%;max-width:none;padding:10px 24px 16px;display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);gap:0 22px}
-  .rmonth{grid-row:2/4}
-  .ryear{grid-column:2;grid-row:2;padding:16px 22px!important}
-  .rtable{grid-column:2;grid-row:3;min-height:0;margin-top:14px;padding:16px 22px!important}
+  .stats{height:100%;max-width:none;padding:10px 24px 16px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,.8fr) minmax(0,1.2fr);gap:0 22px}
+  .ryear{grid-column:1;grid-row:2;padding:16px 22px!important}
+  .rtable{grid-column:1;grid-row:3;min-height:0;margin-top:14px;padding:16px 22px!important}
   .ryear .ysum{margin:2px 0 4px}
   .yhead{grid-column:1/-1;margin-bottom:10px}
   .rmonth,.ryear{min-height:0}
@@ -657,27 +672,9 @@ td.warn{color:var(--danger);font-weight:600}
   <div class="stats">
     <div class="yhead">
       <h1 class="mtitle" id="rtitle"></h1>
-      <button class="iconbtn" id="rprev" title="Mes anterior" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <button class="iconbtn" id="rnext" title="Mes siguiente" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="iconbtn" id="rprev" title="Año anterior" aria-label="Año anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="iconbtn" id="rnext" title="Año siguiente" aria-label="Año siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
-
-    <section class="panel rmonth" aria-label="Resumen del mes">
-      <div class="hero" id="hero">
-        <small id="heroLbl"></small>
-        <strong id="heroAmt"></strong>
-        <span id="heroSub"></span>
-      </div>
-
-      <div class="rate" id="rateBox">
-        <label for="rate">Valor de la hora <span id="rateMonth"></span></label>
-        <div class="money"><span>$</span><input id="rate" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-      </div>
-      <div class="ratewarn" id="rateWarn" hidden>Escribí cuánto te pagan la hora este mes para calcular lo que cobrás.</div>
-
-      <div class="brk" id="brk"></div>
-
-      <p class="rnote">Solo se cuentan los tipos que se cobran.</p>
-    </section>
 
     <section class="panel ryear" aria-label="Resumen del año">
       <div class="ryhead">
@@ -686,12 +683,11 @@ td.warn{color:var(--danger);font-weight:600}
       </div>
       <p class="ysum" id="ysum"></p>
       <div class="chart" id="chart"></div>
-      <p class="rnote">Tocá un mes para ver su resumen.</p>
-    </section>
+          </section>
 
     <section class="panel rtable" aria-label="Detalle de horas del mes">
       <div class="rthead">
-        <h2 id="ttitle">Detalle del mes</h2>
+        <h2 id="ttitle">Mes por mes</h2>
         <button class="reportbtn" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar para el hospital</button>
       </div>
       <div class="tscroll" id="dtable"></div>
@@ -900,42 +896,31 @@ function renderCal(dir){
 }
 
 function renderSummary(){
-  const s = monthStats(Y,M), mes = MONTHS[M];
-  $('rtitle').innerHTML = `${cap(mes)} <span>${Y}</span>`;
-  const missing = !s.rate && s.all > 0;
-  $('hero').classList.toggle('warn', missing);
-  $('heroLbl').textContent = s.all ? `En ${mes} cobrás` : `En ${mes}`;
-  $('heroAmt').textContent = s.all ? (s.rate ? money(s.earn) : 'Falta el valor de la hora') : 'Sin horas cargadas';
-  $('heroSub').textContent = s.all ? `${fmtH(s.all)} trabajadas en ${s.days} ${s.days===1?'día':'días'}` : 'Cargá los turnos desde el calendario.';
-  $('rateMonth').textContent = `en ${mes}`;
-  const rin = $('rate');
-  if (document.activeElement !== rin) rin.value = s.rate ? nf.format(s.rate) : '';
-  const pr = prevRate(ymOf(Y,M));
-  rin.placeholder = pr ? `antes ${nf.format(pr)}` : '0';
-  $('rateBox').classList.toggle('need', missing);
-  $('rateWarn').hidden = !missing;
-  const m$ = v => s.rate ? money(v) : '—';
-  const rows = cats.filter(c => c.paid).map(c => { const mm = s.by[c.key]||0; return `<div class="brow"><i class="c-${c.key}"></i><span>${esc(c.name)}</span><b>${fmtH(mm)}</b><b>${m$(mm/60*s.rate)}</b></div>`; }).join('');
-  $('brk').innerHTML = rows + `<div class="brow tot"><i style="visibility:hidden"></i><span>Total</span><b>${fmtH(s.all)}</b><b>${m$(s.earn)}</b></div>`;
-  $('ttitle').textContent = `Detalle de ${mes}`;
+  $('rtitle').innerHTML = `Año <span>${Y}</span>`;
+  $('reportBtn').lastChild.textContent = `Descargar detalle de ${MONTHS[M]}`;
   renderTable();
   if ($('v-stats').classList.contains('on')) renderStats();
 }
-// tabla del mes: un renglón por día trabajado, con las horas de cada tipo que se cobra y el total
+// tabla del año: un renglón por mes con las horas de cada tipo que se cobra, el valor de la hora (se escribe ahí) y lo que se cobra
 function renderTable(){
-  const pre = ymOf(Y,M) + '-', paid = cats.filter(c => c.paid), tot = {}; let all = 0;
-  const hc = m => m ? `<td>${fmtH(m)}</td>` : '<td class="z">—</td>';
-  const rows = Object.keys(days).filter(k => k.startsWith(pre)).sort().map(k => {
-    const work = days[k].filter(x => isPaid(x.cat)); if (!work.length) return '';
-    const by = {}; let t = 0;
-    for (const x of work){ const mm = shiftMin(x); by[x.cat] = (by[x.cat]||0) + mm; t += mm; tot[x.cat] = (tot[x.cat]||0) + mm; }
-    all += t;
-    const dt = new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
-    return `<tr><td>${cap(DOWS[dt.getDay()]).slice(0,3)} ${+k.slice(8,10)}</td>${paid.map(c => hc(by[c.key])).join('')}<td><b>${fmtH(t)}</b></td></tr>`;
+  const a = document.activeElement, fym = a && a.dataset && a.dataset.ym, c0 = a && a.selectionStart;
+  const paid = cats.filter(c => c.paid), tot = {}; let all = 0, earn = 0, missing = false;
+  const hc = m => m ? `<td class="tcat">${fmtH(m)}</td>` : '<td class="tcat z">—</td>';
+  const curYm = ymOf(now.getFullYear(), now.getMonth());
+  const rows = MONTHS.map((mn, m) => {
+    const st = monthStats(Y, m), ym = ymOf(Y, m);
+    for (const c of paid) tot[c.key] = (tot[c.key]||0) + (st.by[c.key]||0);
+    all += st.all; earn += st.earn; if (st.all && !st.rate) missing = true;
+    const future = ym > curYm && !st.all;
+    return `<tr class="${m === M ? 'on' : ''}${future ? ' fut' : ''}" data-m="${m}"><td class="tm"><span class="lg">${cap(mn)}</span><span class="sm">${cap(mn.slice(0,3))}</span></td>${paid.map(c => hc(st.by[c.key])).join('')}<td><b>${st.all ? `<span class="lg">${fmtH(st.all)}</span><span class="sm">${fmtHShort(st.all)}</span>` : '—'}</b></td>
+      <td class="trc"><span class="tcur">$</span><input class="trate${st.all && !st.rate ? ' need' : ''}" data-ym="${ym}" inputmode="decimal" autocomplete="off" value="${st.rate ? nf.format(st.rate) : ''}" placeholder="—" aria-label="Valor de la hora en ${mn}"></td>
+      <td class="tmoney">${st.all ? (st.rate ? money(st.earn) : '<span class="tneed">falta el valor</span>') : '—'}</td></tr>`;
   }).join('');
-  $('dtable').innerHTML = `<table class="dtab"><thead><tr><th>Día</th>${paid.map(c => `<th>${esc(c.name)}</th>`).join('')}<th>Total</th></tr></thead>
-    <tbody>${rows || `<tr><td class="empty" colspan="${paid.length + 2}">No hay horas cargadas en ${MONTHS[M]}.</td></tr>`}</tbody>
-    ${rows ? `<tfoot><tr><td>Total</td>${paid.map(c => `<td>${fmtH(tot[c.key]||0)}</td>`).join('')}<td>${fmtH(all)}</td></tr></tfoot>` : ''}</table>`;
+  $('dtable').innerHTML = `<table class="dtab"><thead><tr><th>Mes</th>${paid.map(c => `<th class="tcat">${esc(c.name)}</th>`).join('')}<th>Horas</th><th>Valor hora</th><th>Cobrás</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td>Total</td>${paid.map(c => `<td class="tcat">${fmtH(tot[c.key]||0)}</td>`).join('')}<td><span class="lg">${fmtH(all)}</span><span class="sm">${fmtHShort(all)}</span></td><td></td><td>${money(earn)}${missing ? ' *' : ''}</td></tr></tfoot></table>
+    ${missing ? '<p class="rnote">* Hay meses con horas y sin valor de la hora: escribilo en la columna "Valor hora".</p>' : '<p class="rnote">Tocá un mes para elegirlo. Solo se cuentan los tipos que se cobran.</p>'}`;
+  if (fym){ const i = $('dtable').querySelector(`input[data-ym="${fym}"]`); if (i){ i.focus(); try{ const n = Math.min(c0, i.value.length); i.setSelectionRange(n, n); }catch{} } }
 }
 
 // ---------- editor: los turnos del día en lista (cada uno con ×) y abajo el formulario para uno nuevo ----------
@@ -1352,17 +1337,21 @@ $('grid').addEventListener('touchend', e => {
 });
 
 // ---------- rate ----------
-let rateT;
-$('rate').addEventListener('input', e => {
-  const ym = ymOf(Y,M), v = parseMoney(e.target.value);
-  rates[ym] = v; renderSummary();
-  clearTimeout(rateT);
-  rateT = setTimeout(async () => {
+const rateT = {};
+$('dtable').addEventListener('input', e => {
+  const t = e.target; if (!t.matches('.trate')) return;
+  const ym = t.dataset.ym, v = parseMoney(t.value);
+  rates[ym] = v; renderTable(); if ($('v-stats').classList.contains('on')) renderStats();
+  clearTimeout(rateT[ym]);
+  rateT[ym] = setTimeout(async () => {
+    if (DEMO) return;
     const { error } = await sb.from('rates').upsert({user_id:user.id, ym, rate:v}, {onConflict:'user_id,ym'});
     if (error) toast('No se pudo guardar el valor por hora', true);
   }, 600);
 });
-$('rate').addEventListener('blur', () => renderSummary());
+$('dtable').addEventListener('focusout', e => { if (e.target.matches('.trate')) setTimeout(renderTable, 0); });
+$('dtable').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.trate')) e.target.blur(); });
+$('dtable').addEventListener('click', e => { if (e.target.closest('input')) return; const r = e.target.closest('tr[data-m]'); if (r) selectMonth(Y, +r.dataset.m); });
 // Detalle del mes en texto, para presentar en el hospital
 $('reportBtn').onclick = () => {
   const ym = ymOf(Y, M), st = monthStats(Y, M), L = [];
@@ -1474,8 +1463,8 @@ function selectMonth(y, m){
   openDay(y, m, Math.min(sel.d, dim), false);
 }
 $('chart').addEventListener('click', e => { const g = e.target.closest('[data-m]'); if (g) selectMonth(Y, +g.dataset.m); });
-$('rprev').onclick = () => goMonth(-1);
-$('rnext').onclick = () => goMonth(1);
+$('rprev').onclick = () => goMonth(-12);
+$('rnext').onclick = () => goMonth(12);
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if ($('v-stats').classList.contains('on')) renderStats(); }, 150); });
 
 // ---------- copia ----------
