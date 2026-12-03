@@ -148,6 +148,8 @@ kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-botto
 .seg button[aria-pressed="true"].r{background:var(--reemplazo);color:#fff}
 .seg button[aria-pressed="true"] i{background:#fff!important}
 .shift-sep{height:1px;background:var(--line);margin:2px 0}
+.items.onlymob{display:none}
+@media (max-width:760px){.items.onlymob{display:flex}}
 .newlbl{font-size:12.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:16px}
 .seg .t i{background:var(--trabajo)}.seg .r i{background:var(--reemplazo)}
 .items{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -694,9 +696,8 @@ function renderEditor(focus){
   ed.innerHTML = `
     <button class="iconbtn sheet-close" id="sheetClose" aria-label="Cerrar">${ICON_X}</button>
     <h2>${cap(DOWS[date.getDay()])} ${d} de ${MONTHS[m]}</h2>
-    <div class="sub">${list.length?`${list.length} ${list.length===1?'turno':'turnos'} · <b>${fmtH(tot)}</b>`:'<span class="free">Día libre</span>'}</div>
-    ${list.length?`<ul class="items">${items}</ul>`:''}
-    <div class="newlbl">${list.length?'Agregar otro turno':'Nuevo turno'}</div>
+    ${list.length?`<ul class="items onlymob">${items}</ul>`:''}
+    <div class="newlbl">Nuevo turno</div>
     <div class="srow">
       <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
       <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
