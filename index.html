@@ -1077,7 +1077,7 @@ body.sheet .fabs{display:none}
     <section class="panel rtable" aria-label="Detalle de horas del mes">
       <div class="rthead">
         <h2 id="ttitle">Mes por mes</h2>
-        <button class="reportbtn" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar para el hospital</button>
+        <button class="reportbtn" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar detalle</button>
       </div>
       <div class="tscroll" id="dtable"></div>
     </section>
@@ -1350,7 +1350,7 @@ function renderCal(dir){
 
 function renderSummary(){
   $('rtitle').innerHTML = `Año <span>${Y}</span>`;
-  $('reportBtn').lastChild.textContent = `Descargar detalle de ${MONTHS[M]}`;
+  $('reportBtn').lastChild.textContent = `Copiar detalle de ${MONTHS[M]}`;
   renderTable();
 }
 // tabla del año: un renglón por mes con las horas de cada tipo que se cobra, el valor de la hora (se escribe ahí) y lo que se cobra
@@ -2121,12 +2121,10 @@ $('dtable').addEventListener('change', e => { if (e.target.matches('.trate')) se
 $('dtable').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.trate')) e.target.blur(); });
 $('dtable').addEventListener('click', e => { if (e.target.closest('input')) return; const r = e.target.closest('tr[data-m]'); if (r) selectMonth(Y, +r.dataset.m); });
 // Detalle del mes en texto, para presentar en el hospital
-$('reportBtn').onclick = () => {
+// "Copiar detalle": arma un texto prolijo para pegar en WhatsApp (con *negritas*) y lo copia; no descarga nada
+$('reportBtn').onclick = async () => {
   const ym = ymOf(Y, M), st = monthStats(Y, M), L = [];
-  const col = (t, n) => String(t).padEnd(n);
-  L.push(`DETALLE DE HORAS - ${cap(MONTHS[M]).toUpperCase()} ${Y}`, '');
-  L.push(col('Fecha', 16) + col('Horario', 17) + col('Tipo', 12) + col('Horas', 14) + 'Detalle');
-  L.push('-'.repeat(74));
+  L.push(`*Detalle de horas · ${cap(MONTHS[M])} ${Y}*`, '');
   const keys = Object.keys(days).filter(k => k.startsWith(ym + '-')).sort();
   let any = false;
   for (const k of keys){
@@ -2134,25 +2132,31 @@ $('reportBtn').onclick = () => {
     if (!work.length) continue;
     any = true;
     const dt = new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
-    const fecha = `${cap(DOWS[dt.getDay()]).slice(0,3)} ${k.slice(8,10)}/${k.slice(5,7)}`;
+    const fecha = `${cap(DOWS[dt.getDay()]).slice(0,3)} ${+k.slice(8,10)}/${+k.slice(5,7)}`;
     let tot = 0;
-    work.forEach((x, i) => {
+    work.forEach(x => {
       const mm = shiftMin(x); tot += mm;
-      L.push(col(i ? '' : fecha, 16) + col(`${x.in} a ${x.out}`, 17) + col(catOf(x.cat).name.slice(0, 11), 12) + col(fmtH(mm), 14) + (x.note || ''));
+      L.push(`${fecha} · ${shortT(x.in)} a ${shortT(x.out)} · ${catOf(x.cat).name} · ${fmtH(mm)}${x.note && x.note !== catOf(x.cat).name ? ' · ' + x.note : ''}`);
     });
-    if (work.length > 1) L.push(col('', 16) + col('Total del día:', 29) + fmtH(tot));
+    if (work.length > 1) L.push(`   Total del día: ${fmtH(tot)}`);
   }
   if (!any) L.push('No hay horas cargadas en este mes.');
-  L.push('-'.repeat(74), '', 'RESUMEN',
-    `Días trabajados:      ${st.days}`,
-    ...cats.filter(c => c.paid).map(c => `${(`Horas de ${c.name.toLowerCase()}:`).padEnd(22)}${fmtH(st.by[c.key]||0)}`),
-    `Total de horas:       ${fmtH(st.all)}`,
-    `Valor por hora:       ${st.rate ? money(st.rate) : 'sin cargar'}`,
-    `Total a cobrar:       ${st.rate ? money(st.earn) : 'falta cargar el valor por hora'}`);
-  const blob = new Blob(['\ufeff' + L.join('\r\n') + '\r\n'], {type: 'text/plain;charset=utf-8'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Horas ${cap(MONTHS[M])} ${Y}.txt`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  toast('Detalle descargado');
+  L.push('', '*Resumen*',
+    `Días trabajados: ${st.days}`,
+    ...cats.filter(c => c.paid).map(c => `Horas de ${c.name.toLowerCase()}: ${fmtH(st.by[c.key]||0)}`),
+    `Total de horas: ${fmtH(st.all)}`,
+    `Valor por hora: ${st.rate ? money(st.rate) : 'sin cargar'}`,
+    `*Total a cobrar: ${st.rate ? money(st.earn) : 'falta cargar el valor por hora'}*`);
+  const txt = L.join('\n');
+  let ok = false;
+  try{ await navigator.clipboard.writeText(txt); ok = true; }catch{}
+  if (!ok){ // por si el navegador no deja usar el portapapeles directo
+    const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    try{ ok = document.execCommand('copy'); }catch{} ta.remove();
+  }
+  if (ok){ toast(`Texto copiado. Ya lo podés pegar en WhatsApp`); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 3500); }
+  else toast('No se pudo copiar el texto', true);
 };
 
 // ---------- tabs ----------
@@ -2673,7 +2677,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 42;
+const APP_V = 43;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
