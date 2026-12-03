@@ -944,6 +944,29 @@ body.sheet .fabs{display:none}
   .editor > h2{padding-right:50px}
   .reprow{margin-top:8px}
 }
+/* resumen en el celular: todo en una pantalla, sin scroll */
+@media (max-width:760px){
+  #v-stats.on{overflow:hidden!important}
+  #v-stats .stats{height:100%;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+  #v-stats .yhead{flex:none}
+  #v-stats .ytot{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:5px;margin:0 0 8px;flex:none}
+  #v-stats .yt{padding:6px 7px;border-radius:10px;min-width:0}
+  #v-stats .yt small{font-size:10.5px;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #v-stats .yt small i{width:6px;height:6px;flex:none}
+  #v-stats .yt b{font-size:14px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+  #v-stats .rtable{flex:1;min-height:0;margin:0;padding:0!important;border:0;background:none;box-shadow:none;display:flex;flex-direction:column}
+  #v-stats .rthead{order:2;margin:8px 0 0;flex:none}
+  #v-stats .rthead h2,#v-stats .rnote{display:none}
+  #v-stats .rthead .reportbtn{width:100%;min-height:44px;font-size:15px}
+  #v-stats .tscroll{flex:1;min-height:0;overflow:hidden;background:var(--surface)}
+  #v-stats .dtab{height:calc(100% - 10px);font-size:13px}
+  #v-stats .dtab th{padding-top:4px;padding-bottom:4px;font-size:12px}
+  #v-stats .dtab td{padding-top:0;padding-bottom:0}
+  #v-stats .dtab tfoot td{padding-top:5px;padding-bottom:5px;height:28px}
+  #v-stats .dtab td.trc{padding-top:1px;padding-bottom:1px}
+  #v-stats .trate{height:24px;border-radius:6px}
+  body.statsview .fabs{display:none}
+}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -1319,7 +1342,7 @@ function renderTable(){
     <tbody>${rows}</tbody>
     <tfoot><tr><td>Total</td>${paid.map(c => `<td class="tcat">${fmtH(tot[c.key]||0)}</td>`).join('')}<td><span class="lg">${fmtH(all)}</span><span class="sm">${fmtHShort(all)}</span></td><td></td><td>${money(earn)}${missing ? ' *' : ''}</td></tr></tfoot></table>
     ${missing ? '<p class="rnote">* Hay meses con horas y sin valor de la hora: escribilo en la columna "Valor hora".</p>' : '<p class="rnote">Tocá un mes para elegirlo. Solo se cuentan los tipos que se cobran.</p>'}`;
-  $('ysum').innerHTML = `<div class="yt main"><small>Cobrás en ${Y}</small><b>${money(earn)}${missing ? ' *' : ''}</b></div><div class="yt"><small>Horas del año</small><b>${fmtH(all)}</b></div>${paid.map(c => `<div class="yt c-${c.key}"><small><i></i>${esc(c.name)}</small><b>${fmtH(tot[c.key]||0)}</b></div>`).join('')}`;
+  $('ysum').innerHTML = `<div class="yt main"><small>Total anual</small><b>${money(earn)}${missing ? ' *' : ''}</b></div><div class="yt"><small>Horas</small><b>${fmtH(all)}</b></div>${paid.map(c => `<div class="yt c-${c.key}"><small><i></i>${esc(c.name)}</small><b>${fmtH(tot[c.key]||0)}</b></div>`).join('')}`;
   if (fym){ const i = $('dtable').querySelector(`input[data-ym="${fym}"]`); if (i){ i.value = raw; i.focus(); try{ i.setSelectionRange(c0, c0); }catch{} } }  // mientras escribe, se deja el número tal cual lo tipea
 }
 
@@ -2195,6 +2218,13 @@ function parseAsk(raw){
   } else if (/pasado\s+manana/.test(t)){ date = at(2); t = t.replace(/pasado\s+manana/, ' '); }
   else if (/\bhoy\b/.test(t)){ date = at(0); t = t.replace(/\bhoy\b/, ' '); }
   else if (/\bmanana\b/.test(t)){ date = at(1); t = t.replace(/\bmanana\b/, ' '); }
+  else if ((m = t.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\s+(?:el\s+|dia\s+)?(\d{1,2})\b(?!\s*:)/)) && +m[2] >= 1 && +m[2] <= 31){
+    // "jueves 14": es el día 14 (el próximo 14 que caiga jueves), no las 14 hs
+    const w = DOWS_N.indexOf(m[1]), d = +m[2]; let dt = null;
+    for (let i = 0; i < 14 && !dt; i++){ const c = new Date(today.getFullYear(), today.getMonth() + i, d); if (c.getDate() === d && c >= today && c.getDay() === w) dt = c; }
+    if (!dt){ dt = new Date(today.getFullYear(), today.getMonth(), d); if (d < today.getDate()) dt = new Date(today.getFullYear(), today.getMonth() + 1, d); }
+    date = dt; t = t.replace(m[0], ' ');
+  }
   else if ((m = t.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/))){
     let diff = (DOWS_N.indexOf(m[1]) - today.getDay() + 7) % 7;
     if (diff === 0 && /proximo|que viene|siguiente/.test(t)) diff = 7;
@@ -2221,7 +2251,7 @@ function parseAsk(raw){
   const ok = x => x && x.h <= 24 && x.m < 60;
   if (ok(a)){ inn = Math.min(a.h * 60 + a.m, 1439); out = ok(b) ? b.h * 60 + b.m : inn + Math.max(60, Math.min(720, toMin(last.out) - toMin(last.in) || 60)); }
   else if (period){ [inn, out] = {manana:[480, 720], mediodia:[720, 840], tarde:[780, 1140], noche:[1140, 1380], dia:[0, 1440]}[period]; }
-  return { date, inn, out, hasTime: inn != null, wholeDay: period === 'dia' };
+  return { date, inn, out, hasTime: inn != null, wholeDay: period === 'dia', full: !!date && (ok(b) || (!!period && !ok(a))) };
 }
 
 function overlaps(k, a, b){
@@ -2269,7 +2299,7 @@ function askNow(){
   asking = true;
   const pill = $('recPill');
   const fab = $('fabAsk'), qIcon = fab.dataset.q || (fab.dataset.q = fab.querySelector('svg').outerHTML);
-  listen({btn: 'fabAsk', active: () => asking,
+  listen({btn: 'fabAsk', active: () => asking, done: t => parseAsk(t).full,
     onInterim: t => { $('recTxt').textContent = shortAsk(t); },
     onState: on => { pill.hidden = !on; if (on) $('recTxt').textContent = 'Te escucho…'; fab.classList.toggle('rec', on); fab.querySelector('svg').outerHTML = on ? ICON_PAUSE : qIcon; fab.setAttribute('aria-label', on ? 'Terminar de grabar' : 'Preguntar si estoy libre'); },
     onText: t => { asking = false; askToDay(t); }});
@@ -2460,15 +2490,15 @@ function beep(up){
 if (!SR){ $('mic').hidden = true; $('micLbl').hidden = true; }
 const MIC_IDLE = 'Tocá para hablar';
 // micrófono manual: se toca para empezar (pitido) y otra vez para terminar (pitido)
-function listen({btn, onText, onInterim, active, onState}){
+function listen({btn, onText, onInterim, active, onState, done}){
   if (recording){ wantStop = true; rec.stop(); return; }
   speechSynthesis.cancel(); beep(true);
   rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
   wantStop = false;
   let text = '', prev = '', silT = null;
   const set = on => { const b = $(btn); if (b) b.classList.toggle('rec', on); onState && onState(on); };
-  // 4 segundos callada después de hablar: se toma como que terminó
-  const quiet = () => { clearTimeout(silT); silT = setTimeout(() => { if (recording){ wantStop = true; rec.stop(); } }, 4000); };
+  // callada después de hablar = terminó: 1 segundo si ya dijo todo (día y horario), si no 4 segundos
+  const quiet = () => { clearTimeout(silT); silT = setTimeout(() => { if (recording){ wantStop = true; rec.stop(); } }, done && done(text) ? 1000 : 4000); };
   rec.onstart = () => { recording = true; set(true); };
   rec.onresult = e => { text = (prev + ' ' + Array.from(e.results).map(r => r[0].transcript).join(' ')).trim(); onInterim && onInterim(text); if (text) quiet(); };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Hay que permitir el micrófono para hablar', true); };
@@ -2571,7 +2601,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 37;
+const APP_V = 38;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
