@@ -91,6 +91,7 @@ svg{display:block}
 .iconbtn svg{width:20px;height:20px}
 .ghost{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 14px;font-weight:550;color:var(--ink-2)}
 .ghost:hover{background:var(--sunk);color:var(--ink)}
+.mhead .tabs{margin-left:10px}.yhead .tabs{margin-left:10px}
 .legend{margin-left:auto;display:flex;gap:16px;font-size:14px;color:var(--ink-2)}
 .legend small{color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-0.5px}
@@ -114,14 +115,14 @@ svg{display:block}
 .num{font-weight:650;font-size:19px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;margin:-2px 0 0 -3px;flex:none}
 .day.today .num{background:var(--accent);color:#fff;box-shadow:0 3px 8px -2px oklch(50% .21 283/.5)}
 .day.sel{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
-.shift{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:4px;font-size:14.5px;line-height:1.25;padding:2px 3px 2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.shift{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:4px;font-size:14.5px;line-height:1.25;padding:2px 3px 2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden}
 .shift b{overflow:hidden;text-overflow:clip}
 .shift em{font-style:normal;font-weight:500;opacity:.85;flex:none}
 .shift b{font-weight:600}
 .shift .s{display:none}
-.shift.trabajo{background:var(--trabajo-soft);color:var(--trabajo-ink);box-shadow:inset 2px 0 0 var(--trabajo)}
-.shift.reemplazo{background:var(--reemplazo-soft);color:var(--reemplazo-ink);box-shadow:inset 2px 0 0 var(--reemplazo)}
-.shift.personal{background:var(--personal-soft);color:var(--personal-ink);box-shadow:inset 2px 0 0 var(--personal)}
+.shift.trabajo{background:var(--trabajo-soft);color:var(--trabajo-ink)}
+.shift.reemplazo{background:var(--reemplazo-soft);color:var(--reemplazo-ink)}
+.shift.personal{background:var(--personal-soft);color:var(--personal-ink)}
 .dtotal{margin-top:auto;font-size:15.5px;font-weight:700;color:var(--ink);text-align:right}
 .dtotal .l{font-weight:500;color:var(--muted)}
 .kbd-hint{margin-top:10px;font-size:13px;color:var(--muted)}
@@ -156,6 +157,22 @@ kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-botto
 .seg button[aria-pressed="true"] i{background:#fff!important}
 .shift-sep{height:1px;background:var(--line);margin:2px 0}
 .items.onlymob{display:none}
+.reportbtn{width:100%;margin-top:12px;min-height:44px;padding:8px 10px;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:12px;font-weight:650;font-size:15px}
+.reportbtn:hover{background:var(--accent-soft)}
+.reportbtn svg{width:18px;height:18px}
+.tab .tl-s{display:none}
+body.sheet .fab{display:none}
+@media (max-width:760px){.tab .tl-l{display:none}.tab .tl-s{display:inline}.top{flex-wrap:wrap}.top .foot{order:3;width:100%;margin:0;font-size:13px}}
+.sumpanel{margin-bottom:20px}
+.sumhead{display:flex;align-items:center;gap:6px}.sumhead h2{flex:1}
+.sumhead .iconbtn{width:34px;height:34px}
+.foot{margin-left:auto}
+.dtop{display:flex;align-items:center;gap:6px;min-width:0}
+.hol{min-width:0;font-size:12px;font-weight:650;line-height:1.3;color:oklch(48% .17 25);background:oklch(96% .03 25);padding:1px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hol.fest{color:var(--accent);background:var(--accent-soft)}
+.day.feriado .num{color:oklch(48% .17 25)}
+.shift .dt{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500;opacity:.9}
+@media (max-width:760px){.hol{font-size:0;width:7px;height:7px;padding:0;border-radius:50%;background:oklch(55% .19 25)}.hol.fest{background:var(--accent)}.shift .dt{display:none}.dtop{justify-content:center}}
 /* agenda del día */
 .editor{position:relative;display:flex;flex-direction:column}
 .editor h2{padding-right:46px}
@@ -175,9 +192,9 @@ kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-botto
 .tl{position:relative;flex:1 1 auto;min-height:300px;margin:14px 2px 8px 34px;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
 .tl-h{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line);pointer-events:none}
 .tl-h span{position:absolute;left:-34px;top:-9px;width:26px;text-align:right;font-size:12.5px;font-weight:600;color:var(--muted)}
-.tl-ev{position:absolute;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:2px 24px 2px 8px;border-radius:7px;overflow:hidden;font-size:13.5px;line-height:1.2;cursor:default;background:var(--trabajo-soft);color:var(--trabajo-ink);box-shadow:inset 3px 0 0 var(--trabajo),0 1px 2px oklch(25% .05 285/.08)}
-.tl-ev.reemplazo{background:var(--reemplazo-soft);color:var(--reemplazo-ink);box-shadow:inset 3px 0 0 var(--reemplazo),0 1px 2px oklch(25% .05 285/.08)}
-.tl-ev.personal{background:var(--personal-soft);color:var(--personal-ink);box-shadow:inset 3px 0 0 var(--personal),0 1px 2px oklch(25% .05 285/.08)}
+.tl-ev{position:absolute;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:2px 24px 2px 8px;border-radius:7px;overflow:hidden;font-size:13.5px;line-height:1.2;cursor:default;background:var(--trabajo-soft);color:var(--trabajo-ink);box-shadow:0 1px 2px oklch(25% .05 285/.08)}
+.tl-ev.reemplazo{background:var(--reemplazo-soft);color:var(--reemplazo-ink);box-shadow:0 1px 2px oklch(25% .05 285/.08)}
+.tl-ev.personal{background:var(--personal-soft);color:var(--personal-ink);box-shadow:0 1px 2px oklch(25% .05 285/.08)}
 .tl-ev b{font-weight:700;white-space:nowrap}
 .tl-ev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
 .tl-ev .px{position:absolute;top:3px;right:3px;display:grid}
@@ -186,12 +203,25 @@ kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-botto
 .tl-sel.reemplazo{border-color:var(--reemplazo);background:oklch(58% .17 48/.08)}
 .tl-sel.personal{border-color:var(--personal);background:oklch(50% .015 285/.08)}
 .tl-drag{background:oklch(50% .21 283/.14);border:2px solid var(--accent);color:var(--accent);font-weight:700;font-size:13px;padding:2px 8px}
+/* panel del día: cajón lateral con la agenda por horas y el formulario a la derecha */
+.dbody{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+.dcol{display:flex;flex-direction:column;min-height:0}
+.dform .newlbl{margin-top:0}
+.dform .actions{margin-top:12px}
+.dform .hint{display:block!important}
+.dhol{display:inline-block;margin-top:4px;font-size:13px;font-weight:650;color:oklch(48% .17 25);background:oklch(96% .03 25);padding:2px 8px;border-radius:6px}
+.dhol.fest{color:var(--accent);background:var(--accent-soft)}
 @media (min-width:761px){
-  .side .editor{display:none}
-  .side.dayopen .editor{display:flex}
-  .side.dayopen > .panel:not(.editor){display:none}
-  .side.dayopen .sheet-close{display:grid;position:absolute;top:10px;right:10px;width:36px;height:36px}
+  .side{position:fixed;top:0;right:0;bottom:0;z-index:45;width:min(780px,94vw);transform:translateX(104%);transition:transform .42s var(--ease);visibility:hidden}
+  .side.dayopen{transform:none;visibility:visible}
+  .side .editor{height:100%;border:0;border-radius:18px 0 0 18px;box-shadow:-24px 0 60px -24px oklch(25% .08 285/.45);padding:18px 22px 16px}
+  .side .sheet-close{display:grid;position:absolute;top:14px;right:14px;width:38px;height:38px}
+  .dbody{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 320px;gap:22px}
+  .dform .seg button{padding:8px 4px;font-size:13.5px;gap:5px}
+  .dcol .tl{flex:1;min-height:0}
+  .dform{border-left:1px solid var(--line);padding-left:20px;overflow-y:auto}
 }
+@media (max-width:760px){.dform{order:-1}}
 @media (max-width:760px){.tl{flex:none;height:460px}}
 .field.note{grid-column:1 / -1}
 .field label span{font-weight:400;color:var(--muted)}
@@ -337,7 +367,9 @@ td.warn{color:var(--danger);font-weight:600}
   #app:not([hidden]){height:calc(100vh / var(--z,1));display:flex;flex-direction:column}
   .top{flex:none;order:2;padding:0 24px 8px;gap:10px}
   .brand{display:none}
-  .tabs{order:2;margin-left:0;padding:2px;border-radius:9px}
+  .foot{order:2}
+  .mhead .tabs,.yhead .tabs{order:0}
+  .tabs{order:3;margin-left:0;padding:2px;border-radius:9px}
   .tab{padding:4px 12px;font-size:13px;border-radius:7px}
   .askbtn{order:1}
   .kbd-hint{display:none!important}
@@ -355,7 +387,7 @@ td.warn{color:var(--danger);font-weight:600}
   .fab{display:none}
   #v-cal.on{flex:1;min-height:0;display:block}
   #v-stats.on{flex:1;min-height:0;overflow-y:auto}
-  .cal-layout{height:100%;padding:10px 24px 8px;gap:20px;grid-template-columns:minmax(0,1fr) 340px}
+  .cal-layout{height:100%;padding:10px 24px 8px;gap:20px;grid-template-columns:minmax(0,1fr)}
   .cal-layout > section{display:flex;flex-direction:column;min-height:0;height:100%}
   .mhead{margin-bottom:10px}
   .mtitle{font-size:30px}
@@ -363,10 +395,8 @@ td.warn{color:var(--danger);font-weight:600}
   .grid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
   .day{min-height:0;overflow:hidden;padding:6px 8px}
   .kbd-hint{margin:8px 0 0;flex:none}
-  .side{position:static;height:100%;min-height:0;gap:12px}
   .panel{padding:14px 16px}
   .panel h2{font-size:18px}
-  .side.dayopen .editor{flex:1 1 auto;min-height:0;overflow-y:auto}
   .rows{margin-top:10px;gap:10px}
   .srow{gap:6px}
   .tin{height:42px;font-size:18px}
@@ -381,7 +411,6 @@ td.warn{color:var(--danger);font-weight:600}
   .items{margin-top:8px;gap:4px}
   .it{padding:2px 4px 2px 10px}
   .it b{font-size:14.5px}
-  .side > .panel:nth-child(2){flex:none}
   .sum-grid{margin-top:6px}
   .sum-grid > *{padding:5px 0}
   .rate{padding:8px 0 0}
@@ -391,9 +420,12 @@ td.warn{color:var(--danger);font-weight:600}
   .earn .split{margin-top:3px}
   .foot{flex:none}
   #v-stats.on{overflow:hidden}
-  .stats{height:100%;max-width:none;padding:12px 24px 16px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:20px}
-  .yhead{grid-column:1/-1;margin-bottom:6px}
-  .yline{grid-column:1/-1;margin-bottom:12px;gap:8px 34px}
+  .stats{height:100%;max-width:none;padding:12px 24px 16px;display:grid;grid-template-columns:300px minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:20px}
+  .sumpanel{grid-column:1;grid-row:1/-1;align-self:start;margin:0!important}
+  .chartbox{grid-column:2;grid-row:3}
+  .tablebox{grid-column:3;grid-row:3}
+  .yhead{grid-column:2/-1;margin-bottom:6px}
+  .yline{grid-column:2/-1;margin-bottom:12px;gap:8px 34px}
   .yline .big{font-size:32px}
   .yline .mid{font-size:20px}
   .chartbox{margin:0;min-height:0;display:flex;flex-direction:column;padding:16px 16px 8px;overflow:hidden}
@@ -412,7 +444,6 @@ td.warn{color:var(--danger);font-weight:600}
 }
 @media (max-width:980px){
   .cal-layout{grid-template-columns:1fr}
-  .side{position:static}
   .legend{display:none}
 }
 @media (max-width:760px){
@@ -478,8 +509,14 @@ td.warn{color:var(--danger);font-weight:600}
   <button class="askbtn" id="askBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Preguntar</button>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-view="cal">Calendario</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="stats">Estadísticas</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="stats"><span class="tl-l">Resumen y estadísticas</span><span class="tl-s">Resumen</span></button>
   </nav>
+  <div class="foot">
+    <span id="who"></span> ·
+    <button class="linkbtn" id="exportBtn">Descargar copia</button> ·
+    <button class="linkbtn" id="logoutBtn">Salir</button>
+  </div>
+
 </header>
 
 <main id="v-cal" class="view on">
@@ -499,40 +536,34 @@ td.warn{color:var(--danger);font-weight:600}
       <p class="kbd-hint">Tocá un día para cargarlo. Escribí la hora rápido: <kbd>8</kbd> = 08:00, <kbd>1730</kbd> = 17:30. <kbd>Enter</kbd> guarda el turno y podés cargar el siguiente.</p>
     </section>
 
-    <aside class="side">
-      <div class="panel editor" id="editor"></div>
-
-      <div class="panel">
-        <h2>Resumen del mes</h2>
-        <div class="sub" id="sumSub"></div>
-        <div class="rate" id="rateBox">
-          <label for="rate">Valor por hora <span id="rateMonth"></span></label>
-          <div class="money"><span>$</span><input id="rate" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-        </div>
-        <div class="ratewarn" id="rateWarn" hidden>Cargá el valor por hora de este mes para calcular lo ganado.</div>
-        <div class="sum-grid">
-          <span></span><small>Horas</small><small>Ganado</small>
-          <span><i style="background:var(--trabajo)"></i>Trabajo</span><b id="sT"></b><b id="sTm"></b>
-          <span><i style="background:var(--reemplazo)"></i>Reemplazo</span><b id="sR"></b><b id="sRm"></b>
-        </div>
-        <div class="earn">
-          <small id="earnLbl">Ganado este mes</small>
-          <strong id="earn"></strong>
-          <div class="split" id="earnSplit"></div>
-        </div>
-      </div>
-
-      <div class="foot">
-        <span id="who"></span> ·
-        <button class="linkbtn" id="exportBtn">Descargar copia</button> ·
-        <button class="linkbtn" id="logoutBtn">Salir</button>
-      </div>
-    </aside>
   </div>
 </main>
 
+<aside class="side" id="side"><div class="panel editor" id="editor"></div></aside>
+
 <main id="v-stats" class="view">
   <div class="stats">
+    <div class="panel sumpanel">
+      <div class="sumhead"><h2>Resumen del mes</h2><button class="iconbtn" id="sumPrev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="iconbtn" id="sumNext" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div>
+      <div class="sub" id="sumSub"></div>
+      <div class="rate" id="rateBox">
+        <label for="rate">Valor por hora <span id="rateMonth"></span></label>
+        <div class="money"><span>$</span><input id="rate" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+      </div>
+      <div class="ratewarn" id="rateWarn" hidden>Cargá el valor por hora de este mes para calcular lo ganado.</div>
+      <div class="sum-grid">
+        <span></span><small>Horas</small><small>Ganado</small>
+        <span><i style="background:var(--trabajo)"></i>Trabajo</span><b id="sT"></b><b id="sTm"></b>
+        <span><i style="background:var(--reemplazo)"></i>Reemplazo</span><b id="sR"></b><b id="sRm"></b>
+      </div>
+      <div class="earn">
+        <small id="earnLbl">Ganado este mes</small>
+        <strong id="earn"></strong>
+        <div class="split" id="earnSplit"></div>
+      </div>
+      <button class="reportbtn" id="reportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar detalle para el hospital</button>
+    </div>
+
     <div class="yhead">
       <h1 class="mtitle" id="ytitle"></h1>
       <button class="iconbtn" id="yprev" aria-label="Año anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -703,11 +734,12 @@ function renderCal(dir){
     let tot = 0, inner = '';
     for (const s of list){
       if (s.cat !== 'personal') tot += shiftMin(s);
-      inner += `<span class="shift ${s.cat}"><b class="l">${s.in}–${s.out}</b><b class="s">${shortT(s.in)}–${shortT(s.out)}</b><em>${fmtHShort(shiftMin(s))}</em>${s.note?`<small class="nt" title="${esc(s.note)}">${esc(s.note)}</small>`:''}<button class="px" data-delid="${s.id}" title="Borrar este turno" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
+      inner += `<span class="shift ${s.cat}" title="${s.in} a ${s.out}${s.note ? ' · '+esc(s.note) : ''}"><b class="l">${s.in}–${s.out}</b><b class="s">${shortT(s.in)}–${shortT(s.out)}</b><span class="dt">${s.note ? esc(s.note) : ''}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
     }
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
-    h += `<div class="${cls}" data-d="${d}" role="button" tabindex="0" aria-label="${label}"><span class="num">${d}</span>${inner}${tot?`<span class="dtotal"><span class="l">Total </span>${fmtHShort(tot)}</span>`:''}</div>`;
+    const hol = holidayOf(k);
+    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${inner}</div>`;
   }
   const g = $('grid');
   g.innerHTML = h;
@@ -748,8 +780,47 @@ function openDay(y,m,d, focus=true, sheet=false){
   renderEditor(focus && !isMobile());
   if (sheet) openSheet();
 }
-function openSheet(){ if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); } else document.querySelector('.side').classList.add('dayopen'); }
-function closeSheet(){ document.querySelector('.side').classList.remove('dayopen'); $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
+function openSheet(){ if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { $('side').classList.add('dayopen'); $('scrim').classList.add('on'); } }
+function closeSheet(){ document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
+
+// ---------- feriados y fechas festivas de Argentina ----------
+const holCache = {};
+function holidaysOf(year){
+  if (holCache[year]) return holCache[year];
+  const H = {}, iso = dt => `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+  const add = (dt, name, fest=false) => { const k = iso(dt); if (!H[k] || H[k].fest) H[k] = {name, fest}; };
+  const D = (m, d) => new Date(year, m-1, d);
+  // Pascua (algoritmo de Meeus)
+  const a=year%19, b=Math.floor(year/100), c=year%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451);
+  const pm = Math.floor((h+l-7*m+114)/31), pd = ((h+l-7*m+114)%31)+1;
+  const easter = D(pm, pd), rel = n => { const x = new Date(easter); x.setDate(x.getDate()+n); return x; };
+  // Feriados que se pasan al lunes (martes/miércoles → lunes anterior, jueves/viernes → lunes siguiente)
+  const movil = (m, d) => { const x = D(m, d), w = x.getDay(); if (w === 2 || w === 3) x.setDate(x.getDate()-(w-1)); else if (w === 4 || w === 5) x.setDate(x.getDate()+(8-w)); return x; };
+  const nthSunday = (m, n) => { const x = D(m, 1); x.setDate(1 + ((7 - x.getDay()) % 7) + 7*(n-1)); return x; };
+  add(D(1,1), 'Año Nuevo');
+  add(rel(-48), 'Carnaval'); add(rel(-47), 'Carnaval');
+  add(D(3,24), 'Día de la Memoria');
+  add(D(4,2), 'Malvinas');
+  add(rel(-3), 'Jueves Santo', true); add(rel(-2), 'Viernes Santo'); add(easter, 'Pascua', true);
+  add(D(5,1), 'Día del Trabajador');
+  add(D(5,25), 'Revolución de Mayo');
+  add(movil(6,17), 'Paso a la Inmortalidad de Güemes');
+  add(D(6,20), 'Día de la Bandera');
+  add(D(7,9), 'Día de la Independencia');
+  add(movil(8,17), 'Paso a la Inmortalidad de San Martín');
+  add(movil(10,12), 'Día de la Diversidad Cultural');
+  add(movil(11,20), 'Día de la Soberanía');
+  add(D(12,8), 'Inmaculada Concepción');
+  add(D(12,25), 'Navidad');
+  add(nthSunday(6,3), 'Día del Padre', true);
+  add(nthSunday(8,3), 'Día del Niño', true);
+  add(nthSunday(10,3), 'Día de la Madre', true);
+  add(D(7,20), 'Día del Amigo', true);
+  add(D(12,24), 'Nochebuena', true);
+  add(D(12,31), 'Fin de año', true);
+  return holCache[year] = H;
+}
+const holidayOf = k => holidaysOf(+k.slice(0,4))[k] || null;
 
 // ---------- agenda del día (vista lateral) ----------
 const TL0 = 9*60, TL1 = 20*60;
@@ -758,6 +829,7 @@ function renderEditor(focus){
   const {y,m,d} = sel;
   const date = new Date(y,m,d);
   const list = days[keyOf(y,m,d)]||[];
+  const hol = holidayOf(keyOf(y,m,d));
   const work = list.filter(s => s.cat !== 'personal').reduce((a,s) => a+shiftMin(s), 0);
   const ev = list.map(s => { const a = toMin(s.in); let b = toMin(s.out); if (b <= a) b += 1440; return {s, a, b}; });
   const inRange = e => e.b > TL0 && e.a < TL1;
@@ -782,13 +854,14 @@ function renderEditor(focus){
   }).join('');
   const outside = fuera.length ? `<div class="tl-out"><small>Fuera de 9 a 20 h</small>${fuera.map(e => `<span class="tl-chip ${e.s.cat}">${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
   let preview = '';
-  if (form.open){
-    const pi = parseTime(form.in) || last.in, po = parseTime(form.out) || last.out;
+  if (parseTime(form.in) && parseTime(form.out)){
+    const pi = parseTime(form.in), po = parseTime(form.out);
     let a2 = toMin(pi), b2 = toMin(po); if (b2 <= a2) b2 += 1440;
     if (b2 > TL0 && a2 < TL1) preview = `<div class="tl-sel ${form.cat}" id="tlPrev" style="top:${pct(a2)}%;height:${pct(b2)-pct(a2)}%"></div>`;
   }
   const formHTML = `
-    <div class="evform">
+    <div class="dform">
+      <div class="newlbl">Nuevo turno</div>
       <div class="srow">
         <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
         <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
@@ -800,19 +873,21 @@ function renderEditor(focus){
         <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="Ej.: turno médico, reemplazo de Marta" maxlength="200" autocomplete="off"></div>
       </div>
       <div class="actions">
-        <button class="secondary" id="cancelBtn">Cancelar</button>
-        <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':'Guardar'}</button>
+        <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':'Guardar turno'}</button>
       </div>
+      <p class="hint">Arrastrá sobre las horas de la agenda para elegir el horario, o escribilo acá. Si lo dejás vacío usa el horario en gris.</p>
     </div>`;
   const ed = $('editor');
   ed.innerHTML = `
     <button class="iconbtn sheet-close" id="sheetClose" aria-label="Cerrar la agenda del día" title="Cerrar">${ICON_X}</button>
     <h2>${cap(DOWS[date.getDay()])} ${d} de ${MONTHS[m]}</h2>
     <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
-    ${form.open ? formHTML : `<button class="addev" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuevo evento</button><p class="tlhint">o arrastrá sobre las horas para marcar el horario</p>`}
-    ${outside}
-    <div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div>`;
-  if (focus && form.open){ const f = $('fIn'); f && f.focus(); }
+    ${hol ? `<span class="dhol${hol.fest ? ' fest' : ''}">${hol.name}</span>` : ''}
+    <div class="dbody">
+      <div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div></div>
+      ${formHTML}
+    </div>`;
+  if (focus){ const f = $('fIn'); f && f.focus(); }
 }
 
 async function commit(){
@@ -850,7 +925,6 @@ async function deleteShift(id){
     const s = (days[k]||[]).find(x => x.id === id);
     if (!s) continue;
     const [yy,mm,dd] = k.split('-').map(Number);
-    if (!confirm(`¿Borrar el turno del ${dd} de ${MONTHS[mm-1]}, de ${s.in} a ${s.out}?`)) return;
     const { error } = await sb.from('shifts').delete().eq('id', id);
     if (error){ toast('No se pudo borrar. Probá de nuevo.', true); return; }
     days[k] = days[k].filter(x => x.id !== id);
@@ -912,7 +986,7 @@ function endDrag(){
   let lo = Math.min(drag.a, drag.b), hi = Math.max(drag.a, drag.b);
   if (hi - lo < 15) hi = Math.min(lo + 60, 23*60 + 45);
   drag = null;
-  form = {in: hm(lo), out: hm(hi), note:'', cat: (form && form.cat) || last.cat, open: true};
+  form = {in: hm(lo), out: hm(hi), note: (form && form.note) || '', cat: (form && form.cat) || last.cat};
   renderEditor(false);
   const f = $('fNote'); if (f && !isMobile()) f.focus();
 }
@@ -977,10 +1051,57 @@ $('rate').addEventListener('input', e => {
   }, 600);
 });
 $('rate').addEventListener('blur', () => renderSummary());
+$('sumPrev').onclick = () => goMonth(-1);
+// Detalle del mes en texto, para presentar en el hospital
+$('reportBtn').onclick = () => {
+  const ym = ymOf(Y, M), st = monthStats(Y, M), L = [];
+  const col = (t, n) => String(t).padEnd(n);
+  L.push(`DETALLE DE HORAS - ${cap(MONTHS[M]).toUpperCase()} ${Y}`, '');
+  L.push(col('Fecha', 16) + col('Horario', 17) + col('Tipo', 12) + col('Horas', 14) + 'Detalle');
+  L.push('-'.repeat(74));
+  const keys = Object.keys(days).filter(k => k.startsWith(ym + '-')).sort();
+  let any = false;
+  for (const k of keys){
+    const work = days[k].filter(x => x.cat !== 'personal');
+    if (!work.length) continue;
+    any = true;
+    const dt = new Date(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+    const fecha = `${cap(DOWS[dt.getDay()]).slice(0,3)} ${k.slice(8,10)}/${k.slice(5,7)}`;
+    let tot = 0;
+    work.forEach((x, i) => {
+      const mm = shiftMin(x); tot += mm;
+      L.push(col(i ? '' : fecha, 16) + col(`${x.in} a ${x.out}`, 17) + col(CAT_LBL[x.cat], 12) + col(fmtH(mm), 14) + (x.note || ''));
+    });
+    if (work.length > 1) L.push(col('', 16) + col('Total del día:', 29) + fmtH(tot));
+  }
+  if (!any) L.push('No hay horas cargadas en este mes.');
+  L.push('-'.repeat(74), '', 'RESUMEN',
+    `Días trabajados:      ${st.days}`,
+    `Horas de trabajo:     ${fmtH(st.t)}`,
+    `Horas de reemplazo:   ${fmtH(st.r)}`,
+    `Total de horas:       ${fmtH(st.all)}`,
+    `Valor por hora:       ${st.rate ? money(st.rate) : 'sin cargar'}`,
+    `Total a cobrar:       ${st.rate ? money(st.earn) : 'falta cargar el valor por hora'}`);
+  const blob = new Blob(['\ufeff' + L.join('\r\n') + '\r\n'], {type: 'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Horas ${cap(MONTHS[M])} ${Y}.txt`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Detalle descargado');
+};
+$('sumNext').onclick = () => goMonth(1);
 
 // ---------- tabs ----------
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => showView(t.dataset.view));
+// las pestañas van arriba, al lado del mes (en el celular quedan en la barra de arriba)
+function placeTabs(v){
+  const nav = document.querySelector('nav.tabs');
+  if (isMobile()){ const top = document.querySelector('.top'); if (nav.parentElement !== top) top.insertBefore(nav, top.querySelector('.foot')); return; }
+  const host = document.querySelector(v === 'stats' ? '.yhead' : '.mhead');
+  host.insertBefore(nav, host.querySelector('.legend'));
+}
+placeTabs('cal');
+addEventListener('resize', () => placeTabs($('v-stats').classList.contains('on') ? 'stats' : 'cal'));
 function showView(v){
+  placeTabs(v);
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view===v));
   $('v-cal').classList.toggle('on', v==='cal');
   $('v-stats').classList.toggle('on', v==='stats');
