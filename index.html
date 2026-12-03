@@ -388,7 +388,7 @@ td.money{font-weight:650}
         <div class="dow"><div><span class="l">lunes</span><span class="s">L</span></div><div><span class="l">martes</span><span class="s">M</span></div><div><span class="l">miércoles</span><span class="s">M</span></div><div><span class="l">jueves</span><span class="s">J</span></div><div><span class="l">viernes</span><span class="s">V</span></div><div><span class="l">sábado</span><span class="s">S</span></div><div><span class="l">domingo</span><span class="s">D</span></div></div>
         <div class="grid" id="grid"></div>
       </div>
-      <p class="kbd-hint">Tocá un día para cargarlo. Escribí la hora rápido: <kbd>8</kbd> = 08:00, <kbd>1730</kbd> = 17:30. <kbd>Enter</kbd> guarda y pasa al día siguiente.</p>
+      <p class="kbd-hint">Tocá un día para cargarlo. Escribí la hora rápido: <kbd>8</kbd> = 08:00, <kbd>1730</kbd> = 17:30. <kbd>Enter</kbd> guarda (y te quedás en el mismo día).</p>
     </section>
 
     <aside class="side">
@@ -655,10 +655,10 @@ function renderEditor(focus){
     </div>
     <div class="dayhours" id="dayhours"></div>
     <div class="actions">
-      <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':'Guardar'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':'Guardar'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       ${has?'<button class="secondary" id="clearBtn">Borrar día</button>':''}
     </div>
-    <div class="hint">Guardar pasa solo al día siguiente.</div>`;
+    <div class="hint">Para otro horario el mismo día, tocá “Agregar otro turno”.</div>`;
   if (!isMobile()){ ed.classList.remove('flash'); void ed.offsetWidth; ed.classList.add('flash'); }
   updateDayHours();
   if (focus){ const f = $('in0'); f && f.focus(); }
@@ -734,7 +734,7 @@ ed.addEventListener('focusout', e => {
   if (p){ t.value = p; draft[+t.closest('.srow').dataset.i][t.dataset.f] = p; }
   else if (t.value.trim()) t.classList.add('bad');
 });
-ed.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); commit(true); } });
+ed.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); commit(false); } });
 ed.addEventListener('click', e => {
   const c = e.target.closest('[data-cat]');
   if (c){ draft[+c.closest('.srow').dataset.i].cat = c.dataset.cat; renderEditor(false); return; }
@@ -745,7 +745,7 @@ ed.addEventListener('click', e => {
     renderEditor(false); return;
   }
   if (e.target.closest('#addShift')){ draft.push({in:'',out:'',cat:draft[draft.length-1].cat}); renderEditor(false); $('in'+(draft.length-1)).focus(); return; }
-  if (e.target.closest('#saveBtn')) commit(true);
+  if (e.target.closest('#saveBtn')) commit(false);
   if (e.target.closest('#clearBtn')) clearDay();
   if (e.target.closest('#sheetClose')) closeSheet();
 });
