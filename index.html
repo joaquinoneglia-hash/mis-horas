@@ -678,6 +678,10 @@ td.warn{color:var(--danger);font-weight:600}
   .grid.week .shift,.grid.week .shift.c-trabajo{white-space:normal;font-size:11px;padding:1px 2px 1px 3px}
   .grid.week .shift .dt{display:-webkit-box!important;font-weight:500;color:oklch(25% .006 260)}
   .px{display:grid}
+  .shift,.shift.c-trabajo{flex-wrap:wrap;align-content:flex-start;align-items:baseline;column-gap:3px;row-gap:0;white-space:normal}
+  .shift .l{white-space:nowrap}
+  .shift .dt{display:block!important;flex:1 1 auto;min-width:0;font-size:10px;line-height:1.15;font-weight:500;color:oklch(25% .006 260);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ytot{display:none}
   .shift .px{display:none!important}
   .fab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
   /* agenda del día: pantalla completa, sin fondo oscuro y sin mover lo de atrás */
@@ -804,6 +808,89 @@ body.sheet .fabs{display:none}
   .wev b{font-size:9.5px;letter-spacing:-.02em}
   .wev:hover .px{display:none}
 }
+
+/* ---------- resumen como panel a la derecha (compu) ---------- */
+.ytot{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.yt{flex:1 1 120px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.yt small{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.yt small i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.yt b{display:block;margin-top:2px;font:650 20px/1.2 var(--font-d);color:var(--ink);font-variant-numeric:tabular-nums}
+.yt.main{background:var(--accent);border-color:var(--accent)}
+.yt.main small{color:oklch(85% .005 260)}
+.yt.main b{color:#fff}
+.sumclose{display:none}
+.editor.wkform .dbody{grid-template-columns:1fr!important}
+.editor.wkform .dform{border-left:0!important;padding-left:0!important;max-height:none!important}
+@media (min-width:761px){
+  body{--sumw:clamp(460px,38vw,600px)}
+  body.wkside{--sidew:400px!important}
+  #v-stats{display:block!important;position:fixed;top:0;right:0;bottom:0;width:var(--sumw);z-index:44;background:var(--bg,var(--surface));border-left:1px solid var(--line);box-shadow:-12px 0 24px -20px oklch(25% .024 260/.35);transform:translateX(104%);visibility:hidden;transition:transform .42s var(--ease),visibility 0s .42s;overflow-y:auto!important;zoom:1}
+  body.sumopen #v-stats{transform:none;visibility:visible;transition:transform .42s var(--ease)}
+  body.sumopen #v-cal{padding-right:var(--sumw)}
+  body.sumopen.split #v-cal{padding-right:calc(var(--sidew) + var(--sumw))}
+  body.sumopen .side{right:var(--sumw);transition:transform .42s var(--ease),right .42s var(--ease)}
+  #v-stats .stats{display:block!important;height:auto!important;max-width:none;padding:16px 20px 24px!important}
+  #v-stats .yhead{display:flex;align-items:center;margin-bottom:10px}
+  #v-stats .yhead .mnav{flex:1}
+  #v-stats .yhead .tabs{display:none}
+  #v-stats .mtitle{font-size:24px!important}
+  .sumclose{display:grid}
+  #v-stats .rtable{margin-top:0;padding:14px 14px!important}
+  #v-stats .tscroll{max-height:none}
+  #v-stats .rthead{flex-wrap:wrap;gap:8px}
+  .tab[data-view="stats"][aria-pressed="true"]{background:var(--accent);color:#fff}
+  #v-stats .dtab .lg{display:none}
+  #v-stats .dtab .sm{display:inline}
+  #v-stats .dtab th,#v-stats .dtab td{padding-left:6px;padding-right:6px}
+}
+
+/* ---------- botones + (verde) y ? (rosa); micrófono en el panel del día ---------- */
+.fab.alt,.fabs .fab.alt{background:oklch(56% .15 150);color:#fff;border:0}
+.fab.alt:hover{background:oklch(50% .15 150)}
+.fab.ask,.fabs .fab.ask{background:oklch(62% .17 350);color:#fff}
+.fab.ask:hover{background:oklch(56% .17 350)}
+.askbtn.ask{background:oklch(62% .17 350)}
+.askbtn.ask:hover{background:oklch(56% .17 350)}
+.askbtn.alt{background:oklch(56% .15 150);color:#fff;border:0}
+.askbtn.alt:hover{background:oklch(50% .15 150)}
+.fabs .fab svg{width:26px;height:26px}
+.newlbl{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dmic{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border:1px solid var(--line-strong);border-radius:17px;background:var(--surface);color:var(--ink);font-size:13.5px;font-weight:650;text-transform:none;letter-spacing:0}
+.dmic svg{width:18px;height:18px}
+.dmic:hover{background:var(--sunk)}
+.dmic.rec{background:oklch(56% .15 150);border-color:oklch(56% .15 150);color:#fff;animation:pulseg 1.4s infinite}
+.mic.mic.rec{background:oklch(56% .15 150);animation:pulseg 1.4s infinite}
+@keyframes pulseg{0%{box-shadow:0 0 0 0 oklch(56% .15 150/.5)}100%{box-shadow:0 0 0 20px oklch(56% .15 150/0)}}
+.dheard{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:var(--sunk);font-size:14.5px;color:var(--ink-2)}
+.dheard[hidden]{display:none}
+@media (max-width:760px){
+  .editor .dform .newlbl{display:block;position:absolute;top:calc(12px + env(safe-area-inset-top));right:58px;margin:0;z-index:3}
+  .editor .dform .newlbl > span{display:none}
+  .editor > h2{padding-right:140px}
+  .dmic{height:36px}
+  .dmic.rec span{display:none}
+  .dmic.rec{padding:0 10px}
+}
+
+/* ---------- preguntar: grabando, y el horario marcado libre/ocupado ---------- */
+.recpill{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;height:50px;padding:0 20px 0 16px;border:0;border-radius:25px;background:oklch(56% .15 150);color:#fff;font-size:16px;font-weight:650;box-shadow:var(--shadow-lg);animation:pulseg 1.4s infinite}
+.recpill[hidden]{display:none}
+.recpill i{width:14px;height:14px;border-radius:3px;background:#fff}
+.fab.ask.rec,.askbtn.ask.rec{background:oklch(56% .15 150);animation:pulseg 1.4s infinite}
+.tl-sel.ok{border:2px solid oklch(52% .15 150);background:oklch(56% .15 150/.18)}
+.tl-sel.clash{border:2px solid oklch(55% .2 25);background:oklch(60% .2 25/.18)}
+.tl-sel.wq{left:1px;right:1px;z-index:4;font-size:11px;padding:1px 4px;color:var(--ink)}
+.tl-sel.qa{pointer-events:auto;cursor:grab;touch-action:none;z-index:6}
+.recpill{max-width:calc(100% - 120px)}
+.recpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media (max-width:760px){ .recpill{left:12px;right:76px;transform:none;max-width:none;bottom:calc(13px + env(safe-area-inset-bottom));font-size:15px;justify-content:flex-start} }
+.dform .verdict{margin:0 0 12px}
+.qbtns{display:flex;gap:8px;margin-top:8px}
+.qadd{flex:1;height:44px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:650}
+.verdict.free .qadd{background:oklch(50% .15 150)}
+.verdict.busy .qadd{background:oklch(52% .19 25)}
+.qno{height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);font-size:15px;font-weight:600;color:var(--ink-2)}
+
 </style>
 <style id="catStyle"></style>
 </head>
@@ -832,7 +919,7 @@ body.sheet .fabs{display:none}
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="oklch(50% .006 260)"/><circle cx="32" cy="34" r="17" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M32 24v10l7 5" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/></svg>
     Mis Horas
   </div>
-  <button class="askbtn" id="askBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Preguntar</button>
+  <button class="askbtn ask" id="askBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3v.5"/><path d="M12 18.2v.1"/></svg>Preguntar</button>
   <button class="askbtn alt" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar evento</button>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-view="cal" data-mode="month">Mes</button>
@@ -882,16 +969,10 @@ body.sheet .fabs{display:none}
       <h1 class="mtitle" id="rtitle"></h1>
       </div>
       <div class="legend hspace" aria-hidden="true"></div>
+      <button class="iconbtn sumclose" id="sumClose" aria-label="Cerrar el resumen" title="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
-    <section class="panel ryear" aria-label="Resumen del año">
-      <div class="ryhead">
-        <h2 id="ytitle"></h2>
-        <div class="lnlegend"><span><i style="background:oklch(50% .006 260)"></i>Horas trabajadas</span><span><i style="background:oklch(52% .15 150)"></i>Ganancia</span></div>
-      </div>
-      <p class="ysum" id="ysum"></p>
-      <div class="chart" id="chart"></div>
-          </section>
+    <div class="ytot" id="ysum"></div>
 
     <section class="panel rtable" aria-label="Detalle de horas del mes">
       <div class="rthead">
@@ -905,13 +986,12 @@ body.sheet .fabs{display:none}
 
 <div class="fabs">
   <button class="fab alt" id="fabAdd" aria-label="Agregar evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar</span></button>
-  <button class="fab" id="fabAsk" aria-label="Preguntar si estoy libre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Preguntar</span></button>
+  <button class="fab ask" id="fabAsk" aria-label="Preguntar si estoy libre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3v.5"/><path d="M12 18.2v.1"/></svg><span>Preguntar</span></button>
 </div>
 <div class="scrim" id="scrim"></div>
 <section class="chat" id="chat" aria-label="Asistente" aria-hidden="true">
   <header>
     <h2 id="asTitle">Preguntar</h2>
-    <button class="voicetog" id="voiceTog" aria-pressed="true" title="Leer las respuestas en voz alta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Voz</span></button>
     <button class="iconbtn" id="chatClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
   <div class="msgs" id="msgs"></div>
@@ -926,6 +1006,7 @@ body.sheet .fabs{display:none}
 </section>
 </div>
 
+<button class="recpill" id="recPill" hidden><i></i><span id="recTxt">Te escucho… tocá para terminar</span></button>
 <div class="updbar" id="updBar" role="status" hidden><span>Hay una versión nueva</span><button id="updBtn">Actualizar</button></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></div>
@@ -1140,6 +1221,11 @@ function renderCal(dir){
         const out = e.b <= TL0 || e.a >= TL1, top = out ? (e.a >= TL1 ? 96 : 0) : wp(e.a), hg = out ? 4 : Math.max(wp(e.b) - wp(e.a), 3.5), lbl = esc(e.s.note || catOf(e.s.cat).name);
         return `<div class="tl-ev wev c-${e.s.cat}" data-sid="${e.s.id}" style="top:${top}%;height:${hg}%;left:calc(${e.lane/e.n*100}% + 1px);width:calc(${100/e.n}% - 2px)" title="${e.s.in} a ${e.s.out} · ${lbl}"><b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span><button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el turno de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs"></i></div>`;
       }).join('');
+      if (isSel && form && !form.id && parseTime(form.in) && parseTime(form.out)){
+        const a2 = toMin(parseTime(form.in)); let b2 = toMin(parseTime(form.out)); if (b2 <= a2) b2 += 1440;
+        const cl = form.ask ? (overlaps(k, a2, b2).length ? ' clash qa' : ' ok qa') : '';
+        inner += `<div class="tl-sel wq c-${form.cat}${cl}" style="top:${wp(a2)}%;height:${Math.max(wp(b2) - wp(a2), 3.5)}%"><b>${shortT(form.in)}-${shortT(form.out)}</b></div>`;
+      }
       h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${inner}</div></div>`;
       continue;
     }
@@ -1157,7 +1243,6 @@ function renderSummary(){
   $('rtitle').innerHTML = `Año <span>${Y}</span>`;
   $('reportBtn').lastChild.textContent = `Descargar detalle de ${MONTHS[M]}`;
   renderTable();
-  if ($('v-stats').classList.contains('on')) renderStats();
 }
 // tabla del año: un renglón por mes con las horas de cada tipo que se cobra, el valor de la hora (se escribe ahí) y lo que se cobra
 function renderTable(){
@@ -1178,10 +1263,13 @@ function renderTable(){
     <tbody>${rows}</tbody>
     <tfoot><tr><td>Total</td>${paid.map(c => `<td class="tcat">${fmtH(tot[c.key]||0)}</td>`).join('')}<td><span class="lg">${fmtH(all)}</span><span class="sm">${fmtHShort(all)}</span></td><td></td><td>${money(earn)}${missing ? ' *' : ''}</td></tr></tfoot></table>
     ${missing ? '<p class="rnote">* Hay meses con horas y sin valor de la hora: escribilo en la columna "Valor hora".</p>' : '<p class="rnote">Tocá un mes para elegirlo. Solo se cuentan los tipos que se cobran.</p>'}`;
+  $('ysum').innerHTML = `<div class="yt main"><small>Cobrás en ${Y}</small><b>${money(earn)}${missing ? ' *' : ''}</b></div><div class="yt"><small>Horas del año</small><b>${fmtH(all)}</b></div>${paid.map(c => `<div class="yt c-${c.key}"><small><i></i>${esc(c.name)}</small><b>${fmtH(tot[c.key]||0)}</b></div>`).join('')}`;
   if (fym){ const i = $('dtable').querySelector(`input[data-ym="${fym}"]`); if (i){ i.value = raw; i.focus(); try{ i.setSelectionRange(c0, c0); }catch{} } }  // mientras escribe, se deja el número tal cual lo tipea
 }
 
 // ---------- editor: los turnos del día en lista (cada uno con ×) y abajo el formulario para uno nuevo ----------
+const ICON_STOP = '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg>';
+const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const sortShifts = l => l.sort((a,b) => a.in.localeCompare(b.in));
 function openDay(y,m,d, focus=true, sheet=false){
@@ -1294,11 +1382,14 @@ function renderEditor(focus){
   if (!form.id && parseTime(form.in) && parseTime(form.out)){
     const pi = parseTime(form.in), po = parseTime(form.out);
     let a2 = toMin(pi), b2 = toMin(po); if (b2 <= a2) b2 += 1440;
-    if (b2 > TL0 && a2 < TL1) preview = `<div class="tl-sel c-${form.cat}" id="tlPrev" style="top:${pct(a2)}%;height:${pct(b2)-pct(a2)}%"></div>`;
+    const clash = overlaps(keyOf(y,m,d), a2, b2).length > 0;
+    if (b2 > TL0 && a2 < TL1) preview = `<div class="tl-sel c-${form.cat}${form.ask ? (clash ? ' clash qa' : ' ok qa') : ''}" id="tlPrev" style="top:${pct(a2)}%;height:${pct(b2)-pct(a2)}%"></div>`;
   }
   const formHTML = `
     <div class="dform">
-      <div class="newlbl">${form.id ? 'Editando turno' : 'Turno'}</div>
+      ${form.ask && !form.id ? askBanner(keyOf(y,m,d)) : ''}
+      <div class="newlbl"><span>${form.id ? 'Editando turno' : 'Turno'}</span>${SR ? `<button type="button" class="dmic${recording ? ' rec' : ''}" id="dMic" title="Decí el día y el horario, y tocá de nuevo para terminar">${recording ? ICON_STOP : ICON_MIC}<span>${recording ? 'Grabando… tocá para terminar' : 'Decilo'}</span></button>` : ''}</div>
+      <div class="dheard" id="dHeard" hidden></div>
       <div class="srow">
         <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
         <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
@@ -1316,9 +1407,10 @@ function renderEditor(focus){
     <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
     ${hol ? `<span class="dhol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}">${hol.name}</span>` : ''}
     <div class="dbody">
-      <div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div></div>
+      ${calMode === 'week' ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
       ${formHTML}
     </div>`;
+  ed.classList.toggle('wkform', calMode === 'week'); document.body.classList.toggle('wkside', calMode === 'week');
   if (focus){ const f = $('fIn'); f && f.focus(); }
 }
 
@@ -1699,7 +1791,7 @@ const rateT = {};
 $('dtable').addEventListener('input', e => {
   const t = e.target; if (!t.matches('.trate')) return;
   const ym = t.dataset.ym, v = parseMoney(t.value);
-  rates[ym] = v; renderTable(); if ($('v-stats').classList.contains('on')) renderStats();
+  rates[ym] = v; renderTable();
   clearTimeout(rateT[ym]);
   rateT[ym] = setTimeout(async () => {
     if (DEMO) return;
@@ -1747,7 +1839,12 @@ $('reportBtn').onclick = () => {
 };
 
 // ---------- tabs ----------
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if (t.dataset.mode){ calMode = t.dataset.mode; localStorage.setItem('misHoras.mode', calMode); } showView(t.dataset.view); });
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  if (t.dataset.view === 'stats' && !isMobile()){ setSum(!document.body.classList.contains('sumopen')); return; }
+  if (t.dataset.mode){ calMode = t.dataset.mode; localStorage.setItem('misHoras.mode', calMode); }
+  showView(t.dataset.view);
+  if (!isMobile()) renderEditor(false);
+});
 // las pestañas van arriba, al lado del mes (en el celular quedan en la barra de arriba)
 function placeTabs(v){
   const nav = document.querySelector('nav.tabs');
@@ -1761,6 +1858,7 @@ function showView(v){
   placeTabs(v);
   document.body.classList.toggle('statsview', v === 'stats');
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view===v && (!t.dataset.mode || t.dataset.mode===calMode)));
+  if (!isMobile() && v === 'stats'){ setSum(true); return; }
   $('v-cal').classList.toggle('on', v==='cal');
   $('v-stats').classList.toggle('on', v==='stats');
   if (v==='stats') renderSummary(); else renderCal();
@@ -1822,10 +1920,16 @@ function selectMonth(y, m){
   const dim = new Date(y, m+1, 0).getDate();
   openDay(y, m, Math.min(sel.d, dim), false);
 }
-$('chart').addEventListener('click', e => { const g = e.target.closest('[data-m]'); if (g) selectMonth(Y, +g.dataset.m); });
 $('rprev').onclick = () => goMonth(-12);
 $('rnext').onclick = () => goMonth(12);
-let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if ($('v-stats').classList.contains('on')) renderStats(); }, 150); });
+// En la compu el resumen es un panel a la derecha que queda abierto hasta cerrarlo
+function setSum(on){
+  document.body.classList.toggle('sumopen', on);
+  if (on) renderSummary();
+  document.querySelector('.tab[data-view="stats"]').setAttribute('aria-pressed', on);
+  refit();
+}
+$('sumClose').onclick = () => setSum(false);
 
 // ---------- copia ----------
 $('exportBtn').onclick = () => {
@@ -1840,7 +1944,7 @@ $('logoutBtn').onclick = async () => { if (confirm('¿Cerrar la sesión en este 
 
 // ---------- asistente (sin IA: entiende día y horario y se fija en el calendario) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let speakOn = localStorage.getItem('misHoras.voz') !== 'no';
+let speakOn = false;  // sin lectura en voz alta (se sacó el botón "Voz")
 let rec = null, recording = false, wantStop = false;
 let as = null; // {mode, heard, k, in, out, cat, note, hasTime, period}
 
@@ -1890,6 +1994,7 @@ function parseAsk(raw){
   const toPm = x => x.h < 12 && (pm || (x.h <= 6 && period !== 'manana'));
   if (b && toPm(b)) b.h += 12;
   if (a && toPm(a) && (!b || pm || a.h + 12 < b.h)) a.h += 12;
+  if (a && b && b.h < 12 && b.h * 60 + b.m <= a.h * 60 + a.m && (b.h + 12) * 60 + b.m > a.h * 60 + a.m) b.h += 12;
   let inn = null, out = null;
   const ok = x => x && x.h <= 24 && x.m < 60;
   if (ok(a)){ inn = Math.min(a.h * 60 + a.m, 1439); out = ok(b) ? b.h * 60 + b.m : inn + Math.max(60, Math.min(720, toMin(last.out) - toMin(last.in) || 60)); }
@@ -1921,10 +2026,82 @@ function closeChat(){
   wantStop = true; if (rec && recording) rec.abort();
   speechSynthesis.cancel();
 }
-$('fabAsk').onclick = () => openAs('ask');
-$('fabAdd').onclick = () => openAs('add');
-$('askBtn').onclick = () => openAs('ask');
-$('addBtn').onclick = () => openAs('add');
+// "?" empieza a escuchar enseguida (botón verde = grabando); al tocarlo de nuevo, abre el día preguntado
+// con el horario marcado: verde si está libre, rojo si se pisa con algo. Ahí se agrega o se descarta.
+let asking = false;
+function askNow(){
+  if (!SR){ openAs('ask'); return; }
+  if (recording){ wantStop = true; rec.stop(); return; }
+  asking = true;
+  const pill = $('recPill');
+  listen({btn: isMobile() ? 'fabAsk' : 'askBtn', active: () => asking,
+    onInterim: t => { $('recTxt').textContent = t; },
+    onState: on => { pill.hidden = !on; if (on) $('recTxt').textContent = 'Te escucho… tocá para terminar'; $('fabAsk').classList.toggle('rec', on); $('askBtn').classList.toggle('rec', on); },
+    onText: t => { asking = false; askToDay(t); }});
+}
+// el bloque propuesto (verde/rojo) se arrastra a otro horario y se vuelve a fijar si está libre
+let qd = null, qdJust = false;
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.tl-sel.qa'); if (!el || !form || !form.ask) return;
+  e.stopPropagation(); e.preventDefault();
+  const a = toMin(parseTime(form.in)); let b = toMin(parseTime(form.out)); if (b <= a) b += 1440;
+  qd = {el, box: el.parentElement, y0: e.clientY, a, dur: b - a, na: a, moved: false};
+  try{ el.setPointerCapture(e.pointerId); }catch{}
+}, true);
+document.addEventListener('pointermove', e => {
+  if (!qd) return;
+  const dy = e.clientY - qd.y0; if (!qd.moved && Math.abs(dy) < 5) return;
+  qd.moved = true;
+  const r = qd.box.getBoundingClientRect();
+  qd.na = Math.max(0, Math.min(24*60 - qd.dur, Math.round((qd.a + dy / r.height * (TL1 - TL0)) / 30) * 30));
+  const pc = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
+  qd.el.style.top = pc(qd.na) + '%';
+  const k = keyOf(sel.y, sel.m, sel.d), clash = overlaps(k, qd.na, qd.na + qd.dur).length > 0;
+  qd.el.classList.toggle('clash', clash); qd.el.classList.toggle('ok', !clash);
+  const lb = qd.el.querySelector('b'); if (lb) lb.textContent = `${shortT(hm(qd.na))}-${shortT(hm((qd.na + qd.dur) % 1440))}`;
+}, true);
+document.addEventListener('pointerup', () => {
+  if (!qd) return; const q = qd; qd = null; if (!q.moved) return;
+  qdJust = true; setTimeout(() => qdJust = false, 0);
+  form.in = hm(q.na); form.out = hm((q.na + q.dur) % 1440);
+  renderCal(); renderEditor(false);
+}, true);
+document.addEventListener('click', e => { if (qdJust){ e.stopPropagation(); e.preventDefault(); } }, true);
+$('recPill').onclick = () => { if (recording){ wantStop = true; rec.stop(); } };
+function askToDay(t){
+  const p = parseAsk(t);
+  if (!p.date && !p.hasTime){ toast('No entendí el día ni el horario. Probá de nuevo.', true); return; }
+  const dt = p.date || new Date(sel.y, sel.m, sel.d);
+  form = null; closeChat();
+  openDay(dt.getFullYear(), dt.getMonth(), dt.getDate(), false, true);
+  const ck = catFromText(t), timed = p.hasTime && !p.wholeDay;
+  form = {in: timed ? hhmm(p.inn) : '', out: timed ? hhmm(p.out) : '', note:'', cat: ck || last.cat, open:false, ask: true};
+  renderCal(); renderEditor(false);
+  const k = keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate()), v = availOf(k, form.in, form.out);
+  speak(v.txt);
+}
+function availOf(k, inn, out){
+  const name = cap(dayName(k));
+  if (!inn || !out){ const l = days[k] || []; return l.length ? {free:false, txt:`${name} tenés ${l.map(evTxt).join(', ')}.`} : {free:true, txt:`${name} estás libre todo el día.`}; }
+  let a = toMin(inn), b = toMin(out); if (b <= a) b += 1440;
+  const hit = overlaps(k, a, b);
+  return hit.length ? {free:false, txt:`${name} ${rangeTxt(inn, out)} no estás libre: tenés ${hit.map(evTxt).join(', ')}.`} : {free:true, txt:`${name} ${rangeTxt(inn, out)} estás libre.`};
+}
+function askBanner(k){
+  const v = availOf(k, parseTime(form.in) || '', parseTime(form.out) || '');
+  return `<div class="verdict ${v.free ? 'free' : 'busy'}"><b>${v.free ? 'Libre' : 'Ocupada'}</b><span>${esc(v.txt)}</span>
+    <div class="qbtns">${form.in && form.out ? `<button class="qadd" id="qAdd">${v.free ? 'Agregar evento' : 'Agregar igual'}</button>` : ''}<button class="qno" id="qNo">Descartar</button></div></div>`;
+}
+$('editor').addEventListener('click', e => {
+  if (e.target.closest('#qAdd')){ form.ask = false; markDirty(); queueSave(0); return; }
+  if (e.target.closest('#qNo')){ form = blankForm(); renderCal(); renderEditor(false); if (isMobile()) closeSheet(); }
+});
+$('fabAsk').onclick = askNow;
+// "+" abre el mismo panel que tocar un día del calendario (con el micrófono para dictar día y horario)
+function newEvent(){ closeChat(); form = null; openDay(sel.y, sel.m, sel.d, false, true); form = {in:'', out:'', note:'', cat:last.cat, open:false}; renderEditor(!isMobile()); }
+$('fabAdd').onclick = newEvent;
+$('askBtn').onclick = askNow;
+$('addBtn').onclick = newEvent;
 $('chatClose').onclick = closeChat;
 $('scrim').onclick = () => { closeChat(); closeSheet(); };
 
@@ -1951,11 +2128,12 @@ function renderAs(){
   if (as.mode === 'ask' && !as.k){
     h += as.heard
       ? `<div class="bub bot">No entendí qué día. Probá decir, por ejemplo, “el viernes de 8 a 14”.</div>`
-      : `<p class="intro">Tocá el micrófono, preguntá y volvé a tocarlo cuando termines. Por ejemplo:</p><div class="chips">${EXAMPLES.map(s=>`<button class="chip">${s}</button>`).join('')}</div>`;
+      : `<p class="intro">Ya te estoy escuchando: preguntá y tocá el botón verde cuando termines. Por ejemplo:</p><div class="chips">${EXAMPLES.map(s=>`<button class="chip">${s}</button>`).join('')}</div>`;
   }
   if (as.k){
     if (as.mode === 'ask' || as.heard) h += `<div class="verdict ${v.free ? 'free' : 'busy'}" id="asVerdict"><b>${v.free ? 'Libre' : 'Ocupada'}</b><span>${esc(v.txt)}</span></div>`;
     else h += `<p class="intro">Decí el día y el horario con el micrófono, o completalo acá abajo.</p>`;
+    if (as.mode === 'ask'){ h += `<p class="asq">¿Querés agregar un evento?</p><div class="asbtns"><button type="button" class="asadd" id="asYes">Sí, agregar evento</button><button type="button" class="asno" id="asNo">No, gracias</button></div>`; box.innerHTML = h; return; }
     h += `<form class="asform" id="asForm">
       ${as.mode === 'ask' ? '<p class="asq">¿Querés agregar un evento?</p>' : ''}
       <label class="asday">Día<input type="date" id="asDay" value="${as.k}" required></label>
@@ -1971,6 +2149,11 @@ function updVerdict(){ const v = verdict(), el = $('asVerdict'); if (!v || !el) 
 $('msgs').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (c) handleText(c.textContent);
   if (e.target.closest('#asNo')) closeChat();
+  if (e.target.closest('#asYes')){  // se abre el mismo panel de siempre, con el día y el horario ya puestos
+    const [y, m, d] = as.k.split('-').map(Number), f = {in: as.hasTime ? as.in : '', out: as.hasTime ? as.out : '', note:'', cat: last.cat, open:false};
+    closeChat(); openDay(y, m - 1, d, false, true); form = f; renderEditor(false);
+    const n = $('fNote'); if (n && !isMobile()) n.focus();
+  }
 });
 $('msgs').addEventListener('input', e => {
   const id = e.target.id; if (!as) return;
@@ -2021,9 +2204,7 @@ function speak(t){
   if (v) u.voice = v;
   speechSynthesis.speak(u);
 }
-function setVoiceTog(){ $('voiceTog').setAttribute('aria-pressed', speakOn); $('voiceTog').querySelector('.wave').style.display = speakOn ? '' : 'none'; }
-$('voiceTog').onclick = () => { speakOn = !speakOn; localStorage.setItem('misHoras.voz', speakOn?'si':'no'); setVoiceTog(); if (!speakOn) speechSynthesis.cancel(); };
-setVoiceTog();
+
 
 // pitido corto al empezar (sube) y al terminar (baja)
 let actx = null;
@@ -2043,26 +2224,56 @@ function beep(up){
 
 if (!SR){ $('mic').hidden = true; $('micLbl').hidden = true; }
 const MIC_IDLE = 'Tocá para hablar';
-$('mic').onclick = () => {
+// micrófono manual: se toca para empezar (pitido) y otra vez para terminar (pitido)
+function listen({btn, onText, onInterim, active, onState}){
   if (recording){ wantStop = true; rec.stop(); return; }
   speechSynthesis.cancel(); beep(true);
   rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
   wantStop = false;
   let text = '';
-  rec.onstart = () => { recording = true; $('mic').classList.add('rec'); $('micLbl').textContent = 'Te escucho… tocá de nuevo para terminar'; };
-  rec.onresult = e => { text = Array.from(e.results).map(r => r[0].transcript).join(' '); $('typeIn').value = text; };
+  const set = on => { const b = $(btn); if (b) b.classList.toggle('rec', on); onState && onState(on); };
+  rec.onstart = () => { recording = true; set(true); };
+  rec.onresult = e => { text = Array.from(e.results).map(r => r[0].transcript).join(' '); onInterim && onInterim(text); };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Hay que permitir el micrófono para hablar', true); };
   rec.onend = () => {
-    // si se cortó solo (silencio largo) y ella no tocó, seguimos escuchando
-    if (!wantStop && $('chat').classList.contains('on')){ try{ rec.start(); return; }catch{} }
-    recording = false; $('mic').classList.remove('rec'); $('micLbl').textContent = MIC_IDLE;
-    if (!$('chat').classList.contains('on')) return;
+    if (!wantStop && active()){ try{ rec.start(); return; }catch{} }  // se cortó solo por silencio: sigue escuchando
+    recording = false; set(false);
+    if (!active()) return;
     beep(false);
-    const t = (text || $('typeIn').value).trim(); $('typeIn').value = '';
-    if (t) handleText(t);
+    if (text.trim()) onText(text.trim());
   };
   rec.start();
-};
+}
+$('mic').onclick = () => listen({btn:'mic', active: () => $('chat').classList.contains('on'),
+  onInterim: t => $('typeIn').value = t,
+  onState: on => { $('micLbl').textContent = on ? 'Grabando… tocá para terminar' : MIC_IDLE; $('mic').innerHTML = on ? ICON_STOP : ICON_MIC; },
+  onText: t => { $('typeIn').value = ''; handleText(t); }});
+// micrófono del panel del día: "el viernes de 8 a 14" completa el día y el horario
+const panelOpen = () => isMobile() ? $('editor').classList.contains('open') : $('side').classList.contains('dayopen');
+$('editor').addEventListener('click', e => {
+  if (!e.target.closest('#dMic')) return;
+  listen({btn:'dMic', active: panelOpen,
+    onState: on => { const b = $('dMic'); if (b){ b.querySelector('span').textContent = on ? 'Grabando… tocá para terminar' : 'Decilo'; b.querySelector('svg').outerHTML = on ? ICON_STOP : ICON_MIC; } const h = $('dHeard'); if (h && on){ h.hidden = false; h.textContent = 'Decí el día y el horario. Ej.: “el viernes de 8 a 14”'; } },
+    onInterim: t => { const h = $('dHeard'); if (h){ h.hidden = false; h.textContent = t; } },
+    onText: voiceToForm});
+});
+function voiceToForm(t){
+  const p = parseAsk(t);
+  if (p.date && !form.id){
+    const keep = {...form};
+    openDay(p.date.getFullYear(), p.date.getMonth(), p.date.getDate(), false, true);
+    form = {...keep, k: undefined};
+  }
+  if (p.hasTime && !p.wholeDay){ form.in = hhmm(p.inn); form.out = hhmm(p.out); }
+  const ck = catFromText(t); if (ck) form.cat = ck;
+  const save = form.id || (ck && form.in && form.out);  // si dijo el tipo ("reemplazo"), ya se guarda
+  if (save){ markDirty(); queueSave(300); }
+  renderEditor(false);
+  const h = $('dHeard'); if (h){ h.hidden = false; h.textContent = `“${t}”`; }
+  const k = keyOf(sel.y, sel.m, sel.d);
+  if (!p.date && !p.hasTime) toast('No entendí el día ni el horario. Probá de nuevo.', true);
+  else toast(`${cap(dayName(k))}${p.hasTime && !p.wholeDay ? ' ' + rangeTxt(form.in, form.out) : ''}${save ? '' : '. Elegí el tipo y se guarda.'}`);
+}
 
 // ---------- toast ----------
 let tt;
@@ -2122,7 +2333,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 31;
+const APP_V = 32;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
