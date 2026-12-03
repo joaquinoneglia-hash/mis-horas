@@ -373,6 +373,7 @@ body.sheet .fab{display:none}
 .foot{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);padding:0 4px;flex-wrap:wrap}
 .linkbtn{border:0;background:transparent;padding:2px 0;color:var(--ink-2);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
 .linkbtn:hover{color:var(--ink);text-decoration-color:currentColor}
+.installbtn{color:var(--ink);font-weight:700}
 
 /* ---------- stats ---------- */
 .stats{padding:18px 28px 110px;max-width:1180px}
@@ -666,6 +667,7 @@ td.warn{color:var(--danger);font-weight:600}
   </nav>
   <div class="foot">
     <span id="who"></span> ·
+    <span id="installWrap" hidden><button class="linkbtn installbtn" id="installBtn">Instalar app</button> ·</span>
     <button class="linkbtn" id="exportBtn">Descargar copia</button> ·
     <button class="linkbtn" id="logoutBtn">Salir</button>
   </div>
@@ -1683,6 +1685,20 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && user && !saving){ try{ await loadAll(); renderCal(); if (!isMobile() || !$('editor').classList.contains('open')) renderEditor(false); }catch{} }
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Botón "Instalar app": aparece cuando el navegador permite instalarla (Chrome / Edge).
+// En iPhone no existe ese aviso: se muestra el botón con las instrucciones para Safari.
+{
+  let ev = null;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (!standalone && ios) $('installWrap').hidden = false;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; $('installWrap').hidden = false; });
+  addEventListener('appinstalled', () => { $('installWrap').hidden = true; toast('Listo: Mis Horas quedó instalada'); });
+  $('installBtn').onclick = async () => {
+    if (ev){ ev.prompt(); const r = await ev.userChoice; if (r.outcome === 'accepted') $('installWrap').hidden = true; ev = null; return; }
+    alert('Para instalarla en el iPhone: en Safari tocá el botón Compartir (el cuadrado con la flecha hacia arriba) y elegí "Agregar a inicio".');
+  };
+}
 </script>
 </body>
 </html>
