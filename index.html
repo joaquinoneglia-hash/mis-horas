@@ -198,6 +198,10 @@ body.sheet .fab{display:none}
 .tl-ev b{font-weight:700;white-space:nowrap}
 .tl-ev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
 .tl-ev .px{position:absolute;top:3px;right:3px;display:grid}
+.tl-ev[data-eid]{cursor:pointer}
+.tl-ev.editing{outline:2.5px solid var(--accent);outline-offset:1px;z-index:3}
+.shift[data-sid]{cursor:pointer}
+.shift[data-sid]:hover{filter:brightness(.96)}
 .tl-sel,.tl-drag{position:absolute;left:2px;right:2px;z-index:2;border-radius:7px;pointer-events:none}
 .tl-sel{border:2px dashed var(--trabajo);background:oklch(53% .15 150/.08)}
 .tl-sel.reemplazo{border-color:var(--reemplazo);background:oklch(58% .17 48/.08)}
@@ -734,7 +738,7 @@ function renderCal(dir){
     let tot = 0, inner = '';
     for (const s of list){
       if (s.cat !== 'personal') tot += shiftMin(s);
-      inner += `<span class="shift ${s.cat}" title="${s.in} a ${s.out}${s.note ? ' · '+esc(s.note) : ''}"><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}-${shortT(s.out)}</b><span class="dt">${s.note ? esc(s.note) : ''}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
+      inner += `<span class="shift ${s.cat}" data-sid="${s.id}" title="${s.in} a ${s.out}${s.note ? ' · '+esc(s.note) : ''}"><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}-${shortT(s.out)}</b><span class="dt">${s.note ? esc(s.note) : ''}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
     }
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
@@ -822,6 +826,12 @@ function holidaysOf(year){
 }
 const holidayOf = k => holidaysOf(+k.slice(0,4))[k] || null;
 
+function editShift(id, focus=true){
+  const s = (days[keyOf(sel.y,sel.m,sel.d)]||[]).find(x => x.id === id); if (!s) return;
+  form = {id, in:s.in, out:s.out, note:s.note||'', cat:s.cat};
+  renderEditor(false);
+  if (focus && !isMobile()){ const f = $('fNote'); f && f.focus(); }
+}
 // ---------- agenda del día (vista lateral) ----------
 const TL0 = 9*60, TL1 = 20*60;
 const hm = x => `${pad(Math.floor(x/60))}:${pad(x%60)}`;
@@ -848,20 +858,20 @@ function renderEditor(focus){
   for (let h = 9; h <= 20; h++) hours += `<div class="tl-h" style="top:${pct(h*60)}%"><span>${h}</span></div>`;
   const blocks = vis.map(e => {
     const top = pct(e.a), hgt = pct(e.b) - top, lbl = e.s.note ? esc(e.s.note) : CAT_LBL[e.s.cat];
-    return `<div class="tl-ev ${e.s.cat}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
+    return `<div class="tl-ev ${e.s.cat}${form.id === e.s.id ? ' editing' : ''}" data-eid="${e.s.id}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
       <b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span>
       <button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></div>`;
   }).join('');
   const outside = fuera.length ? `<div class="tl-out"><small>Fuera de 9 a 20 h</small>${fuera.map(e => `<span class="tl-chip ${e.s.cat}">${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
   let preview = '';
-  if (parseTime(form.in) && parseTime(form.out)){
+  if (!form.id && parseTime(form.in) && parseTime(form.out)){
     const pi = parseTime(form.in), po = parseTime(form.out);
     let a2 = toMin(pi), b2 = toMin(po); if (b2 <= a2) b2 += 1440;
     if (b2 > TL0 && a2 < TL1) preview = `<div class="tl-sel ${form.cat}" id="tlPrev" style="top:${pct(a2)}%;height:${pct(b2)-pct(a2)}%"></div>`;
   }
   const formHTML = `
     <div class="dform">
-      <div class="newlbl">Nuevo turno</div>
+      <div class="newlbl">${form.id ? 'Editando turno' : 'Turno'}</div>
       <div class="srow">
         <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
         <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
@@ -873,9 +883,10 @@ function renderEditor(focus){
         <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="Ej.: turno médico, reemplazo de Marta" maxlength="200" autocomplete="off"></div>
       </div>
       <div class="actions">
-        <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':'Guardar turno'}</button>
+        ${form.id ? `<button class="secondary" id="cancelBtn">Cancelar</button>` : ''}
+        <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':(form.id?'Guardar cambios':'Guardar turno')}</button>
       </div>
-      <p class="hint">Arrastrá sobre las horas de la agenda para elegir el horario, o escribilo acá. Si lo dejás vacío usa el horario en gris.</p>
+      <p class="hint">Arrastrá sobre las horas para elegir el horario, o tocá un turno para cambiarlo. Si lo dejás vacío usa el horario en gris.</p>
     </div>`;
   const ed = $('editor');
   ed.innerHTML = `
@@ -903,16 +914,23 @@ async function commit(){
   const n = {in:inn, out, note:(form.note||'').trim().slice(0,200), cat: CAT_LBL[form.cat] ? form.cat : 'trabajo'};
   const span = s => { const a = toMin(s.in); let b = toMin(s.out); if (b<=a) b+=1440; return [a,b]; };
   const [a,b] = span(n);
-  const clash = cur.find(s => { const [c,d2] = span(s); return a < d2 && c < b; });
+  const editId = form.id || null;
+  const clash = cur.find(s => { if (s.id === editId) return false; const [c,d2] = span(s); return a < d2 && c < b; });
   if (clash && !confirm(`Se superpone con el turno de ${clash.in} a ${clash.out}. ¿Guardarlo igual?`)) return;
   saving = true; renderEditor(false);
   try{
-    const { data, error } = await sb.from('shifts').insert({day:k, start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).select('id').single();
-    if (error) throw error;
-    days[k] = sortShifts([...cur, {...n, id:data.id}]);
+    if (editId){
+      const { error } = await sb.from('shifts').update({start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).eq('id', editId);
+      if (error) throw error;
+      days[k] = sortShifts(cur.map(x => x.id === editId ? {...n, id:editId} : x));
+    } else {
+      const { data, error } = await sb.from('shifts').insert({day:k, start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).select('id').single();
+      if (error) throw error;
+      days[k] = sortShifts([...cur, {...n, id:data.id}]);
+    }
     last = {in:n.in, out:n.out, cat:n.cat}; localStorage.setItem('misHoras.last', JSON.stringify(last));
-    form = {in:'', out:'', note:'', cat:n.cat, open:false};
-    toast(`Guardado: ${n.in} a ${n.out}`);
+    form = {in:'', out:'', note:'', cat:n.cat};
+    toast(editId ? 'Cambios guardados' : `Guardado: ${shortT(n.in)} a ${shortT(n.out)}`);
   }catch(err){
     console.error(err); toast('No se pudo guardar. Revisá la conexión e intentá de nuevo.', true);
   }
@@ -929,6 +947,7 @@ async function deleteShift(id){
     if (error){ toast('No se pudo borrar. Probá de nuevo.', true); return; }
     days[k] = days[k].filter(x => x.id !== id);
     if (!days[k].length) delete days[k];
+    if (form && form.id === id) form = {in:'', out:'', note:'', cat:form.cat};
     toast('Turno borrado');
     renderCal(); renderEditor(false);
     return;
@@ -954,7 +973,8 @@ ed.addEventListener('click', e => {
   if (dl){ deleteShift(dl.dataset.delid); return; }
   if (e.target.closest('#saveBtn')) commit();
   if (e.target.closest('#addBtn')){ form = {in:'', out:'', note:'', cat:last.cat, open:true}; renderEditor(true); }
-  if (e.target.closest('#cancelBtn')){ form.open = false; renderEditor(false); }
+  if (e.target.closest('#cancelBtn')){ form = {in:'', out:'', note:'', cat:form.cat}; renderEditor(false); }
+  const ev = e.target.closest('.tl-ev[data-eid]'); if (ev && !e.target.closest('.px')){ editShift(ev.dataset.eid); return; }
   if (e.target.closest('#sheetClose')) closeSheet();
 });
 // Arrastrar sobre las horas para crear un evento (como en una agenda)
@@ -986,7 +1006,7 @@ function endDrag(){
   let lo = Math.min(drag.a, drag.b), hi = Math.max(drag.a, drag.b);
   if (hi - lo < 15) hi = Math.min(lo + 60, 23*60 + 45);
   drag = null;
-  form = {in: hm(lo), out: hm(hi), note: (form && form.note) || '', cat: (form && form.cat) || last.cat};
+  form = {in: hm(lo), out: hm(hi), note: (form && !form.id && form.note) || '', cat: (form && form.cat) || last.cat};
   renderEditor(false);
   const f = $('fNote'); if (f && !isMobile()) f.focus();
 }
@@ -1006,7 +1026,10 @@ $('grid').addEventListener('click', e => {
   const x = e.target.closest('[data-delid]');
   if (x){ e.stopPropagation(); deleteShift(x.dataset.delid); return; }
   const b = e.target.closest('.day[data-d]'); if (!b) return;
-  openDay(Y,M,+b.dataset.d,true,true);
+  const sh = e.target.closest('.shift[data-sid]');
+  form = null;  // espacio en blanco: turno nuevo
+  openDay(Y,M,+b.dataset.d,!sh,true);
+  if (sh) editShift(sh.dataset.sid);  // clic en un turno: se abre para cambiarlo
 });
 function goMonth(delta){
   const n = new Date(Y, M+delta, 1);
