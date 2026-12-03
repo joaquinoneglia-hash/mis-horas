@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis Horas">
 <title>Mis Horas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -524,6 +527,48 @@ td.warn{color:var(--danger);font-weight:600}
   .fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));height:58px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- calendario al estilo agenda de Google: líneas finas, número centrado, eventos como texto con punto de color ---------- */
+#grid,.dow{font-family:"Roboto","Segoe UI",system-ui,sans-serif}
+.cal{box-shadow:0 1px 2px oklch(25% .02 285/.06)}
+.dow{background:transparent;border-bottom:1px solid oklch(91% .004 285)}
+.dow div{text-align:center;padding:8px 4px 6px;font-size:12.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:oklch(45% .01 285)}
+.day{padding:4px 5px 6px;gap:1px;border-right:1px solid oklch(91% .004 285);border-bottom:1px solid oklch(91% .004 285);min-height:96px}
+.day.weekend{background:transparent}.day.weekend .num{color:inherit}
+.day:hover{background:oklch(98.4% .003 285)}
+.day.out{background:oklch(98.6% .002 285)}
+.day.sel{background:oklch(97.4% .014 283);box-shadow:none}
+.dtop{flex-direction:column;align-items:center;gap:2px;margin-bottom:2px}
+.num{margin:0;width:30px;height:30px;font-size:15px;font-weight:500;color:oklch(25% .01 285)}
+.day.past:not(.has) .num{color:oklch(55% .006 285)}
+.day.today .num{background:oklch(52% .2 265);color:#fff;box-shadow:none;font-weight:600}
+.hol{align-self:stretch;text-align:left;font:500 13px/1.5 "Roboto","Segoe UI",sans-serif;color:#fff;background:oklch(50% .15 155);padding:0 7px;border-radius:5px}
+.hol.fest{color:#fff;background:oklch(50% .17 283)}
+.day.feriado .num{color:inherit}
+.day.today.feriado .num{color:#fff}
+.shift,.shift.c-trabajo{background:transparent;color:oklch(25% .01 285);grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:6px;padding:1px 3px 1px 5px;border-radius:5px;font-size:14px;line-height:1.45}
+.shift .sdot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.shift b{font-weight:400;color:oklch(38% .01 285)}
+.shift .dt{font-weight:500;opacity:1;color:oklch(22% .01 285)}
+.shift[data-sid]:hover{filter:none;background:oklch(95.5% .004 285)}
+.shift .px{width:18px;height:18px;background:transparent;color:oklch(58% .19 25)}
+.shift .px svg{width:12px;height:12px}
+.shift .px:hover{background:oklch(95% .04 25);color:var(--danger)}
+/* estirar desde abajo en la vista del día */
+.tl-ev .rs{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;touch-action:none}
+.tl-ev .rs::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--c);opacity:.5}
+.tl-ev:hover .rs::after{opacity:1}
+.autosave{flex:1;align-self:center;font-size:13px;color:var(--muted)}
+.catopt{gap:0;padding:0 14px}
+@media (max-width:760px){
+  .day{min-height:68px;padding:4px 2px;align-items:stretch}
+  .dtop{margin-bottom:1px}
+  .num{width:26px;height:26px;font-size:14px}
+  .hol{align-self:center;font-size:0;width:6px;height:6px;padding:0;border-radius:50%}
+  .shift,.shift.c-trabajo{display:block;text-align:left;padding:0 1px 0 3px;font-size:11px;line-height:1.35;color:var(--ci);border-left:2px solid var(--c);border-radius:0}
+  .shift .sdot{display:none}
+  .shift b{color:var(--ci);font-weight:500}
+}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -665,7 +710,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 // ---------- tipos de evento (nombre, color y si se cobra; los edita ella) ----------
 const PALETTE = {verde:[150,.15], naranja:[50,.16], azul:[250,.14], violeta:[295,.17], rosa:[350,.15], turquesa:[195,.11], rojo:[25,.18], amarillo:[85,.14], gris:[285,.015]};
 const DEFAULT_CATS = [
-  {key:'trabajo', name:'Trabajo', color:'verde', paid:true, sort:0},
+  {key:'trabajo', name:'Hospi', color:'verde', paid:true, sort:0},
   {key:'reemplazo', name:'Reemplazo', color:'naranja', paid:true, sort:1},
   {key:'medico', name:'Médico', color:'azul', paid:false, sort:2},
   {key:'personal', name:'Personal', color:'gris', paid:false, sort:3},
@@ -810,7 +855,7 @@ function renderCal(dir){
     let tot = 0, inner = '';
     for (const s of list){
       if (isPaid(s.cat)) tot += shiftMin(s);
-      inner += `<span class="shift c-${s.cat}" data-sid="${s.id}" title="${s.in} a ${s.out}${s.note ? ' · '+esc(s.note) : ''}"><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}-${shortT(s.out)}</b><span class="dt">${s.note ? esc(s.note) : ''}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
+      inner += `<span class="shift c-${s.cat}" data-sid="${s.id}" title="${s.in} a ${s.out} · ${esc(s.note || catOf(s.cat).name)}"><i class="sdot"></i><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}</b><span class="dt">${esc(s.note || catOf(s.cat).name)}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
     }
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
@@ -906,17 +951,17 @@ function editShift(id, focus=true){
   if (focus && !isMobile()){ const f = $('fNote'); f && f.focus(); }
 }
 // Si la nota nombra un tipo (por ejemplo "reemplazo de Marta"), se elige ese tipo solo.
-const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = t => String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(.)\1+/g, '$1');
 function catFromText(text){
   const n = norm(text); if (!n.trim()) return null;
   const hit = cats.filter(c => c.name.trim().length > 2 && n.includes(norm(c.name.trim()))).sort((a,b) => b.name.length - a.name.length)[0];
   return hit ? hit.key : null;
 }
 function catListHTML(){
-  if (!catEdit) return `<div class="catlist" role="radiogroup" aria-label="Tipo">${cats.map(c => `<button class="catopt c-${c.key}" data-cat="${c.key}" role="radio" aria-checked="${form.cat===c.key}"><i class="catdot"></i><span>${esc(c.name)}</span>${c.paid ? '<small>se cobra</small>' : ''}</button>`).join('')}</div>`;
+  if (!catEdit) return `<div class="catlist" role="radiogroup" aria-label="Tipo">${cats.map(c => `<button class="catopt c-${c.key}" data-cat="${c.key}" role="radio" aria-checked="${form.cat===c.key}"><span>${esc(c.name)}</span>${c.paid ? '<small>se cobra</small>' : ''}</button>`).join('')}</div>`;
   return `<div class="catedit">${cats.map(c => `
     <div class="cerow c-${c.key}">
-      <div class="cetop"><i class="catdot"></i><input class="cename" data-ck="${c.key}" value="${esc(c.name)}" maxlength="30" aria-label="Nombre del tipo"><button class="cedel" data-cdel="${c.key}" title="Borrar este tipo" aria-label="Borrar ${esc(c.name)}">${ICON_X}</button></div>
+      <div class="cetop"><input class="cename" data-ck="${c.key}" value="${esc(c.name)}" maxlength="30" aria-label="Nombre del tipo"><button class="cedel" data-cdel="${c.key}" title="Borrar este tipo" aria-label="Borrar ${esc(c.name)}">${ICON_X}</button></div>
       <div class="cesw">${Object.keys(PALETTE).map(p => `<button class="sw${c.color===p ? ' on' : ''}" data-ccol="${c.key}" data-col="${p}" style="background:${solidOf(p)}" title="${p}" aria-label="Color ${p}"></button>`).join('')}</div>
       <label class="cepaid"><input type="checkbox" data-cpaid="${c.key}" ${c.paid ? 'checked' : ''}> Se cobra (suma horas y plata)</label>
     </div>`).join('')}<button class="ceadd" id="catAdd">+ Agregar tipo</button></div>`;
@@ -949,7 +994,7 @@ function renderEditor(focus){
     const top = pct(e.a), hgt = pct(e.b) - top, lbl = e.s.note ? esc(e.s.note) : esc(catOf(e.s.cat).name);
     return `<div class="tl-ev c-${e.s.cat}${form.id === e.s.id ? ' editing' : ''}" data-eid="${e.s.id}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
       <b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span>
-      <button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></div>`;
+      <button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs" title="Arrastrá para cambiar la hora de salida"></i></div>`;
   }).join('');
   const outside = fuera.length ? `<div class="tl-out"><small>Fuera de 9 a 20 h</small>${fuera.map(e => `<span class="tl-chip c-${e.s.cat}">${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
   let preview = '';
@@ -964,15 +1009,12 @@ function renderEditor(focus){
       <div class="srow">
         <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
         <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
-        <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="Ej.: turno médico, reemplazo de Marta" maxlength="200" autocomplete="off"></div>
+        <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="${form.cat === 'trabajo' ? 'Hospi' : 'Ej.: turno médico, reemplazo de Marta'}" maxlength="200" autocomplete="off"></div>
       </div>
       <div class="catlbl"><span>Tipo</span><button class="linkbtn" id="catEditBtn">${catEdit ? 'Listo' : 'Editar tipos'}</button></div>
       ${catListHTML()}
-      <div class="actions">
-        ${form.id ? `<button class="secondary" id="cancelBtn">Cancelar</button>` : ''}
-        <button class="primary" id="saveBtn" ${saving?'disabled':''}>${saving?'Guardando…':(form.id?'Guardar cambios':'Guardar turno')}</button>
-      </div>
-      <p class="hint">Arrastrá sobre las horas para elegir el horario, o tocá un turno para cambiarlo. Si lo dejás vacío usa el horario en gris.</p>
+      ${form.id ? `<div class="actions"><span class="autosave">Se guarda solo</span><button class="secondary" id="doneBtn">Listo</button></div>` : ''}
+      <p class="hint">${form.id ? 'Los cambios se guardan solos. <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.' : (form.in && form.out ? 'Elegí el tipo o escribí una nota y se guarda solo. <kbd>Esc</kbd> lo descarta.' : 'Arrastrá sobre las horas para crear un turno, o tocá uno para cambiarlo.')}</p>
     </div>`;
   const ed = $('editor');
   ed.innerHTML = `
@@ -987,56 +1029,93 @@ function renderEditor(focus){
   if (focus){ const f = $('fIn'); f && f.focus(); }
 }
 
-async function commit(){
-  if (saving) return;
-  const fi = $('fIn'), fo = $('fOut');
-  const blank = !form.in.trim() && !form.out.trim();
-  const inn = blank ? last.in : parseTime(form.in);
-  const out = blank ? last.out : parseTime(form.out);
-  fi.classList.toggle('bad', !inn); fo.classList.toggle('bad', !out);
-  if (!inn || !out){ toast('Revisá la entrada y la salida', true); return; }
-  const k = keyOf(sel.y,sel.m,sel.d);
-  const cur = days[k]||[];
-  const n = {in:inn, out, note:(form.note||'').trim().slice(0,200), cat: cats.some(c => c.key === form.cat) ? form.cat : cats[0].key};
+// ---------- guardado automático y deshacer (Ctrl+Z) ----------
+const undoStack = [];
+const snap = x => ({in:x.in, out:x.out, cat:x.cat, note:x.note||''});
+const findShift = id => { for (const k in days){ const x = (days[k]||[]).find(z => z.id === id); if (x) return {k, s:x}; } return null; };
+const blankForm = () => ({in:'', out:'', note:'', cat:(form && form.cat) || last.cat});
+async function dbUpdate(id, n){ if (DEMO) return true; const { error } = await sb.from('shifts').update({start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).eq('id', id); if (error) console.error(error); return !error; }
+async function dbInsert(k, n){ if (DEMO) return 'd' + Math.random().toString(36).slice(2, 9); const { data, error } = await sb.from('shifts').insert({day:k, start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).select('id').single(); if (error) console.error(error); return error ? null : data.id; }
+async function dbDelete(id){ if (DEMO) return true; const { error } = await sb.from('shifts').delete().eq('id', id); if (error) console.error(error); return !error; }
+function dropLocal(id){ for (const k in days){ if (days[k].some(x => x.id === id)){ days[k] = days[k].filter(x => x.id !== id); if (!days[k].length) delete days[k]; } } }
+// vuelve a dibujar sin sacarle el cursor a lo que está escribiendo
+function refresh(){
+  const a = document.activeElement, id = a && a.id, s0 = a && a.selectionStart, s1 = a && a.selectionEnd;
+  renderCal(); renderEditor(false);
+  if (id){ const b = $(id); if (b && b !== a){ b.focus(); try{ b.setSelectionRange(s0, s1); }catch{} } }
+}
+function markDirty(){ if (!form) return; form.dirty = true; form.k ||= keyOf(sel.y, sel.m, sel.d); }
+let saveT = null, pend = null, saveQ = Promise.resolve();
+function queueSave(delay){ if (pend && pend !== form) flushSave(); pend = form; clearTimeout(saveT); saveT = setTimeout(flushSave, delay); }
+function flushSave(){ clearTimeout(saveT); saveT = null; const f = pend; pend = null; if (!f) return saveQ; return saveQ = saveQ.then(() => saveForm(f)).catch(console.error); }
+async function saveForm(f){
+  if (!f || !f.dirty) return;
+  const inn = parseTime(f.in), out = parseTime(f.out);
+  if (!inn || !out) return;
+  const n = {in:inn, out, note:(f.note||'').trim().slice(0,200), cat: cats.some(c => c.key === f.cat) ? f.cat : cats[0].key};
   if (!n.note && n.cat === 'trabajo') n.note = 'Hospi';  // trabajo sin texto = hospital
   { const k2 = catFromText(n.note); if (k2) n.cat = k2; }
-  const span = s => { const a = toMin(s.in); let b = toMin(s.out); if (b<=a) b+=1440; return [a,b]; };
-  const [a,b] = span(n);
-  const editId = form.id || null;
-  const clash = cur.find(s => { if (s.id === editId) return false; const [c,d2] = span(s); return a < d2 && c < b; });
-  if (clash && !confirm(`Se superpone con el turno de ${clash.in} a ${clash.out}. ¿Guardarlo igual?`)) return;
-  saving = true; renderEditor(false);
-  try{
-    if (editId){
-      const { error } = await sb.from('shifts').update({start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).eq('id', editId);
-      if (error) throw error;
-      days[k] = sortShifts(cur.map(x => x.id === editId ? {...n, id:editId} : x));
-    } else {
-      const { data, error } = await sb.from('shifts').insert({day:k, start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).select('id').single();
-      if (error) throw error;
-      days[k] = sortShifts([...cur, {...n, id:data.id}]);
-    }
-    last = {in:n.in, out:n.out, cat:n.cat}; localStorage.setItem('misHoras.last', JSON.stringify(last));
-    form = {in:'', out:'', note:'', cat:n.cat};
-    toast(editId ? 'Cambios guardados' : `Guardado: ${shortT(n.in)} a ${shortT(n.out)}`);
-  }catch(err){
-    console.error(err); toast('No se pudo guardar. Revisá la conexión e intentá de nuevo.', true);
+  f.dirty = false;
+  let k;
+  if (f.id){
+    const cur = findShift(f.id); if (!cur) return;
+    k = cur.k;
+    const before = snap(cur.s);
+    if (JSON.stringify(before) === JSON.stringify(n)) return;
+    if (!await dbUpdate(f.id, n)){ f.dirty = true; toast('No se pudo guardar. Revisá la conexión.', true); return; }
+    if (!f.undo){ undoStack.push({type:'update', id:f.id, before}); f.undo = true; }
+    Object.assign(cur.s, n); sortShifts(days[k]);
+  } else {
+    k = f.k || keyOf(sel.y, sel.m, sel.d);
+    const id = await dbInsert(k, n);
+    if (!id){ f.dirty = true; toast('No se pudo guardar. Revisá la conexión.', true); return; }
+    days[k] = sortShifts([...(days[k]||[]), {...n, id}]);
+    f.id = id; f.undo = true; undoStack.push({type:'insert', id});
   }
-  saving = false;
-  renderCal(); renderEditor(!isMobile());
+  last = {in:n.in, out:n.out, cat:n.cat}; localStorage.setItem('misHoras.last', JSON.stringify(last));
+  const span = x => { const a = toMin(x.in); let b = toMin(x.out); if (b <= a) b += 1440; return [a, b]; };
+  const [a, b] = span(n), clash = (days[k]||[]).find(x => { if (x.id === f.id) return false; const [c, d2] = span(x); return a < d2 && c < b; });
+  toast(clash ? `Guardado. Ojo: se pisa con el turno de ${shortT(clash.in)} a ${shortT(clash.out)}` : 'Guardado', !!clash);
+  refresh();
+}
+// Enter: guarda ya y deja el formulario listo para otro turno
+async function commit(){
+  if (!form) return;
+  if (!form.id && !form.in.trim() && !form.out.trim()){ form.in = last.in; form.out = last.out; }
+  if (!parseTime(form.in) || !parseTime(form.out)){ $('fIn')?.classList.toggle('bad', !parseTime(form.in)); $('fOut')?.classList.toggle('bad', !parseTime(form.out)); toast('Revisá la entrada y la salida', true); return; }
+  markDirty(); queueSave(0); await flushSave();
+  form = blankForm(); renderEditor(false);
+}
+async function undo(){
+  await flushSave();
+  const op = undoStack.pop(); if (!op){ toast('No hay nada para deshacer'); return; }
+  let ok = true;
+  if (op.type === 'update'){
+    const f = findShift(op.id); if (!f) return undo();
+    ok = await dbUpdate(op.id, op.before);
+    if (ok){ Object.assign(f.s, op.before); sortShifts(days[f.k]); if (form && form.id === op.id) form = {...form, ...op.before, undo:false}; }
+  } else if (op.type === 'insert'){
+    if (!findShift(op.id)) return undo();
+    ok = await dbDelete(op.id);
+    if (ok){ dropLocal(op.id); if (form && form.id === op.id) form = blankForm(); }
+  } else if (op.type === 'delete'){
+    const id = await dbInsert(op.k, op.s); ok = !!id;
+    if (ok){ days[op.k] = sortShifts([...(days[op.k]||[]), {...snap(op.s), id}]); undoStack.forEach(o => { if (o.id === op.s.id) o.id = id; }); }
+  }
+  if (!ok){ undoStack.push(op); toast('No se pudo deshacer. Probá de nuevo.', true); return; }
+  toast('Deshecho'); refresh();
 }
 
 async function deleteShift(id){
   for (const k in days){
     const s = (days[k]||[]).find(x => x.id === id);
     if (!s) continue;
-    const [yy,mm,dd] = k.split('-').map(Number);
-    const { error } = await sb.from('shifts').delete().eq('id', id);
-    if (error){ toast('No se pudo borrar. Probá de nuevo.', true); return; }
+    if (!await dbDelete(id)){ toast('No se pudo borrar. Probá de nuevo.', true); return; }
+    undoStack.push({type:'delete', k, s:{...s}});
     days[k] = days[k].filter(x => x.id !== id);
     if (!days[k].length) delete days[k];
     if (form && form.id === id) form = {in:'', out:'', note:'', cat:form.cat};
-    toast('Turno borrado');
+    toast('Turno borrado. Ctrl+Z lo trae de vuelta.');
     renderCal(); renderEditor(false);
     return;
   }
@@ -1046,18 +1125,19 @@ const ed = $('editor');
 ed.addEventListener('input', e => {
   const t = e.target; if (!t.dataset.f) return;
   form[t.dataset.f] = t.value; t.classList.remove('bad');
+  if (t.dataset.f === 'note'){ markDirty(); queueSave(900); }
   if (t.dataset.f === 'note'){ const k = catFromText(t.value); if (k && k !== form.cat){ form.cat = k; const l = ed.querySelector('.catlist'); if (l) l.outerHTML = catListHTML(); const pv = $('tlPrev'); if (pv) pv.className = `tl-sel c-${k}`; } }
 });
 ed.addEventListener('focusout', e => {
   const t = e.target; if (!t.dataset.f || t.dataset.f === 'note') return;
   const p = parseTime(t.value);
-  if (p){ t.value = p; form[t.dataset.f] = p; }
+  if (p){ const ch = form[t.dataset.f] !== p || t.value !== p; t.value = p; form[t.dataset.f] = p; if (ch || form.id){ markDirty(); queueSave(0); } }
   else if (t.value.trim()) t.classList.add('bad');
 });
 ed.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.cename')){ e.preventDefault(); e.target.blur(); return; } if (e.key === 'Enter' && e.target.matches('input[data-f]')){ e.preventDefault(); commit(); } });
 ed.addEventListener('click', e => {
   const c = e.target.closest('[data-cat]');
-  if (c){ form.cat = c.dataset.cat; renderEditor(false); return; }
+  if (c){ form.cat = c.dataset.cat; markDirty(); renderEditor(false); queueSave(0); return; }
   const dl = e.target.closest('[data-delid]');
   if (dl){ deleteShift(dl.dataset.delid); return; }
   if (e.target.closest('#catEditBtn')){ catEdit = !catEdit; renderEditor(false); return; }
@@ -1079,49 +1159,51 @@ ed.addEventListener('click', e => {
     const inp = document.querySelector(`.cename[data-ck="${c.key}"]`); if (inp){ inp.focus(); inp.select(); }
     return;
   }
-  if (e.target.closest('#saveBtn')) commit();
-  if (e.target.closest('#addBtn')){ form = {in:'', out:'', note:'', cat:last.cat, open:true}; renderEditor(true); }
-  if (e.target.closest('#cancelBtn')){ form = {in:'', out:'', note:'', cat:form.cat}; renderEditor(false); }
+  if (e.target.closest('#doneBtn')){ flushSave().then(() => { form = blankForm(); renderEditor(false); }); return; }
   const ev = e.target.closest('.tl-ev[data-eid]'); if (ev && !e.target.closest('.px')){ if (justMoved) return; editShift(ev.dataset.eid); return; }
   if (e.target.closest('#sheetClose')) closeSheet();
 });
 // Arrastrar sobre las horas para crear un evento (como en una agenda)
 let drag = null;
 const tlMin = (tl, y) => { const r = tl.getBoundingClientRect(); const x = TL0 + (y - r.top) / r.height * (TL1 - TL0); return Math.min(TL1, Math.max(TL0, Math.round(x / 30) * 30)); };
-// Arrastrar un evento ya cargado para moverlo de horario (de a media hora)
+// Arrastrar un evento ya cargado para moverlo, o estirarlo desde abajo (de a media hora)
 let mv = null, justMoved = false;
 ed.addEventListener('pointerdown', e => {
   const ev = e.target.closest('.tl-ev[data-eid]'); if (!ev || e.target.closest('.px') || e.button > 0) return;
-  const k = keyOf(sel.y, sel.m, sel.d), s = (days[k]||[]).find(x => x.id === ev.dataset.eid); if (!s) return;
-  const a = toMin(s.in); let b = toMin(s.out); if (b <= a) b += 1440;
-  mv = {ev, s, k, tl: ev.closest('#tl'), y0: e.clientY, a, dur: b - a, na: a, moved: false};
+  const f = findShift(ev.dataset.eid); if (!f) return;
+  const a = toMin(f.s.in); let b = toMin(f.s.out); if (b <= a) b += 1440;
+  mv = {ev, s:f.s, k:f.k, tl: ev.closest('#tl'), y0: e.clientY, a, dur: b - a, na: a, nd: b - a, resize: !!e.target.closest('.rs'), moved: false};
+  if (mv.resize) e.preventDefault();
   ev.setPointerCapture(e.pointerId);
 });
 ed.addEventListener('pointermove', e => {
   if (!mv) return;
   const r = mv.tl.getBoundingClientRect(), dm = (e.clientY - mv.y0) / r.height * (TL1 - TL0);
-  if (!mv.moved && Math.abs(e.clientY - mv.y0) < 6) return;
-  const na = Math.max(0, Math.min(24*60 - 30, Math.round((mv.a + dm) / 30) * 30));
+  if (!mv.moved && Math.abs(e.clientY - mv.y0) < 5) return;
   mv.moved = true; mv.ev.classList.add('moving');
-  if (na === mv.na) return;
-  mv.na = na;
-  mv.ev.style.top = (na - TL0) / (TL1 - TL0) * 100 + '%';
-  const bEl = mv.ev.querySelector('b'); if (bEl) bEl.textContent = `${shortT(hm(na))}-${shortT(hm((na + mv.dur) % 1440))}`;
+  let na = mv.a, nd = mv.dur;
+  if (mv.resize) nd = Math.max(30, Math.min(23*60 + 30 - mv.a, Math.round((mv.a + mv.dur + dm) / 30) * 30 - mv.a));
+  else na = Math.max(0, Math.min(24*60 - 30, Math.round((mv.a + dm) / 30) * 30));
+  if (na === mv.na && nd === mv.nd) return;
+  mv.na = na; mv.nd = nd;
+  const pc = x => (Math.min(Math.max(x, TL0), TL1) - TL0) / (TL1 - TL0) * 100;
+  mv.ev.style.top = pc(na) + '%'; mv.ev.style.height = (pc(na + nd) - pc(na)) + '%';
+  const bEl = mv.ev.querySelector('b'); if (bEl) bEl.textContent = `${shortT(hm(na))}-${shortT(hm((na + nd) % 1440))}`;
 });
 async function endMove(){
   if (!mv) return;
-  const {s, k, na, a, dur, moved} = mv; mv.ev.classList.remove('moving'); mv = null;
+  const {s, k, na, nd, a, dur, moved} = mv; mv.ev.classList.remove('moving'); mv = null;
   if (!moved) return;
   justMoved = true; setTimeout(() => justMoved = false, 0);
-  if (na === a){ renderEditor(false); return; }
-  const nin = hm(na), nout = hm((na + dur) % 1440), old = {in: s.in, out: s.out};
-  s.in = nin; s.out = nout; days[k] = sortShifts(days[k]);
-  if (form && form.id === s.id){ form.in = nin; form.out = nout; }
+  if (na === a && nd === dur){ renderEditor(false); return; }
+  await flushSave();
+  const before = snap(s), n = {...before, in: hm(na), out: hm((na + nd) % 1440)};
+  Object.assign(s, n); days[k] = sortShifts(days[k]);
+  if (form && form.id === s.id){ form.in = n.in; form.out = n.out; }
   renderCal(); renderEditor(false);
-  if (DEMO) { toast(`Movido: ${shortT(nin)} a ${shortT(nout)}`); return; }
-  const { error } = await sb.from('shifts').update({start_time: nin, end_time: nout}).eq('id', s.id);
-  if (error){ s.in = old.in; s.out = old.out; days[k] = sortShifts(days[k]); renderCal(); renderEditor(false); toast('No se pudo mover. Probá de nuevo.', true); }
-  else toast(`Movido: ${shortT(nin)} a ${shortT(nout)}`);
+  if (!await dbUpdate(s.id, n)){ Object.assign(s, before); days[k] = sortShifts(days[k]); refresh(); toast('No se pudo guardar el cambio. Probá de nuevo.', true); return; }
+  undoStack.push({type:'update', id:s.id, before});
+  toast(`Ahora de ${shortT(n.in)} a ${shortT(n.out)}`);
 }
 ed.addEventListener('pointerup', endMove);
 ed.addEventListener('pointercancel', () => { if (mv){ mv.ev.classList.remove('moving'); mv = null; renderEditor(false); } });
@@ -1194,7 +1276,14 @@ $('next').onclick = () => goMonth(1);
 $('todayBtn').onclick = () => openDay(now.getFullYear(), now.getMonth(), now.getDate());
 $('mtitle').onclick = () => { if (isMobile()) openDay(now.getFullYear(), now.getMonth(), now.getDate(), false); };
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ closeChat(); closeSheet(); return; }
+  if (e.key === 'Escape'){
+    if ($('chat').classList.contains('on')){ closeChat(); return; }
+    // un horario marcado que todavía no se guardó: se descarta
+    if (form && !form.id && (form.in || form.out) && !e.target.matches?.('.cename')){ if (pend === form){ clearTimeout(saveT); pend = null; } form = blankForm(); renderEditor(false); return; }
+    if (form && form.id){ flushSave(); form = blankForm(); renderEditor(false); return; }
+    closeSheet(); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches?.('input, textarea')){ e.preventDefault(); undo(); return; }
   if (!$('v-cal').classList.contains('on') || $('chat').classList.contains('on')) return;
   const typing = e.target.matches('input');
   if (e.key==='PageUp'){ e.preventDefault(); goMonth(-1); }
