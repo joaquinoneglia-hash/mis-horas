@@ -100,7 +100,7 @@ const tools: Anthropic.Tool[] = [
   },
   {
     name: "resumen_mes",
-    description: "Horas de trabajo, horas de reemplazo, valor por hora y total ganado de un mes.",
+    description: "Horas y plata ganada de un mes, separadas en trabajo y reemplazo, con el valor por hora de ese mes.",
     input_schema: {
       type: "object",
       properties: { mes: { type: "string", description: "AAAA-MM" } },
@@ -148,8 +148,9 @@ Deno.serve(async (req) => {
   }
 
   async function rateFor(ym: string) {
-    const { data } = await db.from("rates").select("ym,rate").lte("ym", ym).order("ym", { ascending: false }).limit(1);
-    return data?.[0] ? Number(data[0].rate) : 0;
+    // El valor por hora es de cada mes: no se arrastra del mes anterior
+    const { data } = await db.from("rates").select("rate").eq("ym", ym).maybeSingle();
+    return data ? Number(data.rate) : 0;
   }
 
   async function run(name: string, input: Record<string, unknown>): Promise<unknown> {
@@ -226,7 +227,12 @@ Deno.serve(async (req) => {
         let t = 0, r = 0;
         for (const s of data ?? []) { const d = dur(hhmm(s.start_time), hhmm(s.end_time)); if (s.cat === "reemplazo") r += d; else t += d; }
         const rate = await rateFor(mes);
-        return { mes, horas_trabajo: fmtDur(t), horas_reemplazo: fmtDur(r), total_horas: fmtDur(t + r), valor_hora: rate, ganado: Math.round((t + r) / 60 * rate * 100) / 100 };
+        const plata = (min: number) => Math.round(min / 60 * rate * 100) / 100;
+        return {
+          mes, horas_trabajo: fmtDur(t), horas_reemplazo: fmtDur(r), total_horas: fmtDur(t + r), valor_hora: rate,
+          ganado_trabajo: plata(t), ganado_reemplazo: plata(r), ganado_total: plata(t + r),
+          aviso: rate ? undefined : "Falta cargar el valor por hora de ese mes: no se puede calcular lo ganado.",
+        };
       }
     }
     return { error: "Herramienta desconocida" };
