@@ -578,8 +578,10 @@ td.warn{color:var(--danger);font-weight:600}
 .num{margin:0;width:30px;height:30px;font-size:15px;font-weight:500;color:oklch(25% .01 285)}
 .day.past:not(.has) .num{color:oklch(55% .006 285)}
 .day.today .num{background:oklch(52% .2 265);color:#fff;box-shadow:none;font-weight:600}
-.hol{align-self:stretch;text-align:left;font:500 13px/1.5 "Roboto","Segoe UI",sans-serif;color:#fff;background:oklch(50% .15 155);padding:0 7px;border-radius:5px}
+.hol{align-self:stretch;text-align:left;font:500 13px/1.5 "Roboto","Segoe UI",sans-serif;color:#fff;background:oklch(55% .2 25);padding:0 7px;border-radius:5px}
 .hol.fest{color:#fff;background:oklch(50% .17 283)}
+.hol.patria{color:#fff;background:oklch(60% .13 232)}
+.dhol.patria{color:oklch(42% .12 235);background:oklch(95% .03 232)}
 .day.feriado .num{color:inherit}
 .day.today.feriado .num{color:#fff}
 .shift,.shift.c-trabajo{background:transparent;color:oklch(25% .01 285);grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:6px;padding:1px 3px 1px 5px;border-radius:5px;font-size:14px;line-height:1.45}
@@ -886,7 +888,7 @@ function renderCal(dir){
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
     const hol = holidayOf(k);
-    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
+    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
   }
   const g = $('grid');
   g.innerHTML = h;
@@ -943,7 +945,7 @@ const holCache = {};
 function holidaysOf(year){
   if (holCache[year]) return holCache[year];
   const H = {}, iso = dt => `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
-  const add = (dt, name, fest=false) => { const k = iso(dt); if (!H[k] || H[k].fest) H[k] = {name, fest}; };
+  const add = (dt, name, fest=false, patria=false) => { const k = iso(dt); if (!H[k] || H[k].fest) H[k] = {name, fest, patria}; };
   const D = (m, d) => new Date(year, m-1, d);
   // Pascua (algoritmo de Meeus)
   const a=year%19, b=Math.floor(year/100), c=year%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451);
@@ -955,16 +957,16 @@ function holidaysOf(year){
   add(D(1,1), 'Año Nuevo');
   add(rel(-48), 'Carnaval'); add(rel(-47), 'Carnaval');
   add(D(3,24), 'Día de la Memoria');
-  add(D(4,2), 'Malvinas');
+  add(D(4,2), 'Malvinas', false, true);
   add(rel(-3), 'Jueves Santo', true); add(rel(-2), 'Viernes Santo'); add(easter, 'Pascua', true);
   add(D(5,1), 'Día del Trabajador');
-  add(D(5,25), 'Revolución de Mayo');
-  add(movil(6,17), 'Paso a la Inmortalidad de Güemes');
-  add(D(6,20), 'Día de la Bandera');
-  add(D(7,9), 'Día de la Independencia');
-  add(movil(8,17), 'Paso a la Inmortalidad de San Martín');
+  add(D(5,25), 'Revolución de Mayo', false, true);
+  add(movil(6,17), 'Paso a la Inmortalidad de Güemes', false, true);
+  add(D(6,20), 'Día de la Bandera', false, true);
+  add(D(7,9), 'Día de la Independencia', false, true);
+  add(movil(8,17), 'Paso a la Inmortalidad de San Martín', false, true);
   add(movil(10,12), 'Día de la Diversidad Cultural');
-  add(movil(11,20), 'Día de la Soberanía');
+  add(movil(11,20), 'Día de la Soberanía', false, true);
   add(D(12,8), 'Inmaculada Concepción');
   add(D(12,25), 'Navidad');
   add(nthSunday(6,3), 'Día del Padre', true);
@@ -1054,7 +1056,7 @@ function renderEditor(focus){
     <button class="iconbtn sheet-close" id="sheetClose" aria-label="Cerrar la agenda del día" title="Cerrar">${ICON_X}</button>
     <h2>${cap(DOWS[date.getDay()])} ${d} de ${MONTHS[m]}</h2>
     <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
-    ${hol ? `<span class="dhol${hol.fest ? ' fest' : ''}">${hol.name}</span>` : ''}
+    ${hol ? `<span class="dhol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}">${hol.name}</span>` : ''}
     <div class="dbody">
       <div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div></div>
       ${formHTML}
