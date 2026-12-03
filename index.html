@@ -23,12 +23,12 @@
   --accent: oklch(50% 0.21 283);
   --accent-hover: oklch(44% 0.2 283);
   --accent-soft: oklch(95.5% 0.03 285);
-  --trabajo: oklch(50% 0.21 283);
-  --trabajo-ink: oklch(38% 0.17 283);
-  --trabajo-soft: oklch(94.5% 0.035 285);
-  --reemplazo: oklch(53% 0.11 188);
-  --reemplazo-ink: oklch(38% 0.08 190);
-  --reemplazo-soft: oklch(94.5% 0.04 185);
+  --trabajo: oklch(53% 0.15 150);
+  --trabajo-ink: oklch(37% 0.1 150);
+  --trabajo-soft: oklch(94.5% 0.05 150);
+  --reemplazo: oklch(58% 0.17 48);
+  --reemplazo-ink: oklch(44% 0.13 45);
+  --reemplazo-soft: oklch(95% 0.045 65);
   --danger: oklch(55% 0.2 22);
   --shadow: 0 1px 2px oklch(25% .06 285 / .05), 0 6px 18px -8px oklch(25% .08 285 / .12);
   --shadow-lg: 0 2px 4px oklch(25% .06 285 / .05), 0 24px 48px -18px oklch(25% .1 285 / .28);
@@ -235,7 +235,7 @@ th:first-child,td:first-child{text-align:left}
 tbody tr{cursor:pointer;transition:background .12s}
 tbody tr:hover{background:var(--sunk)}
 tbody tr.empty td{color:oklch(70% .006 285)}
-tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--accent);color:var(--trabajo-ink)}
+tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--accent);color:var(--ink)}
 td.money{font-weight:650}
 td.warn{color:var(--danger);font-weight:600}
 
@@ -872,7 +872,7 @@ function renderStats(){
   const top = Math.ceil(maxH/step)*step;
   const cw = (W-L-R)/12, bw = Math.min(46, cw*0.56);
   const yy = v => T + (H-T-B) * (1 - v/top);
-  const TR = 'oklch(50% 0.21 283)', RE = 'oklch(62% 0.12 186)';
+  const TR = 'oklch(56% 0.15 150)', RE = 'oklch(68% 0.16 55)';
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" ${fit?`height="${H}"`:''} role="img" aria-label="Horas por mes en ${y}">`;
   for (let v=0; v<=top; v+=step){
     svg += `<line x1="${L}" x2="${W-R}" y1="${yy(v)}" y2="${yy(v)}" stroke="oklch(92% .004 285)" ${v?'stroke-dasharray="3 4"':''}/>`;
