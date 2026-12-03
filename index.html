@@ -545,6 +545,11 @@ td.warn{color:var(--danger);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- calendario al estilo agenda de Google: líneas finas, número centrado, eventos como texto con punto de color ---------- */
+.evs{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px}
+.evfill{display:block;flex:1 1 0;min-height:0}
+.evs .shift.shift{flex-shrink:0;flex-basis:auto;align-items:start;align-content:start;background:color-mix(in srgb,var(--c) 13%,var(--surface))}
+.evs .shift.shift[data-sid]:hover{background:color-mix(in srgb,var(--c) 22%,var(--surface))}
+.evs .shift .sdot{margin-top:.45em}
 #grid,.dow{font-family:"Roboto","Segoe UI",system-ui,sans-serif}
 .cal{box-shadow:0 1px 2px oklch(25% .02 285/.06)}
 .dow{background:transparent;border-bottom:1px solid oklch(91% .004 285)}
@@ -875,15 +880,17 @@ function renderCal(dir){
     const wd = new Date(Y,M,d).getDay();
     const list = days[k]||[];
     const isSel = sel.y===Y&&sel.m===M&&sel.d===d;
-    let tot = 0, inner = '';
+    let tot = 0, inner = '', span = 0;
     for (const s of list){
       if (isPaid(s.cat)) tot += shiftMin(s);
-      inner += `<span class="shift c-${s.cat}" data-sid="${s.id}" title="${s.in} a ${s.out} · ${esc(s.note || catOf(s.cat).name)}"><i class="sdot"></i><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}</b><span class="dt">${esc(s.note || catOf(s.cat).name)}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
+      // cada evento ocupa lugar según sus horas (escala de 12 h por día)
+      const mins = Math.min(720, shiftMin(s)); span += mins;
+      inner += `<span class="shift c-${s.cat}" style="flex-grow:${mins}" data-sid="${s.id}" title="${s.in} a ${s.out} · ${esc(s.note || catOf(s.cat).name)}"><i class="sdot"></i><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}</b><span class="dt">${esc(s.note || catOf(s.cat).name)}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
     }
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
     const hol = holidayOf(k);
-    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${inner}</div>`;
+    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
   }
   const g = $('grid');
   g.innerHTML = h;
