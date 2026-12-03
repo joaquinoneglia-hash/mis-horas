@@ -62,10 +62,11 @@ const tools: Anthropic.Tool[] = [
         fecha: { type: "string", description: "AAAA-MM-DD" },
         entrada: { type: "string", description: "HH:MM 24 h" },
         salida: { type: "string", description: "HH:MM 24 h (si es menor que la entrada, termina al día siguiente)" },
-        tipo: { type: "string", enum: ["trabajo", "reemplazo"] },
+        tipo: { type: "string", enum: ["trabajo", "reemplazo", "personal"] },
+        nota: { type: ["string", "null"], description: "Texto corto opcional, por ejemplo \"turno médico\" o \"reemplazo de Marta\"" },
         forzar: { type: "boolean", description: "true solo si la persona confirmó que quiere superponerlo" },
       },
-      required: ["fecha", "entrada", "salida", "tipo", "forzar"],
+      required: ["fecha", "entrada", "salida", "tipo", "nota", "forzar"],
       additionalProperties: false,
     },
     strict: true,
@@ -80,7 +81,7 @@ const tools: Anthropic.Tool[] = [
         fecha: { type: ["string", "null"] },
         entrada: { type: ["string", "null"] },
         salida: { type: ["string", "null"] },
-        tipo: { type: ["string", "null"], description: "trabajo o reemplazo" },
+        tipo: { type: ["string", "null"], description: "trabajo, reemplazo o personal" },
       },
       required: ["id", "fecha", "entrada", "salida", "tipo"],
       additionalProperties: false,
@@ -136,7 +137,7 @@ Deno.serve(async (req) => {
 
   async function solapes(fecha: string, desde: string, hasta: string, excluir?: string) {
     const prev = new Date(fecha + "T12:00:00"); prev.setDate(prev.getDate() - 1);
-    const { data, error } = await db.from("shifts").select("id,day,start_time,end_time,cat")
+    const { data, error } = await db.from("shifts").select("id,day,start_time,end_time,cat,note")
       .gte("day", prev.toISOString().slice(0, 10)).lte("day", fecha);
     if (error) throw error;
     const [s, e] = span(desde, hasta);
@@ -144,7 +145,7 @@ Deno.serve(async (req) => {
       let [ts, te] = span(hhmm(t.start_time), hhmm(t.end_time));
       if (t.day !== fecha) { ts -= 1440; te -= 1440; }
       return ts < e && s < te;
-    }).map((t) => ({ id: t.id, fecha: t.day, entrada: hhmm(t.start_time), salida: hhmm(t.end_time), tipo: t.cat }));
+    }).map((t) => ({ id: t.id, fecha: t.day, entrada: hhmm(t.start_time), salida: hhmm(t.end_time), tipo: t.cat, nota: t.note || undefined }));
   }
 
   async function rateFor(ym: string) {
@@ -157,13 +158,13 @@ Deno.serve(async (req) => {
     switch (name) {
       case "ver_agenda": {
         if (!okFecha(input.desde) || !okFecha(input.hasta)) return { error: "Fechas inválidas, usá AAAA-MM-DD" };
-        const { data, error } = await db.from("shifts").select("id,day,start_time,end_time,cat")
+        const { data, error } = await db.from("shifts").select("id,day,start_time,end_time,cat,note")
           .gte("day", input.desde).lte("day", input.hasta).order("day").order("start_time");
         if (error) throw error;
         return {
           turnos: (data ?? []).map((t) => ({
             id: t.id, fecha: t.day, dia: diaDe(t.day), entrada: hhmm(t.start_time), salida: hhmm(t.end_time),
-            tipo: t.cat, duracion: fmtDur(dur(hhmm(t.start_time), hhmm(t.end_time))),
+            tipo: t.cat, nota: t.note || undefined, duracion: fmtDur(dur(hhmm(t.start_time), hhmm(t.end_time))),
           })),
         };
       }
@@ -181,7 +182,7 @@ Deno.serve(async (req) => {
           if (c.length) return { creado: false, motivo: "Se superpone con otro turno", conflictos: c };
         }
         const { data, error } = await db.from("shifts")
-          .insert({ day: fecha, start_time: entrada, end_time: salida, cat: tipo === "reemplazo" ? "reemplazo" : "trabajo" })
+          .insert({ day: fecha, start_time: entrada, end_time: salida, cat: ["reemplazo", "personal"].includes(tipo as string) ? tipo : "trabajo", note: typeof input.nota === "string" && input.nota.trim() ? input.nota.trim().slice(0, 200) : null })
           .select("id").single();
         if (error) throw error;
         cambios = true;
@@ -196,7 +197,7 @@ Deno.serve(async (req) => {
           day: okFecha(input.fecha) ? input.fecha as string : cur.day,
           start_time: okHora(input.entrada) ? input.entrada as string : hhmm(cur.start_time),
           end_time: okHora(input.salida) ? input.salida as string : hhmm(cur.end_time),
-          cat: input.tipo === "reemplazo" || input.tipo === "trabajo" ? input.tipo as string : cur.cat,
+          cat: ["trabajo", "reemplazo", "personal"].includes(input.tipo as string) ? input.tipo as string : cur.cat,
         };
         const c = await solapes(n.day, n.start_time, n.end_time, id);
         const { error } = await db.from("shifts").update(n).eq("id", id);
@@ -225,7 +226,7 @@ Deno.serve(async (req) => {
           .gte("day", `${mes}-01`).lte("day", `${mes}-${String(fin).padStart(2, "0")}`);
         if (error) throw error;
         let t = 0, r = 0;
-        for (const s of data ?? []) { const d = dur(hhmm(s.start_time), hhmm(s.end_time)); if (s.cat === "reemplazo") r += d; else t += d; }
+        for (const s of (data ?? []).filter((x) => x.cat !== "personal")) { const d = dur(hhmm(s.start_time), hhmm(s.end_time)); if (s.cat === "reemplazo") r += d; else t += d; }
         const rate = await rateFor(mes);
         const plata = (min: number) => Math.round(min / 60 * rate * 100) / 100;
         return {
@@ -241,7 +242,7 @@ Deno.serve(async (req) => {
   const system = `Sos el asistente de "Mis Horas", la agenda de turnos de trabajo de una señora mayor en Argentina.
 Hablale de vos, cálido y muy claro, en frases cortas: tus respuestas se leen en voz alta.
 Nunca uses listas con viñetas, markdown, emojis ni ids. Decí los días como "el jueves 10" y las horas como "de 8 a 16" o "de 8 y media a 17".
-Hay dos tipos de turno: trabajo y reemplazo (se cobran igual). Si no dice el tipo, es trabajo.
+Hay tres tipos: trabajo y reemplazo (se cobran igual) y personal (turnos médicos, trámites, cumpleaños y otras cosas que no son trabajo: no suman horas ni plata). Si es claramente algo personal, usá personal y poné en la nota qué es; si no dice el tipo y es trabajo, es trabajo.
 Hoy es ${diaDe(hoy)} ${hoy}${hora ? `, son las ${hora}` : ""}. Interpretá "mañana", "el viernes", "la semana que viene" a partir de hoy; un día de la semana sin más datos es el próximo.
 "A la mañana" es 06:00 a 12:00, "a la tarde" 12:00 a 20:00, "a la noche" 20:00 a 23:59.
 Usá las herramientas para todo dato de la agenda; nunca inventes turnos.

@@ -26,3 +26,7 @@ create policy "propios valores" on public.rates for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 revoke all on public.shifts, public.rates from anon;
 grant select, insert, update, delete on public.shifts, public.rates to authenticated;
+
+-- Categoría personal (no suma horas ni plata)
+alter table public.shifts drop constraint if exists shifts_cat_check;
+alter table public.shifts add constraint shifts_cat_check check (cat in ('trabajo','reemplazo','personal'));

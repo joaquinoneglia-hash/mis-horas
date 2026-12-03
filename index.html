@@ -29,6 +29,9 @@
   --reemplazo: oklch(58% 0.17 48);
   --reemplazo-ink: oklch(44% 0.13 45);
   --reemplazo-soft: oklch(95% 0.045 65);
+  --personal: oklch(50% 0.015 285);
+  --personal-ink: oklch(34% 0.015 285);
+  --personal-soft: oklch(94% 0.006 285);
   --danger: oklch(55% 0.2 22);
   --shadow: 0 1px 2px oklch(25% .06 285 / .05), 0 6px 18px -8px oklch(25% .08 285 / .12);
   --shadow-lg: 0 2px 4px oklch(25% .06 285 / .05), 0 24px 48px -18px oklch(25% .1 285 / .28);
@@ -89,6 +92,7 @@ svg{display:block}
 .ghost{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:9px 14px;font-weight:550;color:var(--ink-2)}
 .ghost:hover{background:var(--sunk);color:var(--ink)}
 .legend{margin-left:auto;display:flex;gap:16px;font-size:14px;color:var(--ink-2)}
+.legend small{color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-0.5px}
 
 /* ---------- calendar ---------- */
@@ -110,12 +114,14 @@ svg{display:block}
 .num{font-weight:650;font-size:19px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;margin:-2px 0 0 -3px;flex:none}
 .day.today .num{background:var(--accent);color:#fff;box-shadow:0 3px 8px -2px oklch(50% .21 283/.5)}
 .day.sel{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
-.shift{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15.5px;line-height:1.25;padding:3px 6px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.shift{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:4px;font-size:14.5px;line-height:1.25;padding:2px 3px 2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.shift b{overflow:hidden;text-overflow:clip}
 .shift em{font-style:normal;font-weight:500;opacity:.85;flex:none}
 .shift b{font-weight:600}
 .shift .s{display:none}
 .shift.trabajo{background:var(--trabajo-soft);color:var(--trabajo-ink);box-shadow:inset 2px 0 0 var(--trabajo)}
 .shift.reemplazo{background:var(--reemplazo-soft);color:var(--reemplazo-ink);box-shadow:inset 2px 0 0 var(--reemplazo)}
+.shift.personal{background:var(--personal-soft);color:var(--personal-ink);box-shadow:inset 2px 0 0 var(--personal)}
 .dtotal{margin-top:auto;font-size:15.5px;font-weight:700;color:var(--ink);text-align:right}
 .dtotal .l{font-weight:500;color:var(--muted)}
 .kbd-hint{margin-top:10px;font-size:13px;color:var(--muted)}
@@ -141,27 +147,28 @@ kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-botto
 .del{width:48px;height:48px;border:1px solid transparent;background:transparent;border-radius:10px;color:var(--muted);display:grid;place-items:center}
 .del:hover{background:oklch(95% .03 25);color:var(--danger)}
 .del svg{width:18px;height:18px}
-.seg{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border:1px solid var(--line);padding:3px;border-radius:10px;gap:3px}
+.seg{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--sunk);border:1px solid var(--line);padding:3px;border-radius:10px;gap:3px}
 .seg button{border:0;background:transparent;border-radius:8px;padding:9px 8px;font-weight:600;font-size:14.5px;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s}
 .seg button i{width:9px;height:9px;border-radius:3px}
 .seg button[aria-pressed="true"].t{background:var(--trabajo);color:#fff}
 .seg button[aria-pressed="true"].r{background:var(--reemplazo);color:#fff}
+.seg button[aria-pressed="true"].p{background:var(--personal);color:#fff}
 .seg button[aria-pressed="true"] i{background:#fff!important}
 .shift-sep{height:1px;background:var(--line);margin:2px 0}
 .items.onlymob{display:none}
 .field.note{grid-column:1 / -1}
 .field label span{font-weight:400;color:var(--muted)}
 .tin.tnote{font-size:16px;font-weight:500;letter-spacing:0}
-.shift{flex-wrap:wrap}
-.shift .nt{flex:1 0 100%;order:9;font-size:14px;font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-1px}
+.day.tight .nt{display:none}.day.tight{gap:2px!important}.day.tight .dtotal{position:absolute;top:7px;right:8px;margin:0}.day.tight .dtotal .l{display:none}.day.tight .num{width:28px;height:28px;font-size:16px}
+.shift .nt{grid-column:1 / -1;grid-row:2;font-size:13.5px;font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-1px}
 @media (max-width:760px){.shift .nt{display:none}.it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media (max-width:760px){.items.onlymob{display:flex}}
 .newlbl{font-size:12.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:16px}
-.seg .t i{background:var(--trabajo)}.seg .r i{background:var(--reemplazo)}
+.seg .t i{background:var(--trabajo)}.seg .r i{background:var(--reemplazo)}.seg .p i{background:var(--personal)}
 .items{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .it{display:grid;grid-template-columns:auto auto 1fr auto auto;align-items:center;gap:9px;padding:5px 5px 5px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .it i{width:8px;height:8px;border-radius:50%;background:var(--trabajo)}
-.it.reemplazo i{background:var(--reemplazo)}
+.it.reemplazo i{background:var(--reemplazo)}.it.personal i{background:var(--personal)}
 .it b{font-weight:650;font-size:15px}
 .it span{font-size:13px;color:var(--muted)}
 .it em{font-style:normal;font-weight:650;font-size:14px}
@@ -291,15 +298,27 @@ td.warn{color:var(--danger);font-weight:600}
   html,body{height:100%;overflow:hidden}
   body{zoom:var(--z,1)}
   #app:not([hidden]){height:calc(100vh / var(--z,1));display:flex;flex-direction:column}
-  .top{flex:none;padding:14px 24px 0}
-  .askbtn{display:flex;align-items:center;gap:8px;height:42px;padding:0 18px 0 14px;border:0;border-radius:12px;background:var(--accent);color:#fff;box-shadow:0 6px 16px -8px oklch(50% .21 283/.7);font-weight:650;font-size:15.5px;transition:background .15s}
+  .top{flex:none;order:2;padding:0 24px 8px;gap:10px}
+  .brand{display:none}
+  .tabs{order:2;margin-left:0;padding:2px;border-radius:9px}
+  .tab{padding:4px 12px;font-size:13px;border-radius:7px}
+  .askbtn{order:1}
+  .kbd-hint{display:none!important}
+  .mhead{margin-bottom:6px!important}
+  .mtitle{font-size:26px!important}
+  .mhead .iconbtn,.mhead .ghost{height:34px}
+  .mhead .iconbtn{width:34px}
+  .mhead .ghost{padding:0 12px}
+  .dow div{padding:5px 10px!important}
+  .day{padding:4px 6px!important;gap:3px!important}
+  .askbtn{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 9px;border:0;border-radius:9px;font-size:13.5px!important;background:var(--accent);color:#fff;box-shadow:0 6px 16px -8px oklch(50% .21 283/.7);font-weight:650;font-size:15.5px;transition:background .15s}
   .askbtn:hover{background:var(--accent-hover)}
-  .askbtn svg{width:20px;height:20px}
+  .askbtn svg{width:16px;height:16px}
   .tabs{margin-left:auto}
   .fab{display:none}
   #v-cal.on{flex:1;min-height:0;display:block}
   #v-stats.on{flex:1;min-height:0;overflow-y:auto}
-  .cal-layout{height:100%;padding:12px 24px 16px;gap:20px;grid-template-columns:minmax(0,1fr) 340px}
+  .cal-layout{height:100%;padding:10px 24px 8px;gap:20px;grid-template-columns:minmax(0,1fr) 340px}
   .cal-layout > section{display:flex;flex-direction:column;min-height:0;height:100%}
   .mhead{margin-bottom:10px}
   .mtitle{font-size:30px}
@@ -362,8 +381,7 @@ td.warn{color:var(--danger);font-weight:600}
 @media (max-width:760px){
   body{font-size:17px}
   .top{padding:14px 14px 0;gap:10px}
-  .brand{font-size:17px}
-  .brand svg{width:28px;height:28px}
+  .brand{display:none}
   .tab{padding:8px 12px;font-size:15px}
   .cal-layout,.stats{padding:12px 10px 120px}
   .mhead{gap:8px;margin:2px 4px 10px}
@@ -375,7 +393,7 @@ td.warn{color:var(--danger);font-weight:600}
   .num{margin:0;width:28px;height:28px;font-size:15px}
   .shift{width:100%;text-align:center;padding:2px 1px;font-size:11.5px;border-radius:5px}
   .shift .l{display:none}.shift .s{display:inline}
-  .shift{justify-content:center}.shift em{display:none}
+  .shift{display:block;text-align:center}.shift em{display:none}
   .dtotal{display:block;width:100%;text-align:center;font-size:11.5px}.dtotal .l{display:none}
   .kbd-hint{display:none}
   .cal{border-radius:12px}
@@ -435,7 +453,7 @@ td.warn{color:var(--danger);font-weight:600}
         <button class="iconbtn" id="prev" title="Mes anterior" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
         <button class="iconbtn" id="next" title="Mes siguiente" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <button class="ghost" id="todayBtn">Hoy</button>
-        <div class="legend"><span><i style="background:var(--trabajo)"></i>Trabajo</span><span><i style="background:var(--reemplazo)"></i>Reemplazo</span><span>Día en blanco = libre</span></div>
+        <div class="legend"><span><i style="background:var(--trabajo)"></i>Trabajo</span><span><i style="background:var(--reemplazo)"></i>Reemplazo</span><span><i style="background:var(--personal)"></i>Personal <small>(no suma)</small></span></div>
       </div>
       <div class="cal">
         <div class="dow"><div><span class="l">lunes</span><span class="s">L</span></div><div><span class="l">martes</span><span class="s">M</span></div><div><span class="l">miércoles</span><span class="s">M</span></div><div><span class="l">jueves</span><span class="s">J</span></div><div><span class="l">viernes</span><span class="s">V</span></div><div><span class="l">sábado</span><span class="s">S</span></div><div><span class="l">domingo</span><span class="s">D</span></div></div>
@@ -536,10 +554,14 @@ const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto
 const DOWS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const $ = id => document.getElementById(id);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const CAT_LBL = {trabajo:'Trabajo', reemplazo:'Reemplazo', personal:'Personal'};
 const isMobile = () => matchMedia('(max-width:760px)').matches;
 // En pantallas chicas o con Windows en 125–150 % se achica todo un poco para que entre sin scroll.
+// Si un día tiene muchos eventos, oculta las notas de ese día para que entren los horarios.
+function fitDays(){ for (const el of document.querySelectorAll('#grid .day.has')){ el.classList.remove('tight'); if (el.scrollHeight > el.clientHeight + 1) el.classList.add('tight'); } }
+addEventListener('resize', () => requestAnimationFrame(fitDays));
 function fitZoom(){
-  const z = innerWidth >= 981 ? Math.max(.7, Math.min(1, innerHeight / 820, innerWidth / 1440)) : 1;
+  const z = innerWidth >= 981 ? Math.max(.7, Math.min(1, innerHeight / 740, innerWidth / 1400)) : 1;
   document.body.style.setProperty('--z', z.toFixed(3));
 }
 fitZoom(); addEventListener('resize', fitZoom);
@@ -608,9 +630,11 @@ function monthStats(y,m){
   const pre = ymOf(y,m) + '-';
   let t=0, r=0, n=0;
   for (const k in days){
-    if (!k.startsWith(pre) || !days[k].length) continue;
+    if (!k.startsWith(pre)) continue;
+    const work = days[k].filter(s => s.cat !== 'personal');
+    if (!work.length) continue;
     n++;
-    for (const s of days[k]){ const mm = shiftMin(s); if (s.cat==='reemplazo') r+=mm; else t+=mm; }
+    for (const s of work){ const mm = shiftMin(s); if (s.cat==='reemplazo') r+=mm; else t+=mm; }
   }
   const rate = rateFor(ymOf(y,m));
   return {t, r, all:t+r, days:n, rate, earnT:t/60*rate, earnR:r/60*rate, earn:(t+r)/60*rate};
@@ -641,15 +665,16 @@ function renderCal(dir){
     const isSel = sel.y===Y&&sel.m===M&&sel.d===d;
     let tot = 0, inner = '';
     for (const s of list){
-      tot += shiftMin(s);
+      if (s.cat !== 'personal') tot += shiftMin(s);
       inner += `<span class="shift ${s.cat}"><b class="l">${s.in}–${s.out}</b><b class="s">${shortT(s.in)}–${shortT(s.out)}</b><em>${fmtHShort(shiftMin(s))}</em>${s.note?`<small class="nt" title="${esc(s.note)}">${esc(s.note)}</small>`:''}<button class="px" data-delid="${s.id}" title="Borrar este turno" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
     }
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
-    const label = `${DOWS[wd]} ${d}` + (list.length?`, ocupado ${fmtH(tot)}`:', libre');
-    h += `<div class="${cls}" data-d="${d}" role="button" tabindex="0" aria-label="${label}"><span class="num">${d}</span>${inner}${list.length?`<span class="dtotal"><span class="l">Total </span>${fmtHShort(tot)}</span>`:''}</div>`;
+    const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
+    h += `<div class="${cls}" data-d="${d}" role="button" tabindex="0" aria-label="${label}"><span class="num">${d}</span>${inner}${tot?`<span class="dtotal"><span class="l">Total </span>${fmtHShort(tot)}</span>`:''}</div>`;
   }
   const g = $('grid');
   g.innerHTML = h;
+  fitDays();
   if (dir){ g.classList.remove('anim','back'); void g.offsetWidth; g.classList.add('anim'); if (dir<0) g.classList.add('back'); }
   renderSummary();
 }
@@ -696,7 +721,7 @@ function renderEditor(focus){
   const tot = list.reduce((a,s)=>a+shiftMin(s),0);
   const items = list.map(s => `
     <li class="it ${s.cat}">
-      <i></i><b>${s.in} – ${s.out}</b><span>${s.note?esc(s.note):(s.cat==='reemplazo'?'Reemplazo':'Trabajo')}</span><em>${fmtHShort(shiftMin(s))}</em>
+      <i></i><b>${s.in} – ${s.out}</b><span>${s.note?esc(s.note):CAT_LBL[s.cat]}</span><em>${fmtHShort(shiftMin(s))}</em>
       <button class="itdel" data-delid="${s.id}" title="Borrar este turno" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button>
     </li>`).join('');
   const ed = $('editor');
@@ -708,10 +733,11 @@ function renderEditor(focus){
     <div class="srow">
       <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
       <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
-      <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="Ej.: reemplazo de Marta, sala 3" maxlength="200" autocomplete="off"></div>
+      <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="Ej.: turno médico, reemplazo de Marta" maxlength="200" autocomplete="off"></div>
       <div class="seg" role="group" aria-label="Tipo de horas">
-        <button class="t" data-cat="trabajo" aria-pressed="${form.cat!=='reemplazo'}"><i></i>Trabajo</button>
+        <button class="t" data-cat="trabajo" aria-pressed="${form.cat==='trabajo'}"><i></i>Trabajo</button>
         <button class="r" data-cat="reemplazo" aria-pressed="${form.cat==='reemplazo'}"><i></i>Reemplazo</button>
+        <button class="p" data-cat="personal" aria-pressed="${form.cat==='personal'}" title="Turnos médicos, trámites y otras cosas: no suman horas ni plata"><i></i>Personal</button>
       </div>
     </div>
     <div class="actions">
@@ -731,7 +757,7 @@ async function commit(){
   if (!inn || !out){ toast('Revisá la entrada y la salida', true); return; }
   const k = keyOf(sel.y,sel.m,sel.d);
   const cur = days[k]||[];
-  const n = {in:inn, out, note:(form.note||'').trim().slice(0,200), cat: form.cat==='reemplazo'?'reemplazo':'trabajo'};
+  const n = {in:inn, out, note:(form.note||'').trim().slice(0,200), cat: CAT_LBL[form.cat] ? form.cat : 'trabajo'};
   const span = s => { const a = toMin(s.in); let b = toMin(s.out); if (b<=a) b+=1440; return [a,b]; };
   const [a,b] = span(n);
   const clash = cur.find(s => { const [c,d2] = span(s); return a < d2 && c < b; });
@@ -1070,7 +1096,7 @@ if (DEMO){
   user = {id:'demo'}; rates[ym] = 4500;
   for (let d = 1; d <= 26; d++){ if (d % 7 === 0 || d % 7 === 6) continue;
     const k = `${ym}-${pad(d)}`; days[k] = [{id:'a'+d, in:'08:00', out:'14:00', cat:'trabajo', note: d%4===0?'Guardia sala 3':''}];
-    if (d % 3 === 0) days[k].push({id:'b'+d, in:'16:00', out:'20:30', cat:'reemplazo'}); }
+    if (d % 3 === 0) days[k].push({id:'b'+d, in:'16:00', out:'20:30', cat:'reemplazo'}); if (d % 5 === 2) days[k].push({id:'c'+d, in:'17:30', out:'18:15', cat:'personal', note:'Turno médico'}); }
   $('loading').hidden = true; $('login').hidden = true; $('app').hidden = false; openDay(sel.y, sel.m, sel.d, false);
 } else {
   const { data: { session } } = await sb.auth.getSession();
