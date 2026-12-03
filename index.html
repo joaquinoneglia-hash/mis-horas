@@ -681,7 +681,7 @@ const toMin = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
 function shiftMin(s){ let d = toMin(s.out) - toMin(s.in); if (d <= 0) d += 1440; return d; }
 function fmtH(min){ if (!min) return '0 h'; const h = Math.floor(min/60), m = min%60; return m ? `${h} h ${pad(m)} min` : `${h} h`; }
 function fmtHShort(min){ const h=Math.floor(min/60), m=min%60; return m ? `${h}:${pad(m)} h` : `${h} h`; }
-const shortT = t => { const [h,m] = t.split(':'); return m === '00' ? String(+h) : `${+h}:${m}`; };
+const shortT = t => { const [h,m] = t.split(':'); return m === '00' ? String(+h) : `${+h}.${m}`; };
 const nf = new Intl.NumberFormat('es-AR',{minimumFractionDigits:0,maximumFractionDigits:2});
 const money = v => '$ ' + nf.format(Math.round(v*100)/100);
 function parseMoney(s){
@@ -734,7 +734,7 @@ function renderCal(dir){
     let tot = 0, inner = '';
     for (const s of list){
       if (s.cat !== 'personal') tot += shiftMin(s);
-      inner += `<span class="shift ${s.cat}" title="${s.in} a ${s.out}${s.note ? ' · '+esc(s.note) : ''}"><b class="l">${s.in}–${s.out}</b><b class="s">${shortT(s.in)}–${shortT(s.out)}</b><span class="dt">${s.note ? esc(s.note) : ''}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
+      inner += `<span class="shift ${s.cat}" title="${s.in} a ${s.out}${s.note ? ' · '+esc(s.note) : ''}"><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}-${shortT(s.out)}</b><span class="dt">${s.note ? esc(s.note) : ''}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
     }
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
@@ -849,7 +849,7 @@ function renderEditor(focus){
   const blocks = vis.map(e => {
     const top = pct(e.a), hgt = pct(e.b) - top, lbl = e.s.note ? esc(e.s.note) : CAT_LBL[e.s.cat];
     return `<div class="tl-ev ${e.s.cat}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
-      <b>${e.s.in}–${e.s.out}</b><span>${lbl}</span>
+      <b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span>
       <button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></div>`;
   }).join('');
   const outside = fuera.length ? `<div class="tl-out"><small>Fuera de 9 a 20 h</small>${fuera.map(e => `<span class="tl-chip ${e.s.cat}">${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
