@@ -915,6 +915,34 @@ body.sheet .fabs{display:none}
 .qline .qadd{color:#fff;border:0;font-weight:650}
 .qline.free .qadd{background:oklch(50% .15 150)}
 .qline.busy .qadd{background:oklch(52% .19 25)}
+
+/* ---------- compu: Preguntar y Agregar evento flotando abajo a la derecha, grandes ---------- */
+@media (min-width:981px){
+  .askbtn{display:none!important}
+  .fabs{display:flex;flex-direction:row-reverse;align-items:center;gap:12px;right:28px;bottom:28px;transition:right .42s var(--ease)}
+  .fabs .fab{display:flex!important;position:static;height:60px;padding:0 26px 0 20px;border-radius:30px;font-size:18px;font-weight:650;gap:10px;box-shadow:0 12px 28px -10px oklch(25% .02 260/.45)}
+  .fabs .fab svg{width:26px;height:26px}
+  body.split .fabs{right:calc(var(--sidew) + 28px)}
+  body.sumopen .fabs{right:calc(var(--sumw) + 28px)}
+  body.split.sumopen .fabs{right:calc(var(--sidew) + var(--sumw) + 28px)}
+  .recpill{bottom:100px}
+}
+/* ---------- repetir ---------- */
+.reprow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.replbl{font-size:13px;font-weight:650;color:var(--ink-2)}
+#fRep{height:38px;border:1px solid var(--line-strong);border-radius:10px;padding:0 10px;font-size:15px;background:var(--surface);color:var(--ink);font-family:inherit;flex:1;min-width:0}
+.repinfo{font-size:14px;font-weight:650;color:var(--ink-2)}
+.scope{display:flex;gap:2px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:2px}
+.scope button{border:0;background:transparent;border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.scope button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px oklch(20% .006 260/.15)}
+.delask{flex-wrap:wrap;align-items:center}
+.delask span{font-weight:650;margin-right:4px}
+@media (max-width:760px){
+  .dmic,.editor .dform .newlbl{display:none!important}
+  .dform .hint{display:none!important}
+  .editor > h2{padding-right:50px}
+  .reprow{margin-top:8px}
+}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -1108,20 +1136,23 @@ fitZoom(); addEventListener('resize', fitZoom);
 
 // ---------- data (cache en memoria, fuente de verdad: Supabase) ----------
 let user = null;
-let days = {};   // 'AAAA-MM-DD' -> [{id,in,out,cat}]
+let days = {};
+let series = {};  // eventos que se repiten: id -> {freq, start_day, until, made_until}   // 'AAAA-MM-DD' -> [{id,in,out,cat}]
 let rates = {};  // 'AAAA-MM' -> número
 let last = JSON.parse(localStorage.getItem('misHoras.last') || 'null') || {in:'08:00', out:'16:00', cat:'trabajo'};
 
 async function loadAll(){
   const all = [];
   for (let from = 0; ; from += 1000){
-    const { data, error } = await sb.from('shifts').select('id,day,start_time,end_time,cat,note').order('day').order('start_time').range(from, from + 999);
+    const { data, error } = await sb.from('shifts').select('id,day,start_time,end_time,cat,note,series_id').order('day').order('start_time').range(from, from + 999);
     if (error) throw error;
     all.push(...data);
     if (data.length < 1000) break;
   }
   days = {};
-  for (const s of all) (days[s.day] ||= []).push({id:s.id, in:s.start_time.slice(0,5), out:s.end_time.slice(0,5), cat:s.cat, note:s.note||''});
+  for (const s of all) (days[s.day] ||= []).push({id:s.id, in:s.start_time.slice(0,5), out:s.end_time.slice(0,5), cat:s.cat, note:s.note||'', ser:s.series_id||null});
+  { const { data: sr, error: e3 } = await sb.from('series').select('id,freq,start_day,until,made_until'); if (e3) console.error(e3); series = {}; for (const x of sr||[]) series[x.id] = x; }
+  extendSeries();
   await loadCats();
   const { data: r, error: e2 } = await sb.from('rates').select('ym,rate');
   if (e2) throw e2;
@@ -1421,7 +1452,8 @@ function renderEditor(focus){
       </div>
       <div class="catlbl"><span>Tipo</span><button class="linkbtn" id="catEditBtn">${catEdit ? 'Listo' : 'Editar tipos'}</button></div>
       ${catListHTML()}
-      ${form.id ? `<div class="actions"><button class="secondary delbtn" id="delBtn">Borrar turno</button><span class="autosave">Se guarda solo</span><button class="secondary" id="doneBtn">Listo</button></div>` : ''}
+      ${repHTML()}
+      ${form.id && form.delAsk ? `<div class="actions delask"><span>¿Borrar?</span><button class="secondary delbtn" id="delOne">Solo este</button><button class="secondary delbtn" id="delNext">Este y los que siguen</button><button class="secondary" id="delNo">No</button></div>` : form.id ? `<div class="actions"><button class="secondary delbtn" id="delBtn">Borrar turno</button><span class="autosave">Se guarda solo</span><button class="secondary" id="doneBtn">Listo</button></div>` : ''}
       <p class="hint">${form.id ? 'Los cambios se guardan solos. <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.' : (form.in && form.out ? 'Elegí el tipo o escribí una nota y se guarda solo. <kbd>Esc</kbd> lo descarta.' : 'Arrastrá sobre las horas para crear un turno, o tocá uno para cambiarlo.')}</p>
     </div>`;
   const ed = $('editor');
@@ -1431,10 +1463,10 @@ function renderEditor(focus){
     <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
     ${hol ? `<span class="dhol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}">${hol.name}</span>` : ''}
     <div class="dbody">
-      ${calMode === 'week' ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
+      ${calMode === 'week' && !isMobile() ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
       ${formHTML}
     </div>`;
-  ed.classList.toggle('wkform', calMode === 'week'); document.body.classList.toggle('wkside', calMode === 'week');
+  ed.classList.toggle('wkform', calMode === 'week' && !isMobile()); document.body.classList.toggle('wkside', calMode === 'week');
   if (focus){ const f = $('fIn'); f && f.focus(); }
 }
 
@@ -1442,9 +1474,82 @@ function renderEditor(focus){
 const undoStack = [];
 const snap = x => ({in:x.in, out:x.out, cat:x.cat, note:x.note||''});
 const findShift = id => { for (const k in days){ const x = (days[k]||[]).find(z => z.id === id); if (x) return {k, s:x}; } return null; };
+function repHTML(){
+  const cur = form.id && findShift(form.id), sr = cur && cur.s.ser && series[cur.s.ser];
+  if (sr) return `<div class="reprow"><span class="repinfo">↻ ${FREQ[sr.freq]}</span><div class="scope" role="radiogroup" aria-label="Los cambios van a"><button data-scope="one" aria-checked="${form.scope !== 'next'}" role="radio">Solo este</button><button data-scope="next" aria-checked="${form.scope === 'next'}" role="radio">Este y los que siguen</button></div></div>`;
+  const v = form.rep || '';
+  return `<div class="reprow"><label class="replbl" for="fRep">Repetir</label><select id="fRep"><option value=""${v ? '' : ' selected'}>No se repite</option>${Object.entries(FREQ).map(([k, t]) => `<option value="${k}"${v === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+}
 const blankForm = () => ({in:'', out:'', note:'', cat:(form && form.cat) || last.cat});
 async function dbUpdate(id, n){ if (DEMO) return true; const { error } = await sb.from('shifts').update({start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null, ...(n.day ? {day:n.day} : {})}).eq('id', id); if (error) console.error(error); return !error; }
 async function dbInsert(k, n){ if (DEMO) return 'd' + Math.random().toString(36).slice(2, 9); const { data, error } = await sb.from('shifts').insert({day:k, start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).select('id').single(); if (error) console.error(error); return error ? null : data.id; }
+// ---------- eventos que se repiten (se cargan hasta un año para adelante y se van extendiendo solos) ----------
+const FREQ = {day:'Todos los días', week:'Una vez por semana', month:'Una vez por mes'};
+const dKey = dt => keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate());
+const kDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+function serDates(sr, after, upto){
+  const st = kDate(sr.start_day), out = [];
+  for (let n = 1; n < 2000; n++){
+    let dt;
+    if (sr.freq === 'month'){ dt = new Date(st.getFullYear(), st.getMonth() + n, st.getDate()); if (dt.getDate() !== st.getDate()) continue; }
+    else dt = new Date(st.getFullYear(), st.getMonth(), st.getDate() + n * (sr.freq === 'week' ? 7 : 1));
+    const k = dKey(dt); if (k > upto) break; if (k > after) out.push(k);
+  }
+  return out;
+}
+const serOcc = id => { const l = []; for (const k in days) for (const x of days[k]) if (x.ser === id) l.push({k, s:x}); return l.sort((a, b) => a.k.localeCompare(b.k)); };
+async function extendSeries(){
+  const t = new Date(), horizon = dKey(new Date(t.getFullYear() + 1, t.getMonth(), t.getDate()));
+  for (const sr of Object.values(series)){
+    const upto = sr.until && sr.until < horizon ? sr.until : horizon;
+    if (sr.made_until >= upto) continue;
+    const occ = serOcc(sr.id), tpl = occ[occ.length - 1]; if (!tpl) continue;
+    const ks = serDates(sr, sr.made_until, upto); if (!ks.length){ sr.made_until = upto; continue; }
+    const n = snap(tpl.s), ids = await dbInsertMany(ks.map(k => ({day:k, start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null, series_id:sr.id})));
+    if (!ids) continue;
+    ks.forEach((k, i) => { days[k] = sortShifts([...(days[k]||[]), {...n, id: ids[i], ser: sr.id}]); });
+    sr.made_until = upto; await dbSeries(sr.id, {made_until: upto});
+  }
+}
+async function dbInsertMany(rows){
+  if (DEMO) return rows.map(() => 'd' + Math.random().toString(36).slice(2, 9));
+  const ids = [];
+  for (let i = 0; i < rows.length; i += 200){ const { data, error } = await sb.from('shifts').insert(rows.slice(i, i + 200)).select('id'); if (error){ console.error(error); return null; } ids.push(...data.map(x => x.id)); }
+  return ids;
+}
+async function dbSeries(id, patch){ if (DEMO) return true; const { error } = await sb.from('series').update(patch).eq('id', id); if (error) console.error(error); return !error; }
+// empieza a repetir un evento ya guardado
+async function makeSeries(id, freq){
+  const f = findShift(id); if (!f) return;
+  let sid = 's' + Math.random().toString(36).slice(2, 9);
+  if (!DEMO){ const { data, error } = await sb.from('series').insert({freq, start_day: f.k, made_until: f.k}).select('id').single(); if (error){ console.error(error); toast('No se pudo hacer que se repita. Probá de nuevo.', true); return; } sid = data.id; await sb.from('shifts').update({series_id: sid}).eq('id', id); }
+  series[sid] = {id: sid, freq, start_day: f.k, until: null, made_until: f.k};
+  f.s.ser = sid;
+  await extendSeries();
+  refresh();
+  toast(`${FREQ[freq]}, desde el ${kDate(f.k).getDate()} de ${MONTHS[kDate(f.k).getMonth()]}`);
+}
+// cambia los que siguen (mismo horario, tipo y nota que este)
+async function applyFollowing(sh, k){
+  const n = snap(sh), later = serOcc(sh.ser).filter(o => o.k > k);
+  if (!later.length) return;
+  if (!DEMO){ const { error } = await sb.from('shifts').update({start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null}).eq('series_id', sh.ser).gt('day', k); if (error){ console.error(error); toast('No se pudieron cambiar los que siguen.', true); return; } }
+  for (const o of later){ Object.assign(o.s, n); sortShifts(days[o.k]); }
+  toast(`Cambiados también los ${later.length} que siguen`);
+}
+// borra este y los que siguen; deja de repetirse
+async function deleteFollowing(id){
+  const f = findShift(id); if (!f || !f.s.ser) return deleteShift(id);
+  const sid = f.s.ser, gone = serOcc(sid).filter(o => o.k >= f.k), sr = series[sid];
+  const prevDay = dKey(new Date(kDate(f.k).getFullYear(), kDate(f.k).getMonth(), kDate(f.k).getDate() - 1));
+  if (!DEMO){ const { error } = await sb.from('shifts').delete().eq('series_id', sid).gte('day', f.k); if (error){ console.error(error); toast('No se pudo borrar. Probá de nuevo.', true); return; } }
+  const old = sr ? {until: sr.until, made_until: sr.made_until} : null;
+  if (sr){ sr.until = prevDay; await dbSeries(sid, {until: prevDay}); }
+  for (const o of gone) dropLocal(o.s.id);
+  undoStack.push({type:'bulkdel', sid, old, list: gone.map(o => ({k:o.k, s:{...snap(o.s), ser: sid}}))});
+  form = blankForm(); refresh();
+  toast(`Borrados ${gone.length} eventos. Ctrl+Z los vuelve a poner.`);
+}
 async function dbDelete(id){ if (DEMO) return true; const { error } = await sb.from('shifts').delete().eq('id', id); if (error) console.error(error); return !error; }
 function moveLocal(sh, from, to){ days[from] = (days[from]||[]).filter(x => x !== sh); if (!days[from].length) delete days[from]; days[to] = sortShifts([...(days[to]||[]), sh]); }
 function dropLocal(id){ for (const k in days){ if (days[k].some(x => x.id === id)){ days[k] = days[k].filter(x => x.id !== id); if (!days[k].length) delete days[k]; } } }
@@ -1475,12 +1580,14 @@ async function saveForm(f){
     if (!await dbUpdate(f.id, n)){ f.dirty = true; toast('No se pudo guardar. Revisá la conexión.', true); return; }
     if (!f.undo){ undoStack.push({type:'update', id:f.id, before}); f.undo = true; }
     Object.assign(cur.s, n); sortShifts(days[k]);
+    if (f.scope === 'next' && cur.s.ser) await applyFollowing(cur.s, k);
   } else {
     k = f.k || keyOf(sel.y, sel.m, sel.d);
     const id = await dbInsert(k, n);
     if (!id){ f.dirty = true; toast('No se pudo guardar. Revisá la conexión.', true); return; }
     days[k] = sortShifts([...(days[k]||[]), {...n, id}]);
     f.id = id; f.undo = true; undoStack.push({type:'insert', id});
+    if (f.rep){ const fr = f.rep; f.rep = null; await makeSeries(id, fr); }
   }
   last = {in:n.in, out:n.out, cat:n.cat}; localStorage.setItem('misHoras.last', JSON.stringify(last));
   const span = x => { const a = toMin(x.in); let b = toMin(x.out); if (b <= a) b += 1440; return [a, b]; };
@@ -1509,6 +1616,9 @@ async function undo(){
     if (!findShift(op.id)) return undo();
     ok = await dbDelete(op.id);
     if (ok){ dropLocal(op.id); if (form && form.id === op.id) form = blankForm(); }
+  } else if (op.type === 'bulkdel'){
+    const ids = await dbInsertMany(op.list.map(o => ({day:o.k, start_time:o.s.in, end_time:o.s.out, cat:o.s.cat, note:o.s.note||null, series_id: series[op.sid] ? op.sid : null}))); ok = !!ids;
+    if (ok){ op.list.forEach((o, i) => { days[o.k] = sortShifts([...(days[o.k]||[]), {...o.s, id: ids[i]}]); }); if (series[op.sid] && op.old){ Object.assign(series[op.sid], op.old); await dbSeries(op.sid, op.old); } }
   } else if (op.type === 'delete'){
     const id = await dbInsert(op.k, op.s); ok = !!id;
     if (ok){ days[op.k] = sortShifts([...(days[op.k]||[]), {...snap(op.s), id}]); undoStack.forEach(o => { if (o.id === op.s.id) o.id = id; }); }
@@ -1570,7 +1680,12 @@ ed.addEventListener('click', e => {
     const inp = document.querySelector(`.cename[data-ck="${c.key}"]`); if (inp){ inp.focus(); inp.select(); }
     return;
   }
-  if (e.target.closest('#delBtn')){ const id = form.id; flushSave().then(() => deleteShift(id)); return; }
+  if (e.target.closest('#delBtn')){ const id = form.id, cur = findShift(id); if (cur && cur.s.ser){ form.delAsk = true; renderEditor(false); return; } flushSave().then(() => deleteShift(id)); return; }
+  if (e.target.closest('#delNo')){ form.delAsk = false; renderEditor(false); return; }
+  if (e.target.closest('#delOne')){ const id = form.id; flushSave().then(() => deleteShift(id)); return; }
+  if (e.target.closest('#delNext')){ const id = form.id; flushSave().then(() => deleteFollowing(id)); return; }
+  const sc = e.target.closest('[data-scope]');
+  if (sc){ form.scope = sc.dataset.scope; renderEditor(false); if (form.scope === 'next'){ const cur = findShift(form.id); if (cur){ flushSave().then(async () => { await applyFollowing(cur.s, cur.k); refresh(); }); } } return; }
   if (e.target.closest('#doneBtn')){ flushSave().then(() => { form = blankForm(); renderEditor(false); }); return; }
   const ev = e.target.closest('.tl-ev[data-eid]'); if (ev && !e.target.closest('.px')){ if (justMoved) return; editShift(ev.dataset.eid); return; }
   if (e.target.closest('#sheetClose')) closeSheet();
@@ -1658,6 +1773,13 @@ ed.addEventListener('input', e => {
 });
 ed.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'fRep'){
+    const v = t.value || null;
+    if (!v){ form.rep = null; return; }
+    if (form.id){ const id = form.id; flushSave().then(() => makeSeries(id, v)); }
+    else { form.rep = v; if (parseTime(form.in) && parseTime(form.out)){ markDirty(); queueSave(0); } else toast('Poné la entrada y la salida, y se va a repetir', false); }
+    return;
+  }
   if (t.matches('[data-cpaid]')){ const c = catOf(t.dataset.cpaid); c.paid = t.checked; saveCat(c); applyCats(); renderCal(); return; }
   if (t.matches('.cename') && !t.value.trim()){ const c = catOf(t.dataset.ck); c.name = 'Sin nombre'; t.value = c.name; saveCat(c); applyCats(); renderCal(); return; }
   if (e.target.id !== 'fIn' && e.target.id !== 'fOut') return;
@@ -2435,7 +2557,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 35;
+const APP_V = 36;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
