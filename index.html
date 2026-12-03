@@ -763,6 +763,12 @@ body.sheet .fabs{display:none}
 .asno{height:52px;padding:0 18px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);font-size:16px;font-weight:600;color:var(--ink-2)}
 .updbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:14px;background:var(--accent);color:#fff;font-size:15px;font-weight:550;box-shadow:var(--shadow-lg);white-space:nowrap}
 .updbar[hidden]{display:none}
+.pushbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:65;display:flex;align-items:center;gap:8px;padding:10px 8px 10px 14px;border-radius:16px;background:oklch(30% .02 260);color:#fff;font-size:15px;font-weight:550;box-shadow:var(--shadow-lg)}
+.pushbar[hidden]{display:none}
+.pushbar span{flex:1;line-height:1.25}
+.pushbar button{border:0;border-radius:11px;background:oklch(62% .15 150);color:#fff;font-weight:700;font-size:15px;height:40px;padding:0 14px;flex:none}
+.pushbar .pushno{background:transparent;color:oklch(85% .01 260);padding:0 8px;font-size:18px}
+body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bottom))}
 .updbar button{border:0;border-radius:10px;background:#fff;color:var(--accent);font-weight:700;font-size:15px;height:34px;padding:0 14px}
 @media (min-width:981px){
   .mhead,.yhead{display:flex}
@@ -850,7 +856,10 @@ body.sheet .fabs{display:none}
 .editor.wkform .dbody{grid-template-columns:1fr!important}
 .editor.wkform .dform{border-left:0!important;padding-left:0!important;max-height:none!important}
 @media (min-width:761px){
-  body{--sumw:clamp(460px,38vw,600px)}
+  body{--sumw:clamp(600px,49vw,780px)}
+  #v-stats .ytot{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;flex-wrap:nowrap}
+  #v-stats .yt{min-width:0}
+  #v-stats .yt small,#v-stats .yt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.wkside{--sidew:400px!important}
   #v-stats{display:block!important;position:fixed;top:0;right:0;bottom:0;width:var(--sumw);z-index:44;background:var(--bg,var(--surface));border-left:1px solid var(--line);box-shadow:-12px 0 24px -20px oklch(25% .024 260/.35);transform:translateX(104%);visibility:hidden;transition:transform .42s var(--ease),visibility 0s .42s;overflow-y:auto!important;zoom:1}
   body.sumopen #v-stats{transform:none;visibility:visible;transition:transform .42s var(--ease)}
@@ -1116,6 +1125,7 @@ body.sheet .fabs{display:none}
 </div>
 
 <button class="recpill" id="recPill" hidden><span id="recTxt">Te escucho…</span></button>
+<div class="pushbar" id="pushBar" hidden><span id="pushTxt">¿Querés que te avise de tus turnos?</span><button id="pushOk">Activar avisos</button><button class="pushno" id="pushNo" aria-label="Ahora no">✕</button></div>
 <div class="updbar" id="updBar" role="status" hidden><span>Hay una versión nueva</span><button id="updBtn">Actualizar</button></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></div>
@@ -1401,7 +1411,7 @@ function openDay(y,m,d, focus=true, sheet=false){
 }
 // En la compu la agenda del día queda abierta al costado y achica el calendario; se cierra solo con la cruz.
 const refit = () => { requestAnimationFrame(fitDays); setTimeout(fitDays, 460); };
-function openSheet(){ if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { $('side').classList.add('dayopen'); if (!document.body.classList.contains('split')){ document.body.classList.add('split'); refit(); } } }
+function openSheet(){ if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { if (document.body.classList.contains('sumopen')) setSum(false); $('side').classList.add('dayopen'); if (!document.body.classList.contains('split')){ document.body.classList.add('split'); refit(); } } }
 function closeSheet(){ document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); if (document.body.classList.contains('split')){ document.body.classList.remove('split'); refit(); } $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
 
 // ---------- feriados y fechas festivas de Argentina ----------
@@ -2256,7 +2266,9 @@ function selectMonth(y, m){
 $('rprev').onclick = () => goMonth(-12);
 $('rnext').onclick = () => goMonth(12);
 // En la compu el resumen es un panel a la derecha que queda abierto hasta cerrarlo
+// solo un panel lateral a la vez: abrir el resumen cierra el del día (y al revés)
 function setSum(on){
+  if (on && !isMobile()) closeSheet();
   document.body.classList.toggle('sumopen', on);
   if (on) renderSummary();
   document.querySelector('.tab[data-view="stats"]').setAttribute('aria-pressed', on);
@@ -2671,7 +2683,48 @@ async function start(session){
   $('who').textContent = 'Conectada';
   $('app').hidden = false;
   openDay(sel.y, sel.m, sel.d, false);
+  setTimeout(offerPush, 1500);
 }
+// ---------- avisos al celular (1 hora antes y a la hora de cada evento) ----------
+const VAPID_PUB = 'BOGSVnRfavTVlh0uie_oKxTll4LV90C9hlX_BEd6_9Tk-jw1mzJgC84vIVdMDWZz9YIlEYWUqw_tRMxzTqAIuLI';
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function savePushSub(sub){
+  if (DEMO) return true;
+  const j = sub.toJSON();
+  const { error } = await sb.from('push_subs').upsert({endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth}, {onConflict: 'endpoint'});
+  if (error) console.error(error); return !error;
+}
+async function offerPush(){
+  if (!isMobile() || localStorage.getItem('misHoras.pushNo') === '1') return;
+  if (isIOS() && !standalone()){  // en iPhone los avisos solo andan con la app en la pantalla de inicio
+    if (localStorage.getItem('misHoras.pushHint')) return;
+    $('pushTxt').textContent = 'Para recibir avisos: Compartir → "Agregar a inicio" y abrí la app desde ese ícono';
+    $('pushOk').hidden = true; $('pushBar').hidden = false;
+    $('pushNo').onclick = () => { $('pushBar').hidden = true; localStorage.setItem('misHoras.pushHint', '1'); };
+    return;
+  }
+  if (!pushOK() || Notification.permission === 'denied') return;
+  if (Notification.permission === 'granted'){  // ya los tiene: se asegura de que el servidor tenga este celular
+    try{ const r = await navigator.serviceWorker.ready; const s = await r.pushManager.getSubscription() || await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB)}); await savePushSub(s); }catch(e){ console.error(e); }
+    return;
+  }
+  $('pushOk').hidden = false; $('pushBar').hidden = false;
+}
+$('pushNo').onclick = () => { $('pushBar').hidden = true; localStorage.setItem('misHoras.pushNo', '1'); };
+$('pushOk').onclick = async () => {
+  try{
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted'){ $('pushBar').hidden = true; toast('Sin permiso no te puedo avisar. Se activa desde Ajustes del teléfono.', true); return; }
+    const r = await navigator.serviceWorker.ready;
+    const s = await r.pushManager.getSubscription() || await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUB)});
+    $('pushBar').hidden = true;
+    if (await savePushSub(s)) toast('Listo: te aviso 1 hora antes y a la hora de cada evento');
+    else toast('No se pudieron activar los avisos. Probá de nuevo.', true);
+  }catch(e){ console.error(e); $('pushBar').hidden = true; toast('No se pudieron activar los avisos en este teléfono', true); }
+};
 // Modo demo solo en la compu de desarrollo (localhost/?demo): datos de ejemplo, sin tocar la nube.
 const DEMO = ['localhost','127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('demo');
 if (DEMO){
@@ -2695,7 +2748,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 46;
+const APP_V = 47;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
