@@ -615,6 +615,22 @@ td.warn{color:var(--danger);font-weight:600}
 #tl .tl-ev[data-eid]{cursor:grab}
 .day .px,#tl .px{cursor:pointer}
 #tl .tl-ev .rs{cursor:ns-resize}
+
+/* agenda del día abierta al costado: el calendario se achica y se puede trabajar en los dos a la vez */
+.side-grip{display:none}
+@media (min-width:761px){
+  body{--sidew:clamp(440px,46vw,780px)}
+  .side{width:var(--sidew)}
+  #v-cal{transition:padding-right .42s var(--ease)}
+  body.split #v-cal{padding-right:var(--sidew)}
+  body.split .side .editor{border-radius:0;box-shadow:-1px 0 0 var(--line),-12px 0 24px -20px oklch(25% .08 285/.35)}
+  body.statsview .side{display:none}
+  body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
+  body.resizing #v-cal,body.resizing .side{transition:none}
+  .side-grip{display:block;position:absolute;left:-5px;top:0;bottom:0;width:10px;z-index:3;cursor:col-resize;touch-action:none}
+  .side-grip::after{content:"";position:absolute;left:3px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:3px;background:oklch(80% .02 285);transition:background .15s,height .15s}
+  .side-grip:hover::after,body.resizing .side-grip::after{background:var(--accent);height:64px;margin-top:-32px}
+}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -676,7 +692,7 @@ td.warn{color:var(--danger);font-weight:600}
   </div>
 </main>
 
-<aside class="side" id="side"><div class="panel editor" id="editor"></div></aside>
+<aside class="side" id="side"><div class="side-grip" id="sideGrip" title="Arrastrá para achicar o agrandar la agenda del día"></div><div class="panel editor" id="editor"></div></aside>
 
 <main id="v-stats" class="view">
   <div class="stats">
@@ -946,8 +962,10 @@ function openDay(y,m,d, focus=true, sheet=false){
   renderEditor(focus && !isMobile());
   if (sheet) openSheet();
 }
-function openSheet(){ if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { $('side').classList.add('dayopen'); $('scrim').classList.add('on'); } }
-function closeSheet(){ document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
+// En la compu la agenda del día queda abierta al costado y achica el calendario; se cierra solo con la cruz.
+const refit = () => { requestAnimationFrame(fitDays); setTimeout(fitDays, 460); };
+function openSheet(){ if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { $('side').classList.add('dayopen'); if (!document.body.classList.contains('split')){ document.body.classList.add('split'); refit(); } } }
+function closeSheet(){ document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); if (document.body.classList.contains('split')){ document.body.classList.remove('split'); refit(); } $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
 
 // ---------- feriados y fechas festivas de Argentina ----------
 const holCache = {};
@@ -1299,6 +1317,25 @@ ed.addEventListener('change', e => {
   p.style.top = pc(a) + '%'; p.style.height = (pc(b) - pc(a)) + '%';
 });
 
+// borde izquierdo de la agenda del día: se arrastra para cambiar el ancho (queda guardado)
+{
+  const saved = +localStorage.getItem('misHoras.sideW');
+  if (saved) document.body.style.setProperty('--sidew', saved + 'px');
+  let g = null;
+  $('sideGrip').addEventListener('pointerdown', e => {
+    const side = $('side'), r = side.getBoundingClientRect();
+    g = {k: side.offsetWidth / r.width, right: r.right}; e.preventDefault();
+    $('sideGrip').setPointerCapture(e.pointerId); document.body.classList.add('resizing');
+  });
+  $('sideGrip').addEventListener('pointermove', e => {
+    if (!g) return;
+    const vw = innerWidth * g.k, w = Math.round(Math.max(380, Math.min(vw - 460, (g.right - e.clientX) * g.k)));
+    document.body.style.setProperty('--sidew', w + 'px'); fitDays();
+  });
+  const end = () => { if (!g) return; g = null; document.body.classList.remove('resizing'); const w = parseInt(getComputedStyle(document.body).getPropertyValue('--sidew')); if (w) localStorage.setItem('misHoras.sideW', w); fitDays(); };
+  $('sideGrip').addEventListener('pointerup', end); $('sideGrip').addEventListener('pointercancel', end);
+}
+
 // ---------- calendar events ----------
 $('grid').addEventListener('click', e => {
   const x = e.target.closest('[data-delid]');
@@ -1325,7 +1362,8 @@ document.addEventListener('keydown', e => {
     // un horario marcado que todavía no se guardó: se descarta
     if (form && !form.id && (form.in || form.out) && !e.target.matches?.('.cename')){ if (pend === form){ clearTimeout(saveT); pend = null; } form = blankForm(); renderEditor(false); return; }
     if (form && form.id){ flushSave(); form = blankForm(); renderEditor(false); return; }
-    closeSheet(); return;
+    if (isMobile()) closeSheet();
+    return;
   }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches?.('input, textarea')){ e.preventDefault(); undo(); return; }
   if (!$('v-cal').classList.contains('on') || $('chat').classList.contains('on')) return;
@@ -1412,6 +1450,7 @@ placeTabs('cal');
 addEventListener('resize', () => placeTabs($('v-stats').classList.contains('on') ? 'stats' : 'cal'));
 function showView(v){
   placeTabs(v);
+  document.body.classList.toggle('statsview', v === 'stats');
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view===v));
   $('v-cal').classList.toggle('on', v==='cal');
   $('v-stats').classList.toggle('on', v==='stats');
