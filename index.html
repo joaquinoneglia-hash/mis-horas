@@ -1018,7 +1018,7 @@ body.sheet .fabs{display:none}
 </section>
 </div>
 
-<button class="recpill" id="recPill" hidden><i></i><span id="recTxt">Te escucho… tocá para terminar</span></button>
+<button class="recpill" id="recPill" hidden><i></i><span id="recTxt">Te escucho…</span></button>
 <div class="updbar" id="updBar" role="status" hidden><span>Hay una versión nueva</span><button id="updBtn">Actualizar</button></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></div>
@@ -2123,7 +2123,7 @@ function askNow(){
   const pill = $('recPill');
   listen({btn: isMobile() ? 'fabAsk' : 'askBtn', active: () => asking,
     onInterim: t => { $('recTxt').textContent = t; },
-    onState: on => { pill.hidden = !on; if (on) $('recTxt').textContent = 'Te escucho… tocá para terminar'; $('fabAsk').classList.toggle('rec', on); $('askBtn').classList.toggle('rec', on); },
+    onState: on => { pill.hidden = !on; if (on) $('recTxt').textContent = 'Te escucho…'; $('fabAsk').classList.toggle('rec', on); $('askBtn').classList.toggle('rec', on); },
     onText: t => { asking = false; askToDay(t); }});
 }
 // el bloque propuesto (verde/rojo) se arrastra a otro horario y se vuelve a fijar si está libre
@@ -2317,13 +2317,16 @@ function listen({btn, onText, onInterim, active, onState}){
   speechSynthesis.cancel(); beep(true);
   rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
   wantStop = false;
-  let text = '';
+  let text = '', prev = '', silT = null;
   const set = on => { const b = $(btn); if (b) b.classList.toggle('rec', on); onState && onState(on); };
+  // 4 segundos callada después de hablar: se toma como que terminó
+  const quiet = () => { clearTimeout(silT); silT = setTimeout(() => { if (recording){ wantStop = true; rec.stop(); } }, 4000); };
   rec.onstart = () => { recording = true; set(true); };
-  rec.onresult = e => { text = Array.from(e.results).map(r => r[0].transcript).join(' '); onInterim && onInterim(text); };
+  rec.onresult = e => { text = (prev + ' ' + Array.from(e.results).map(r => r[0].transcript).join(' ')).trim(); onInterim && onInterim(text); if (text) quiet(); };
   rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Hay que permitir el micrófono para hablar', true); };
   rec.onend = () => {
-    if (!wantStop && active()){ try{ rec.start(); return; }catch{} }  // se cortó solo por silencio: sigue escuchando
+    if (!wantStop && active()){ prev = text; try{ rec.start(); return; }catch{} }  // se cortó solo: sigue escuchando
+    clearTimeout(silT);
     recording = false; set(false);
     if (!active()) return;
     beep(false);
@@ -2420,7 +2423,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 33;
+const APP_V = 34;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
