@@ -632,6 +632,73 @@ td.warn{color:var(--danger);font-weight:600}
   .side-grip::after{content:"";position:absolute;left:3px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:3px;background:oklch(80% .0060 260);transition:background .15s,height .15s}
   .side-grip:hover::after,body.resizing .side-grip::after{background:var(--accent);height:64px;margin-top:-32px}
 }
+
+/* ---------- vista de semana ---------- */
+.mshort{display:none}
+.mtitle .mlong,.mtitle .mshort,.mtitle .wm1{color:inherit;font-weight:inherit}
+.grid.week{grid-auto-rows:minmax(0,1fr)}
+.grid.week .day{min-height:420px}
+.grid.week .shift{white-space:normal}
+.grid.week .shift .dt{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.delbtn{color:var(--danger);border-color:oklch(85% .05 25)}
+.dform .actions{flex-wrap:wrap;align-items:center}
+@media (min-width:981px){ .grid.week .day{min-height:0} }
+
+/* ---------- celular: todo en una pantalla, sin scroll ---------- */
+@media (max-width:760px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  #app:not([hidden]){height:100dvh;display:flex;flex-direction:column}
+  .top{display:none}
+  .view.on{flex:1;min-height:0}
+  #v-cal.on{display:flex;flex-direction:column}
+  #v-stats.on{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .cal-layout{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))}
+  .cal-layout > section{flex:1;min-height:0;display:flex;flex-direction:column}
+  .stats{padding:calc(8px + env(safe-area-inset-top)) 8px 90px}
+  .mhead,.yhead{flex-wrap:nowrap;gap:4px;margin:0 2px 6px!important}
+  .mtitle{font-size:19px!important;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 2px 0 0}
+  .mtitle .wy,.mtitle .wm1{display:none}
+  .mtitle.wk{font-size:16px!important;letter-spacing:-.02em}
+  .cal-layout > section,.mhead,.cal{min-width:0;max-width:100%}
+  .mlong{display:none}.mshort{display:inline}
+  .mhead .iconbtn,.yhead .iconbtn{width:32px;height:32px;border-radius:9px}
+  .mhead .iconbtn svg,.yhead .iconbtn svg{width:17px;height:17px}
+  .mhead .tabs,.yhead .tabs{margin-left:4px;padding:2px;border-radius:9px;flex:none}
+  .tab{padding:6px 8px!important;font-size:13px!important;border-radius:7px}
+  .cal{flex:1;min-height:0;display:flex;flex-direction:column}
+  .grid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .day{min-height:0!important;overflow:hidden}
+  .grid.week .day{min-height:0}
+  .dtop{flex-direction:row!important;justify-content:center;gap:3px}
+  .hol{order:-1!important}
+  .shift .l{display:inline!important}.shift .s{display:none!important}
+  .shift,.shift.c-trabajo{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+  .grid.week .shift,.grid.week .shift.c-trabajo{white-space:normal;font-size:11px;padding:1px 2px 1px 3px}
+  .grid.week .shift .dt{display:-webkit-box!important;font-weight:500;color:oklch(25% .006 260)}
+  .px{display:grid}
+  .shift .px{display:none!important}
+  .fab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+  /* agenda del día: pantalla completa, sin fondo oscuro y sin mover lo de atrás */
+  .scrim{display:none}
+  .editor{top:0;bottom:0;max-height:none;height:100dvh;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));overflow:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;box-shadow:none}
+  .editor::before{display:none}
+  .editor h2{font-size:20px;margin:2px 0 0}
+  .editor .sub{font-size:13.5px}
+  .dbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .dform{order:-1;flex:none;max-height:58%;overflow-y:auto;overscroll-behavior:contain}
+  .dform .newlbl{display:none}
+  .srow{grid-template-columns:1fr 1fr 2fr;gap:6px;margin-top:0}
+  .srow .field label{font-size:12px}
+  .srow .tin{height:40px;font-size:16px}
+  .catlbl{margin-top:6px}
+  .catlist{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .catopt{min-height:36px;font-size:14px;padding:0 10px}
+  .dform .actions{margin-top:8px}
+  .dform .actions .secondary{height:40px}
+  .dcol{flex:1;min-height:0}
+  .tl{flex:1;min-height:0!important;height:auto!important;margin:6px 2px 4px 30px;touch-action:none}
+  .tl-ev .px{display:grid}
+}
 </style>
 <style id="catStyle"></style>
 </head>
@@ -662,7 +729,8 @@ td.warn{color:var(--danger);font-weight:600}
   </div>
   <button class="askbtn" id="askBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Preguntar</button>
   <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-view="cal">Calendario</button>
+    <button class="tab" role="tab" aria-selected="true" data-view="cal" data-mode="month">Mes</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="cal" data-mode="week">Semana</button>
     <button class="tab" role="tab" aria-selected="false" data-view="stats"><span class="tl-l">Resumen y estadísticas</span><span class="tl-s">Resumen</span></button>
   </nav>
   <div class="foot">
@@ -888,23 +956,32 @@ const now = new Date();
 let Y = now.getFullYear(), M = now.getMonth();
 let sel = {y:Y, m:M, d:now.getDate()};
 let form = null;
+let calMode = localStorage.getItem('misHoras.mode') === 'week' ? 'week' : 'month';
 let saving = false;
 
 // ---------- calendar ----------
 function renderCal(dir){
-  $('mtitle').innerHTML = `${cap(MONTHS[M])} <span>${Y}</span>`;
-  const lead = (new Date(Y,M,1).getDay()+6)%7;
-  const dim = new Date(Y,M+1,0).getDate();
-  const cells = Math.ceil((lead+dim)/7)*7;
+  const SM = m => cap(MONTHS[m].slice(0,3));
+  let cells = [];
+  if (calMode === 'week'){
+    const base = new Date(sel.y, sel.m, sel.d), off = (base.getDay()+6)%7;
+    for (let i=0;i<7;i++){ const t = new Date(sel.y, sel.m, sel.d - off + i); cells.push({y:t.getFullYear(), m:t.getMonth(), d:t.getDate()}); }
+    const a = cells[0], z = cells[6];
+    $('mtitle').innerHTML = `${a.d}${a.m !== z.m ? `<span class="wm1"> ${SM(a.m)}</span>` : ''}–${z.d} ${SM(z.m)} <span class="wy">${z.y}</span>`;
+  } else {
+    $('mtitle').innerHTML = `<span class="mlong">${cap(MONTHS[M])}</span><span class="mshort">${SM(M)}</span> <span>${Y}</span>`;
+    const lead = (new Date(Y,M,1).getDay()+6)%7, dim = new Date(Y,M+1,0).getDate(), n = Math.ceil((lead+dim)/7)*7;
+    for (let i=0;i<n;i++){ const d = i-lead+1; cells.push(d<1||d>dim ? null : {y:Y, m:M, d}); }
+  }
   const todayK = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
   let h = '';
-  for (let i=0;i<cells;i++){
-    const d = i-lead+1;
-    if (d<1||d>dim){ h += `<div class="day out" aria-hidden="true"></div>`; continue; }
-    const k = keyOf(Y,M,d);
-    const wd = new Date(Y,M,d).getDay();
+  for (const c of cells){
+    if (!c){ h += `<div class="day out" aria-hidden="true"></div>`; continue; }
+    const {y:cy, m:cm, d} = c;
+    const k = keyOf(cy,cm,d);
+    const wd = new Date(cy,cm,d).getDay();
     const list = days[k]||[];
-    const isSel = sel.y===Y&&sel.m===M&&sel.d===d;
+    const isSel = sel.y===cy&&sel.m===cm&&sel.d===d;
     let tot = 0, inner = '', span = 0;
     for (const s of list){
       if (isPaid(s.cat)) tot += shiftMin(s);
@@ -915,9 +992,10 @@ function renderCal(dir){
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
     const hol = holidayOf(k);
-    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
+    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
   }
   const g = $('grid');
+  g.classList.toggle('week', calMode === 'week'); $('mtitle').classList.toggle('wk', calMode === 'week');
   g.innerHTML = h;
   fitDays();
   if (dir){ g.classList.remove('anim','back'); void g.offsetWidth; g.classList.add('anim'); if (dir<0) g.classList.add('back'); }
@@ -1077,7 +1155,7 @@ function renderEditor(focus){
       </div>
       <div class="catlbl"><span>Tipo</span><button class="linkbtn" id="catEditBtn">${catEdit ? 'Listo' : 'Editar tipos'}</button></div>
       ${catListHTML()}
-      ${form.id ? `<div class="actions"><span class="autosave">Se guarda solo</span><button class="secondary" id="doneBtn">Listo</button></div>` : ''}
+      ${form.id ? `<div class="actions"><button class="secondary delbtn" id="delBtn">Borrar turno</button><span class="autosave">Se guarda solo</span><button class="secondary" id="doneBtn">Listo</button></div>` : ''}
       <p class="hint">${form.id ? 'Los cambios se guardan solos. <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.' : (form.in && form.out ? 'Elegí el tipo o escribí una nota y se guarda solo. <kbd>Esc</kbd> lo descarta.' : 'Arrastrá sobre las horas para crear un turno, o tocá uno para cambiarlo.')}</p>
     </div>`;
   const ed = $('editor');
@@ -1223,6 +1301,7 @@ ed.addEventListener('click', e => {
     const inp = document.querySelector(`.cename[data-ck="${c.key}"]`); if (inp){ inp.focus(); inp.select(); }
     return;
   }
+  if (e.target.closest('#delBtn')){ const id = form.id; flushSave().then(() => deleteShift(id)); return; }
   if (e.target.closest('#doneBtn')){ flushSave().then(() => { form = blankForm(); renderEditor(false); }); return; }
   const ev = e.target.closest('.tl-ev[data-eid]'); if (ev && !e.target.closest('.px')){ if (justMoved) return; editShift(ev.dataset.eid); return; }
   if (e.target.closest('#sheetClose')) closeSheet();
@@ -1345,7 +1424,7 @@ $('grid').addEventListener('click', e => {
   const b = e.target.closest('.day[data-d]'); if (!b) return;
   const sh = e.target.closest('.shift[data-sid]');
   form = null;  // espacio en blanco: turno nuevo
-  openDay(Y,M,+b.dataset.d,!sh,true);
+  openDay(+b.dataset.y,+b.dataset.m,+b.dataset.d,!sh,true);
   if (sh) editShift(sh.dataset.sid);  // clic en un turno: se abre para cambiarlo
 });
 function goMonth(delta){
@@ -1353,9 +1432,10 @@ function goMonth(delta){
   const dim = new Date(n.getFullYear(), n.getMonth()+1, 0).getDate();
   openDay(n.getFullYear(), n.getMonth(), Math.min(sel.d, dim), false);
 }
-$('grid').addEventListener('keydown', e => { const b = e.target.closest('.day[data-d]'); if (b && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openDay(Y,M,+b.dataset.d,true,true); } });
-$('prev').onclick = () => goMonth(-1);
-$('next').onclick = () => goMonth(1);
+$('grid').addEventListener('keydown', e => { const b = e.target.closest('.day[data-d]'); if (b && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openDay(+b.dataset.y,+b.dataset.m,+b.dataset.d,true,true); } });
+const stepCal = n => { if (calMode === 'week'){ const t = new Date(sel.y, sel.m, sel.d + 7*n); openDay(t.getFullYear(), t.getMonth(), t.getDate(), false); } else goMonth(n); };
+$('prev').onclick = () => stepCal(-1);
+$('next').onclick = () => stepCal(1);
 $('todayBtn').onclick = () => openDay(now.getFullYear(), now.getMonth(), now.getDate());
 $('mtitle').onclick = () => { if (isMobile()) openDay(now.getFullYear(), now.getMonth(), now.getDate(), false); };
 document.addEventListener('keydown', e => {
@@ -1384,7 +1464,7 @@ let tx = null;
 $('grid').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
 $('grid').addEventListener('touchend', e => {
   if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
-  if (Math.abs(dx) > 70) goMonth(dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 70) stepCal(dx < 0 ? 1 : -1);
 });
 
 // ---------- rate ----------
@@ -1440,20 +1520,20 @@ $('reportBtn').onclick = () => {
 };
 
 // ---------- tabs ----------
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => showView(t.dataset.view));
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { if (t.dataset.mode){ calMode = t.dataset.mode; localStorage.setItem('misHoras.mode', calMode); } showView(t.dataset.view); });
 // las pestañas van arriba, al lado del mes (en el celular quedan en la barra de arriba)
 function placeTabs(v){
   const nav = document.querySelector('nav.tabs');
-  if (isMobile()){ const top = document.querySelector('.top'); if (nav.parentElement !== top) top.insertBefore(nav, top.querySelector('.foot')); return; }
   const host = document.querySelector(v === 'stats' ? '.yhead' : '.mhead');
   host.insertBefore(nav, host.querySelector('.legend'));
 }
 placeTabs('cal');
+document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === 'cal' && t.dataset.mode === calMode));
 addEventListener('resize', () => placeTabs($('v-stats').classList.contains('on') ? 'stats' : 'cal'));
 function showView(v){
   placeTabs(v);
   document.body.classList.toggle('statsview', v === 'stats');
-  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view===v));
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view===v && (!t.dataset.mode || t.dataset.mode===calMode)));
   $('v-cal').classList.toggle('on', v==='cal');
   $('v-stats').classList.toggle('on', v==='stats');
   if (v==='stats') renderSummary(); else renderCal();
