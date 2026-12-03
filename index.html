@@ -875,10 +875,11 @@ body.sheet .fabs{display:none}
 /* ---------- preguntar: grabando, y el horario marcado libre/ocupado ---------- */
 .recpill{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;height:50px;padding:0 20px 0 16px;border:0;border-radius:25px;background:oklch(56% .15 150);color:#fff;font-size:16px;font-weight:650;box-shadow:var(--shadow-lg);animation:pulseg 1.4s infinite}
 .recpill[hidden]{display:none}
-.recpill i{width:14px;height:14px;border-radius:3px;background:#fff}
-.fab.ask.rec,.askbtn.ask.rec{background:oklch(56% .15 150);animation:pulseg 1.4s infinite}
-.tl-sel.ok{border:2px solid oklch(52% .15 150);background:oklch(56% .15 150/.18)}
-.tl-sel.clash{border:2px solid oklch(55% .2 25);background:oklch(60% .2 25/.18)}
+.recpill{background:oklch(24% .006 260);animation:none}
+.fab.ask.rec,.fabs .fab.ask.rec,.askbtn.ask.rec{background:oklch(55% .21 25);animation:pulser 1.4s infinite}
+@keyframes pulser{0%{box-shadow:0 0 0 0 oklch(55% .21 25/.5)}100%{box-shadow:0 0 0 18px oklch(55% .21 25/0)}}
+.tl-sel.ok{border:2px dashed oklch(50% .15 150);background:oklch(56% .15 150/.08)}
+.tl-sel.clash{border:2px dashed oklch(55% .21 25);background:transparent}
 .tl-sel.wq{left:1px;right:1px;z-index:4;font-size:11px;padding:1px 4px;color:var(--ink)}
 .tl-sel.qa{pointer-events:auto;cursor:grab;touch-action:none;z-index:6}
 .recpill{max-width:calc(100% - 120px)}
@@ -1058,7 +1059,7 @@ body.sheet .fabs{display:none}
 </section>
 </div>
 
-<button class="recpill" id="recPill" hidden><i></i><span id="recTxt">Te escucho…</span></button>
+<button class="recpill" id="recPill" hidden><span id="recTxt">Te escucho…</span></button>
 <div class="updbar" id="updBar" role="status" hidden><span>Hay una versión nueva</span><button id="updBtn">Actualizar</button></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></div>
@@ -2250,14 +2251,27 @@ function closeChat(){
 // "?" empieza a escuchar enseguida (botón verde = grabando); al tocarlo de nuevo, abre el día preguntado
 // con el horario marcado: verde si está libre, rojo si se pisa con algo. Ahí se agrega o se descarta.
 let asking = false;
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>';
+// lo que va diciendo, resumido: "¿Libre? · mañana · 17 a 18"
+function shortAsk(t){
+  const p = parseAsk(t), parts = [];
+  if (/\b(libre|disponible|tengo|ocupad|puedo|hay algo)\b|\?/i.test(t)) parts.push('¿Libre?');
+  if (p.date){
+    const k = dKey(p.date), dn = dayName(k).replace(/^el /, ''), m = dn.match(/^(hoy|mañana)/);
+    parts.push(m ? m[1] : `${DOWS[p.date.getDay()].slice(0,3)} ${p.date.getDate()} ${MONTHS[p.date.getMonth()].slice(0,3)}`);
+  }
+  if (p.hasTime) parts.push(p.wholeDay ? 'todo el día' : `${shortT(hhmm(p.inn))} a ${shortT(hhmm(p.out))}`);
+  return parts.length ? parts.join(' · ') : 'Te escucho…';
+}
 function askNow(){
   if (!SR){ openAs('ask'); return; }
   if (recording){ wantStop = true; rec.stop(); return; }
   asking = true;
   const pill = $('recPill');
-  listen({btn: isMobile() ? 'fabAsk' : 'askBtn', active: () => asking,
-    onInterim: t => { $('recTxt').textContent = t; },
-    onState: on => { pill.hidden = !on; if (on) $('recTxt').textContent = 'Te escucho…'; $('fabAsk').classList.toggle('rec', on); $('askBtn').classList.toggle('rec', on); },
+  const fab = $('fabAsk'), qIcon = fab.dataset.q || (fab.dataset.q = fab.querySelector('svg').outerHTML);
+  listen({btn: 'fabAsk', active: () => asking,
+    onInterim: t => { $('recTxt').textContent = shortAsk(t); },
+    onState: on => { pill.hidden = !on; if (on) $('recTxt').textContent = 'Te escucho…'; fab.classList.toggle('rec', on); fab.querySelector('svg').outerHTML = on ? ICON_PAUSE : qIcon; fab.setAttribute('aria-label', on ? 'Terminar de grabar' : 'Preguntar si estoy libre'); },
     onText: t => { asking = false; askToDay(t); }});
 }
 // el bloque propuesto (verde/rojo) se arrastra a otro horario y se vuelve a fijar si está libre
@@ -2557,7 +2571,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 36;
+const APP_V = 37;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
