@@ -901,7 +901,7 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 .wh span{display:none}
 .wtl.first .wh span{display:block;position:absolute;right:calc(100% + 5px);top:-7px;font-size:10.5px;font-weight:600;color:var(--muted);font-style:normal;line-height:1}
 .cal.wkmode{margin-left:24px;overflow:visible}
-.wev{padding:1px 3px 1px 5px;font-size:11.5px;border-radius:5px;border-left:3px solid var(--c);z-index:1}
+.wev{padding:2px 4px 1px 6px;font-size:11.5px;border-radius:6px;z-index:1}
 .wev b{font-size:11px}
 .wev span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .wev.short{gap:5px}
@@ -934,7 +934,7 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
   .cal.wkmode{margin-left:18px}
   .wtl.first .wh span{font-size:9.5px;right:calc(100% + 3px)}
   .wtl .tl-drag{font-size:10px;padding:1px 2px;white-space:nowrap;overflow:hidden;letter-spacing:-.02em;border-radius:5px}
-  .wev{padding:1px 1px 1px 3px;font-size:10px;border-left-width:2px}
+  .wev{padding:1px 2px 1px 4px;font-size:10px}
   .wev b{font-size:9.5px;letter-spacing:-.02em;white-space:normal;line-height:1.15}
   .wev:hover .px{display:none}
 }
@@ -1218,16 +1218,16 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 .tkacts .tkcomp.on{background:oklch(93% .06 150);color:oklch(38% .12 150);box-shadow:none}
 .tkacts .tkcomp svg{width:20px;height:20px}
 /* respuesta a la pregunta */
-.qcard{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:10px 10px 10px 14px;border-radius:14px;border:1.5px solid}
+.qcard{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:8px 0 4px;padding:12px;border-radius:16px;border:1.5px solid}
 .qcard.free{background:oklch(96% .04 150);border-color:oklch(62% .14 150)}
 .qcard.busy{background:oklch(96% .03 25);border-color:oklch(60% .17 25)}
-.qtxt{flex:1;min-width:0}
+.qtxt{min-width:0;padding:0 2px}
 .qtxt b{display:block;font-size:17px;font-weight:700}
 .qcard.free .qtxt b{color:oklch(42% .13 150)}
 .qcard.busy .qtxt b{color:oklch(48% .18 25)}
 .qtxt small{display:block;margin-top:2px;font-size:13px;color:var(--ink-2);line-height:1.3}
-.qgo{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:0;border-radius:12px;font:inherit;font-size:14.5px;font-weight:650;color:#fff;background:oklch(52% .15 150);box-shadow:0 6px 16px -8px oklch(45% .15 150/.6)}
-.qcard.busy .qgo{background:oklch(42% .01 260)}
+.qgo{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 14px;border:0;border-radius:12px;font:inherit;font-size:14.5px;font-weight:650;color:#fff;background:oklch(52% .15 150);box-shadow:0 6px 16px -8px oklch(45% .15 150/.6)}
+.qcard.busy .qgo{background:oklch(55% .19 25);box-shadow:0 6px 16px -8px oklch(50% .19 25/.6)}
 .qgo svg{width:18px;height:18px}
 .qtlwrap{position:relative;flex:1;min-height:0;display:flex}
 .qtl{position:relative;flex:1;height:360px;margin:12px 4px 8px 34px}
@@ -1241,6 +1241,10 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 .qsel.ok b{color:oklch(42% .13 150)}.qsel.clash b{color:oklch(48% .18 25)}
 .grid .day.qok{box-shadow:inset 0 0 0 3px oklch(58% .15 150);background:oklch(96% .04 150)!important}
 .grid .day.qbad{box-shadow:inset 0 0 0 3px oklch(58% .19 25);background:oklch(96% .03 25)!important}
+.grid:not(.week) .day.sel.qbad::after{border-color:oklch(58% .19 25)}
+.grid .day.qbad,.grid .day.qok{box-shadow:none}
+.grid.week .day.qbad::after,.grid.week .day.qok::after{content:"";position:absolute;inset:0;border:3px solid oklch(58% .19 25);border-radius:8px;pointer-events:none;z-index:6}
+.grid.week .day.qok::after{border-color:oklch(58% .15 150)}
 @media (max-width:760px){
   body.askhalf .editor{top:auto!important;height:52dvh!important;border-radius:20px 20px 0 0;box-shadow:0 -14px 40px -12px oklch(20% .01 260/.35)}
   body.askhalf #v-cal{height:48dvh!important;max-height:48dvh!important;min-height:0!important;flex:none!important;padding-bottom:0!important;overflow:hidden}
@@ -1248,7 +1252,8 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
   body.askhalf #grid{flex:1;min-height:0}
   body.askhalf #grid .day{min-height:0!important}
   body.askhalf .qtl{height:auto;min-height:200px}
-  body.askhalf .editor h2{font-size:18px}
+  body.askhalf .editor h2{font-size:18px;padding-right:48px}
+  body.askhalf #wkmap{display:none!important}
 }
 .tkleft{flex:none;font-style:normal;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-2);white-space:nowrap}
 .tkleft.lh{background:oklch(56% .2 25);color:#fff}
@@ -3055,8 +3060,8 @@ function askToDay(t){
   if (!p.date && !p.hasTime){ toast('No entendí el día ni el horario. Probá de nuevo.', true); return; }
   const dt = p.date || new Date(sel.y, sel.m, sel.d);
   form = null; closeChat();
-  // arriba se ve el mes (si estaba en semana, vuelve a la semana al cerrar)
-  if (isMobile() && calMode === 'week'){ document.querySelector('.tab[data-mode="month"]').click(); askPrev = 'week'; }
+  // arriba se ve la semana de ese día (si estaba en mes, vuelve al mes al cerrar)
+  if (isMobile() && calMode !== 'week'){ document.querySelector('.tab[data-mode="week"]').click(); askPrev = 'month'; }
   openDay(dt.getFullYear(), dt.getMonth(), dt.getDate(), false, true);
   const ck = catFromText(t), timed = p.hasTime && !p.wholeDay;
   form = {in: timed ? hhmm(p.inn) : '', out: timed ? hhmm(p.out) : '', note:'', cat: ck || last.cat, open:false, ask: true};
@@ -3410,7 +3415,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 69;
+const APP_V = 70;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
