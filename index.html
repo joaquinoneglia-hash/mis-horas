@@ -1152,6 +1152,9 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 .wtl .tk{font-size:11.5px;gap:3px;padding:0 3px 0 2px;border-radius:6px;min-height:18px}
 .wtl .tk .tkchk{width:17px;height:17px;border-width:1.5px}
 .wtl .tk .tkchk svg{width:10px;height:10px}
+.tkclk{flex:none;display:grid;place-items:center;width:15px;height:15px;color:oklch(50% .15 255);font-style:normal}
+.tkclk svg{width:100%;height:100%}
+.tk.done .tkclk{color:oklch(62% .01 260)}
 .tkms{display:flex;flex-direction:column;gap:2px;margin:1px 0 2px;min-width:0}
 .tkm{display:flex;align-items:center;gap:4px;min-width:0;font-size:12px;line-height:1.25;color:oklch(35% .1 255);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .tkm b{font-weight:700}
@@ -1245,6 +1248,7 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
   .wtl .tk{font-size:9.5px;min-height:16px;gap:2px}
   .wtl .tk b{display:none}
   .wtl .tk .tkchk{width:14px;height:14px}
+  .wtl .tk .tkclk{width:13px;height:13px}
   /* al lado de un evento no entra el texto: queda solo la casilla */
   .wtl .tk.tkside{width:auto;padding:0 2px;gap:0}
   .wtl .tk.tkside span{display:none}
@@ -1623,7 +1627,7 @@ function renderCal(dir){
         const cl = form.ask ? (overlaps(k, a2, b2).length ? ' clash qa' : ' ok qa') : '';
         inner += `<div class="tl-sel wq c-${form.cat}${cl}" style="top:${wp(a2)}%;height:${Math.max(wp(b2) - wp(a2), 3.5)}%"><b>${shortT(form.in)}-${shortT(form.out)}</b></div>`;
       }
-      inner += tasksOf(k).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, wp, list)).join('');
+      inner += tasksOf(k).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, wp, list, true)).join('');
       if (isSel && form && form.task && !form.tid) inner += `<div class="tk tkprev" style="top:${wp(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Recordatorio</span></div>`;
       h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${showNow ? `<i class="wnow${k === nowK ? ' on' : ''}" data-k="${nowK}" style="top:${wp(nowM)}%"></i>` : ''}${inner}</div></div>`;
       continue;
@@ -2512,9 +2516,10 @@ async function tkInsert(t){ if (DEMO) return 't' + Math.random().toString(36).sl
 async function tkPatch(ids, patch){ if (DEMO) return true; const { error } = await sb.from('tasks').update(patch).in('id', [].concat(ids)); if (error) console.error(error); return !error; }
 async function tkRemove(ids){ if (DEMO) return true; const { error } = await sb.from('tasks').delete().in('id', [].concat(ids)); if (error) console.error(error); return !error; }
 // pastilla de tarea en una agenda por horas (día o semana)
-function tkPill(t, pc, list){
+const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>';
+function tkPill(t, pc, list, wk){
   const a = toMin(t.at), busy = (list || []).some(s => { const c = toMin(s.in); let d = toMin(s.out); if (d <= c) d += 1440; return a < d && a + 30 > c; });
-  return `<div class="tk${t.done ? ' done' : ''}${busy ? ' tkside' : ''}" data-tid="${t.id}"${tkPe(t)} style="top:${pc(a)}%" title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="${t.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ICON_CHECK}</button><span><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span></div>`;
+  return `<div class="tk${t.done ? ' done' : ''}${busy ? ' tkside' : ''}" data-tid="${t.id}"${tkPe(t)} style="top:${pc(a)}%" title="${esc(t.title)} · ${t.at}">${wk ? `<i class="tkclk" aria-label="Recordatorio">${ICON_CLOCK}</i>` : `<button class="tkchk" data-tchk="${t.id}" aria-label="${t.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ICON_CHECK}</button>`}<span><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span></div>`;
 }
 // marcar hecha / pendiente
 async function tkToggle(id){
@@ -3314,7 +3319,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 63;
+const APP_V = 64;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
