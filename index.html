@@ -1201,6 +1201,18 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 .tknadd{flex:none;height:48px;font-size:16px;background:oklch(52% .15 255);box-shadow:0 6px 16px -8px oklch(45% .15 255/.6)}
 .tknadd:hover{background:oklch(47% .15 255)}
 .tknadd svg{width:20px;height:20px}
+.tknew:not(.on) .tknrow,.tknew:not(.on) .tknadd{display:none}
+.tknew.on .tknrow,.tknew.on .tknadd{animation:pop .2s var(--ease)}
+/* lista más chica (20 %) para que entren más */
+.tklist .tksec h3,.tklist .tksec summary{font-size:11.5px}
+.tklist .tkrow{padding:8px 10px;gap:10px;border-radius:11px}
+.tklist .tkrow .tkchk{width:23px;height:23px}
+.tklist .tkrow .tkchk svg{width:13px;height:13px}
+.tklist .tkrow b{font-size:13px}
+.tklist .tkrow small{font-size:11px;margin-top:1px}
+.tklist .tkleft{font-size:10.5px;padding:3px 7px}
+.tklist .tksec ul{gap:5px}
+.tklist .tkbulk button{min-height:36px;font-size:12.5px}
 .tkempty{margin:40px 10px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5}
 @media (max-width:760px){
   .tkpanel{width:100%;border-left:0;z-index:60}
@@ -2670,7 +2682,7 @@ function renderTasks(){
 // crear un recordatorio desde el listado: texto, día y hora
 function tkNewReset(clear = true){
   const d = new Date(), m = Math.min(1410, Math.ceil((d.getHours() * 60 + d.getMinutes() + 1) / 30) * 30);
-  if (clear) $('tkNTitle').value = '';
+  if (clear){ $('tkNTitle').value = ''; $('tkNew').classList.remove('on'); }
   $('tkNTitle').classList.remove('bad');
   if (clear || !$('tkNDay').value) $('tkNDay').value = keyOf(d.getFullYear(), d.getMonth(), d.getDate());
   if (clear || !$('tkNAt').value) $('tkNAt').value = hm(m);
@@ -2686,7 +2698,8 @@ $('tkNew').addEventListener('submit', async e => {
   tasks.push({id, day, at, title, done: false}); refreshTasks(); tkNewReset();
   toast(`Recordatorio guardado: ${dayName(day)} a las ${shortT(at)}`);
 });
-$('tkNTitle').addEventListener('input', e => e.target.classList.remove('bad'));
+$('tkNTitle').addEventListener('input', e => { e.target.classList.remove('bad'); $('tkNew').classList.toggle('on', !!e.target.value.trim()); });
+// el día, la hora y el botón aparecen recién al escribir en "¿Qué tenés que hacer?"
 $('tkList').addEventListener('toggle', e => { if (e.target.classList.contains('tkdonesec')) tkDoneOpen = e.target.open; }, true);
 $('tkBtn').onclick = () => document.body.classList.contains('tasksopen') ? closeTasks() : openTasks();
 $('tkClose').onclick = closeTasks;
@@ -3277,7 +3290,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 60;
+const APP_V = 61;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
