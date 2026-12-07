@@ -626,6 +626,9 @@ td.warn{color:var(--danger);font-weight:600}
 .day.sel{background:oklch(97.4% .0042 260);box-shadow:none}
 /* día elegido en la vista mes: borde verde bien visible */
 /* resaltado verde del día elegido: solo en la compu (en el celular el día se abre en pantalla completa) */
+/* semana: el día elegido no se pinta; sábado y domingo siempre en gris clarito (compu y celular) */
+.grid.week .day.sel{background:transparent}
+.grid .day.weekend,.grid .day.weekend:hover,.grid.week .day.weekend.sel{background:oklch(96.6% .003 260)}
 @media (min-width:761px){
 .grid:not(.week) .day.sel{background:oklch(97% .035 150);box-shadow:none;position:relative;z-index:1}
 /* el borde verde va por ENCIMA de los eventos, así nada lo tapa */
@@ -656,6 +659,8 @@ td.warn{color:var(--danger);font-weight:600}
 .tl-ev .rs{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;touch-action:none}
 .tl-ev .rs::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--c);opacity:.5}
 .tl-ev:hover .rs::after{opacity:1}
+.tl-ev.short .rs{bottom:-10px;height:10px}
+.tl-ev.short .rs::after{bottom:4px}
 .autosave{flex:1;align-self:center;font-size:13px;color:var(--muted)}
 .catopt{gap:0;padding:0 14px}
 @media (max-width:760px){
@@ -1185,7 +1190,9 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 .tkpanel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:48;display:flex;flex-direction:column;background:var(--bg,#f7f6fc);border-left:1px solid var(--line);box-shadow:-12px 0 24px -20px oklch(25% .024 260/.35);transform:translateX(104%);visibility:hidden;transition:transform .38s var(--ease),visibility 0s .38s}
 body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .38s var(--ease)}
 .tkhead{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 8px 20px;flex:none}
-.tkhead h2{margin:0;font:700 24px/1.2 var(--font-d)}
+.editor h2.evc{color:oklch(50% .15 150)}
+.editor h2.tkc{color:oklch(50% .15 255)}
+.tkhead h2{margin:0;font:700 24px/1.2 var(--font-d);color:oklch(50% .15 255)}
 .tklist{flex:1;min-height:0;overflow-y:auto;padding:0 14px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .tksec{margin:10px 0 14px}
 .tksec h3,.tksec summary{margin:0 4px 8px;font-size:14px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
@@ -1708,7 +1715,7 @@ function openDay(y,m,d, focus=true, sheet=false){
 // En la compu la agenda del día queda abierta al costado y achica el calendario; se cierra solo con la cruz.
 const refit = () => { requestAnimationFrame(fitDays); setTimeout(fitDays, 460); };
 function openSheet(){ closeTasks(); if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { if (document.body.classList.contains('sumopen')) setSum(false); $('side').classList.add('dayopen'); if (!document.body.classList.contains('split')){ document.body.classList.add('split'); refit(); } } }
-function closeSheet(){ document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); if (document.body.classList.contains('split')){ document.body.classList.remove('split'); refit(); } $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
+function closeSheet(){ if (form && !form.id && !form.tid && (form.in || form.out || form.task)){ form = blankForm(); queueMicrotask(() => { renderCal(); renderEditor(false); }); } document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); if (document.body.classList.contains('split')){ document.body.classList.remove('split'); refit(); } $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
 
 // ---------- feriados y fechas festivas de Argentina ----------
 const holCache = {};
@@ -1878,7 +1885,7 @@ function renderEditor(focus){
   queueMicrotask(markPast);
   ed.innerHTML = `
     <button class="iconbtn sheet-close" id="sheetClose" aria-label="Cerrar la agenda del día" title="Cerrar">${ICON_X}</button>
-    <h2>${cap(DOWS[date.getDay()])} ${d} de ${MONTHS[m]}</h2>
+    ${!form.id && !form.tid ? (form.task ? '<h2 class="edttl tkc">Crear recordatorio</h2>' : '<h2 class="edttl evc">Crear evento</h2>') : `<h2>${cap(DOWS[date.getDay()])} ${d} de ${MONTHS[m]}</h2>`}
     <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
     ${hol ? `<span class="dhol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}">${hol.name}</span>` : ''}
     <div class="dbody">
@@ -3319,7 +3326,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 64;
+const APP_V = 65;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
