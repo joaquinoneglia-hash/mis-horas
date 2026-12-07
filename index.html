@@ -970,8 +970,8 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 /* ---------- botones + (verde) y ? (rosa); micrófono en el panel del día ---------- */
 .fab.alt,.fabs .fab.alt{background:oklch(56% .15 150);color:#fff;border:0}
 .fab.alt:hover{background:oklch(50% .15 150)}
-.fab.ask,.fabs .fab.ask{background:oklch(62% .17 350);color:#fff}
-.fab.ask:hover{background:oklch(56% .17 350)}
+.fab.ask,.fabs .fab.ask{background:linear-gradient(140deg,oklch(58% .2 290),oklch(48% .2 268));color:#fff}
+.fab.ask:hover{background:linear-gradient(140deg,oklch(52% .2 290),oklch(43% .2 268))}
 .askbtn.ask{background:oklch(62% .17 350)}
 .askbtn.ask:hover{background:oklch(56% .17 350)}
 .askbtn.alt{background:oklch(56% .15 150);color:#fff;border:0}
@@ -1109,6 +1109,21 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
   body.tasksopen .botnav{z-index:61}
   #v-stats{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
   #v-cal{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
+  /* una sola fila abajo: Resumen · Recordatorios · Crear · micrófono */
+  .botnav{right:calc(12px + 86px + 56px + 16px);gap:8px}
+  .botnav button{flex:1 1 0;min-width:0;height:56px;padding:0 4px;flex-direction:column;justify-content:center;gap:2px;font-size:12.5px;border-radius:18px}
+  .botnav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #bnTk{flex-grow:1.35;background:oklch(52% .15 255);color:#fff;border-color:oklch(52% .15 255)}
+  body.tasksopen #bnTk{background:oklch(40% .13 258);border-color:oklch(40% .13 258)}
+  .botnav i{top:-6px;right:-2px}
+  .fabs{flex-direction:row;align-items:center;gap:8px}
+  .fabs .fab{height:56px;box-shadow:0 6px 18px -8px oklch(25% .01 260/.45)}
+  .fabs #fabAdd{width:86px;border-radius:18px;flex-direction:column;gap:2px;font-size:12.5px}
+  .fabs #fabAdd span{display:block}
+  .fabs #fabAdd svg{width:22px;height:22px}
+  .fabs #fabAsk{width:56px;border-radius:50%}
+  body.tasksopen .fabs{z-index:61}
+  body.statsview .fabs{display:flex!important}
 }
 
 /* Samsung Internet oscurece las páginas a la fuerza salvo que traigan su "modo oscuro": este es el mismo claro */
@@ -1347,8 +1362,8 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
   <button id="bnTk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.5 9.4"/></svg><span>Recordatorios</span><i id="bnCount" hidden></i></button>
 </div>
 <div class="fabs">
-  <button class="fab alt" id="fabAdd" aria-label="Agregar evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Agregar</span></button>
-  <button class="fab ask" id="fabAsk" aria-label="Preguntar si estoy libre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3v.5"/><path d="M12 18.2v.1"/></svg><span>Preguntar</span></button>
+  <button class="fab alt" id="fabAdd" aria-label="Crear evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Crear</span></button>
+  <button class="fab ask" id="fabAsk" aria-label="Preguntar con la voz si estoy libre" title="Preguntar con la voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Preguntar</span></button>
 </div>
 <div class="scrim" id="scrim"></div>
 <section class="chat" id="chat" aria-label="Asistente" aria-hidden="true">
@@ -3290,7 +3305,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 61;
+const APP_V = 62;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});

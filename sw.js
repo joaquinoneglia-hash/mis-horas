@@ -1,6 +1,6 @@
 // Permite instalar "Mis Horas" como app. Siempre busca la versión nueva en internet;
 // si no hay conexión, muestra la última página guardada.
-const C = 'mis-horas-v61';
+const C = 'mis-horas-v62';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'icon.svg']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
