@@ -341,6 +341,26 @@ body.sheet .fab{display:none}
 @media (max-width:760px){.dform{order:-1}}
 @media (max-width:760px){.tl{flex:none;height:460px}}
 .field.note{grid-column:1 / -1}
+.srow.hasrep{grid-template-columns:1fr 1fr 1.5fr}
+.srow.hasday{grid-template-columns:1.3fr 1fr 1fr}
+.srow.hasday.hasrep{grid-template-columns:1.3fr .95fr .95fr 1.45fr}
+.repf #fRep{width:100%;font-size:15px;font-weight:600;letter-spacing:0;padding:0 6px 0 10px;border-radius:10px}
+@media (min-width:761px){
+  .srow.hasday.hasrep{grid-template-columns:1.25fr 1fr 1fr}
+  .srow.hasday.hasrep .repf{grid-column:1;grid-row:2}
+  .srow.hasday.hasrep .field.note{grid-column:2 / -1;grid-row:2}
+  .srow.hasday #fIn,.srow.hasday #fOut{padding:0 9px}
+  .srow.hasrep:not(.hasday) .field.note{grid-column:1 / -1}
+}
+.dpk{position:relative}
+.dpk .tin{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:17px;font-weight:600;letter-spacing:0;white-space:nowrap;overflow:hidden;padding:0 8px 0 10px}
+.dpk .tin svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.dpkin{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+.dpkin::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}
+.dpk:focus-within .tin{border-color:var(--accent);box-shadow:0 0 0 3px oklch(50% .006 260/.2)}
+.tkwhen.hasday{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.tkwhen.hasday .field{margin-bottom:12px}
+.tkwhen.hasday .dpk .tin{height:48px}
 .field label span{font-weight:400;color:var(--muted)}
 .tin.tnote{font-size:16px;font-weight:500;letter-spacing:0}
 .day.tight .nt{display:none}.day.tight{gap:2px!important}.day.tight .dtotal{position:absolute;top:7px;right:8px;margin:0}.day.tight .dtotal .l{display:none}.day.tight .num{width:28px;height:28px;font-size:16px}
@@ -735,6 +755,15 @@ td.warn{color:var(--danger);font-weight:600}
   .dform{order:-1;flex:none;max-height:58%;overflow-y:auto;overscroll-behavior:contain}
   .dform .newlbl{display:none}
   .srow{grid-template-columns:1fr 1fr 2fr;gap:6px;margin-top:0}
+  .srow.hasday{grid-template-columns:1.35fr .9fr .9fr}
+  .srow.hasrep{grid-template-columns:1fr 1fr 1.6fr}
+  .srow.hasday.hasrep{grid-template-columns:1.12fr .92fr .92fr 1.5fr;gap:5px}
+  .srow.hasday #fIn,.srow.hasday #fOut{padding:0 7px}
+  .srow .dpk .tin{padding:0 3px 0 7px!important}
+  .repf #fRep{font-size:14px;padding:0 2px 0 7px}
+  .srow .dpk .tin{font-size:15px;padding:0 4px 0 8px}
+  .srow .dpk .tin svg{width:13px;height:13px}
+  .editor .sub{display:none!important}
   .srow .field label{font-size:12px}
   .srow .tin{height:40px;font-size:16px}
   .catlbl{margin-top:6px}
@@ -1030,7 +1059,7 @@ body:has(.pushbar:not([hidden])) .fabs{bottom:calc(84px + env(safe-area-inset-bo
 /* ---------- repetir ---------- */
 .reprow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .replbl{font-size:13px;font-weight:650;color:var(--ink-2)}
-#fRep{height:38px;border:1px solid var(--line-strong);border-radius:10px;padding:0 10px;font-size:15px;background:var(--surface);color:var(--ink);font-family:inherit;flex:1;min-width:0}
+#fRep{border:1px solid var(--line-strong);border-radius:10px;padding:0 10px;font-size:15px;background:var(--surface);color:var(--ink);font-family:inherit;flex:1;min-width:0}
 .repinfo{font-size:14px;font-weight:650;color:var(--ink-2)}
 .scope{display:flex;gap:2px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:2px}
 .scope button{border:0;background:transparent;border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
@@ -1331,9 +1360,9 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const SUPABASE_URL = 'https://edcdfemyyjebuozvjild.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_RqEFel0gbcQ7Yy0t_ZUB6Q_kfLZzn9D'; // clave pública: la seguridad la dan el login y las reglas por usuario
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const SUPABASE_URL = 'https://ljhwmubpymizetwowdvw.supabase.co'; // proyecto de Brandtag (logueo-prod), schema propio mis_horas
+const SUPABASE_KEY = 'sb_publishable_7XaQpup6KVVwaN_ZrfbSoQ_YIoPc05t'; // clave pública: la seguridad la dan el login y las reglas por usuario
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true }, db: { schema: 'mis_horas' } });
 
 const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DOWS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -1779,9 +1808,11 @@ function renderEditor(focus){
       ${form.ask && !form.id ? askBanner(keyOf(y,m,d)) : ''}
       ${form.id ? '' : kindSwitch('ev')}<div class="newlbl"${form.id ? '' : ' hidden'}><span>${form.id ? 'Editando turno' : 'Turno'}</span>${false && SR ? `<button type="button" class="dmic${recording ? ' rec' : ''}" id="dMic" title="Decí el día y el horario, y tocá de nuevo para terminar">${recording ? ICON_STOP : ICON_MIC}<span>${recording ? 'Grabando… tocá para terminar' : 'Decilo'}</span></button>` : ''}</div>
       <div class="dheard" id="dHeard" hidden></div>
-      <div class="srow">
+      <div class="srow${form.id ? '' : ' hasday'}${repField() ? ' hasrep' : ''}">
+        ${form.id ? '' : dayField('fDay')}
         <div class="field"><label for="fIn">Entrada</label><input class="tin" id="fIn" data-f="in" value="${form.in}" placeholder="${last.in}" inputmode="numeric" autocomplete="off"></div>
         <div class="field"><label for="fOut">Salida</label><input class="tin" id="fOut" data-f="out" value="${form.out}" placeholder="${last.out}" inputmode="numeric" autocomplete="off"></div>
+        ${repField()}
         <div class="field note"><label for="fNote">Nota <span>(opcional)</span></label><input class="tin tnote" id="fNote" data-f="note" value="${esc(form.note||'')}" placeholder="${form.cat === 'trabajo' ? 'Hospi' : 'Ej.: turno médico, reemplazo de Marta'}" maxlength="200" autocomplete="off"></div>
       </div>
       <div class="catlbl"><span>Tipo</span><button class="linkbtn" id="catEditBtn">Editar tipos</button></div>
@@ -1811,8 +1842,14 @@ const findShift = id => { for (const k in days){ const x = (days[k]||[]).find(z 
 function repHTML(){
   const cur = form.id && findShift(form.id), sr = cur && cur.s.ser && series[cur.s.ser];
   if (sr) return `<div class="reprow"><span class="repinfo">↻ ${FREQ[sr.freq]}</span><div class="scope" role="radiogroup" aria-label="Los cambios van a"><button data-scope="one" aria-checked="${form.scope !== 'next'}" role="radio">Solo este</button><button data-scope="next" aria-checked="${form.scope === 'next'}" role="radio">Este y los que siguen</button></div></div>`;
+  return '';
+}
+// "No se repite" va como desplegable al lado de la entrada y la salida
+const FREQ_S = {day:'Todos los días', week:'Cada semana', month:'Cada mes'};
+function repField(){
+  const cur = form.id && findShift(form.id); if (cur && cur.s.ser && series[cur.s.ser]) return '';
   const v = form.rep || '';
-  return `<div class="reprow"><label class="replbl" for="fRep">Repetir</label><select id="fRep"><option value=""${v ? '' : ' selected'}>No se repite</option>${Object.entries(FREQ).map(([k, t]) => `<option value="${k}"${v === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+  return `<div class="field repf"><select id="fRep" class="tin" aria-label="Repetir" title="Repetir"><option value=""${v ? '' : ' selected'}>No se repite</option>${Object.entries(FREQ_S).map(([k, t]) => `<option value="${k}"${v === k ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
 }
 const blankForm = () => ({in:'', out:'', note:'', cat:(form && form.cat) || last.cat});
 async function dbUpdate(id, n){ if (DEMO) return true; const { error } = await sb.from('shifts').update({start_time:n.in, end_time:n.out, cat:n.cat, note:n.note||null, ...(n.day ? {day:n.day} : {})}).eq('id', id); if (error) console.error(error); return !error; }
@@ -2452,6 +2489,22 @@ function newTaskAt(k, mins){
   renderCal(); renderEditor(false);
   setTimeout(() => $('tkTitle')?.focus(), 30);
 }
+// campo "Día" al crear: muestra el día elegido y abre el calendario del celular para cambiarlo (también el año)
+const DOW3 = ['dom','lun','mar','mié','jue','vie','sáb'];
+function dayField(id){
+  const {y, m, d} = sel, dt = new Date(y, m, d), yy = y !== new Date().getFullYear() ? `/${String(y).slice(2)}` : '';
+  return `<div class="field dayf"><label for="${id}">Día</label><div class="dpk"><span class="tin" aria-hidden="true">${DOW3[dt.getDay()]} ${d}/${m + 1}${yy}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><input type="date" class="dpkin" id="${id}" value="${keyOf(y, m, d)}" min="2000-01-01" max="2100-12-31" title="Elegir el día"></div></div>`;
+}
+// cambiar de día sin perder lo que ya se escribió
+function goDay(k){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+  const [y, m, d] = k.split('-').map(Number);
+  const keep = form && !form.id && !form.tid ? {...form} : null;
+  openDay(y, m - 1, d, false, false);
+  if (keep){ form = keep; renderCal(); renderEditor(false); }
+}
+$('editor').addEventListener('change', e => { if (e.target.classList.contains('dpkin')) goDay(e.target.value); });
+$('editor').addEventListener('click', e => { const i = e.target.closest('.dpkin'); if (i && i.showPicker){ try{ i.showPicker(); }catch{} } });
 // formulario de tarea (en el mismo panel del día)
 function taskFormHTML(){
   const t = form.tid && tasks.find(x => x.id === form.tid);
@@ -2459,7 +2512,7 @@ function taskFormHTML(){
   return `<div class="dform tkform">
     ${t ? `<div class="newlbl"><span>Recordatorio</span></div>` : kindSwitch('tk')}
     <div class="field"><label for="tkTitle">¿Qué tenés que hacer?</label><input class="tin tnote" id="tkTitle" value="${esc(form.title || '')}" placeholder="Ej.: llamar al médico" maxlength="200" autocomplete="off" enterkeyhint="done"></div>
-    <div class="field tkatf"><label for="tkAt">Hora del aviso</label><select id="tkAt">${opts}</select></div>
+    <div class="tkwhen${t ? '' : ' hasday'}">${t ? '' : dayField('tkDay')}<div class="field tkatf"><label for="tkAt">Hora del aviso</label><select id="tkAt">${opts}</select></div></div>
     ${t ? `<div class="actions tkacts"><button class="secondary tkdone${t.done ? ' on' : ''}" id="tkDoneBtn">${ICON_CHECK}${t.done ? 'Hecha' : 'Marcar como hecha'}</button><button class="secondary delbtn" id="tkDel">Borrar</button><button class="secondary" id="tkOk">Listo</button></div>`
         : `<div class="actions addrow"><button class="primary tksave" id="tkSave">${ICON_CHECK}Guardar recordatorio</button></div>`}
     <p class="hint">Te aviso en el celular y en la compu a esa hora. Tocá el círculo gris para marcarla como hecha.</p>
@@ -2474,7 +2527,7 @@ async function tkSaveNew(){
   if (!id){ toast('No se pudo guardar. Revisá la conexión.', true); return; }
   tasks.push({id, day, at, title, done: false});
   form = blankForm(); refreshTasks();
-  toast(`Recordatorio guardado. Te aviso a las ${shortT(at)}`);
+  toast(`Recordatorio guardado: ${dayName(day)} a las ${shortT(at)}`);
 }
 let tkT = null;
 async function tkSaveEdit(patch){
@@ -3200,7 +3253,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 56;
+const APP_V = 57;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
