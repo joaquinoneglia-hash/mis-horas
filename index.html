@@ -1181,6 +1181,10 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 .tkrow b{display:block;font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tkrow small{display:block;margin-top:2px;font-size:13.5px;color:var(--muted)}
 .tkrow.late small{color:oklch(50% .17 25);font-weight:600}
+.tkleft{flex:none;font-style:normal;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-2);white-space:nowrap}
+.tkleft.lh{background:oklch(56% .2 25);color:#fff}
+.tkleft.lm{background:oklch(89% .15 95);color:oklch(36% .08 85)}
+.tkleft.lv{background:transparent;color:oklch(48% .18 25);border:1.5px solid oklch(48% .18 25/.55)}
 .tkrow.done b{text-decoration:line-through;color:var(--muted)}
 .tkbulk{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .tkbulk button{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14.5px}
@@ -2625,24 +2629,32 @@ let tkConfirm = false;
 function openTasks(){
   if (!isMobile()){ closeSheet(); setSum(false); }
   else closeSheet();
-  tkConfirm = false; document.body.classList.add('tasksopen'); tkNewReset(false); renderTasks();
+  tkConfirm = false; tkDoneOpen = false; document.body.classList.add('tasksopen'); tkNewReset(false); renderTasks();
   $('tkBtn').setAttribute('aria-pressed', 'true');
 }
 function closeTasks(){ document.body.classList.remove('tasksopen'); $('tkBtn')?.setAttribute('aria-pressed', 'false'); }
+// cuántos días faltan: hoy en rojo, mañana en amarillo, vencido aparte
+function tkLeft(t){
+  if (t.done) return '';
+  if (tkLate(t)) return '<em class="tkleft lv">Vencido</em>';
+  const nw = new Date(), n2 = Math.round((kDate(t.day) - new Date(nw.getFullYear(), nw.getMonth(), nw.getDate())) / 864e5);
+  return n2 <= 0 ? '<em class="tkleft lh">Hoy</em>' : n2 === 1 ? '<em class="tkleft lm">Mañana</em>' : `<em class="tkleft">Faltan ${n2} días</em>`;
+}
 function tkRow(t){
   const k = t.day, dn = dayName(k), late = tkLate(t);
-  return `<li class="tkrow${t.done ? ' done' : ''}${late ? ' late' : ''}" data-open="${t.id}"><button class="tkchk" data-tchk="${t.id}" aria-label="${t.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ICON_CHECK}</button><div><b>${esc(t.title || 'Tarea')}</b><small>${cap(dn)} · ${shortT(t.at)} h</small></div></li>`;
+  return `<li class="tkrow${t.done ? ' done' : ''}${late ? ' late' : ''}" data-open="${t.id}"><button class="tkchk" data-tchk="${t.id}" aria-label="${t.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ICON_CHECK}</button><div><b>${esc(t.title || 'Tarea')}</b><small>${cap(dn)} · ${shortT(t.at)} h</small></div>${tkLeft(t)}</li>`;
 }
+let tkDoneOpen = false;
 function renderTasks(){
   const tk = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
   const pend = tasks.filter(t => !t.done).sort((a, b) => (a.day + a.at).localeCompare(b.day + b.at));
   const late = pend.filter(tkLate), today = pend.filter(t => !tkLate(t) && t.day === tk), next = pend.filter(t => !tkLate(t) && t.day > tk);
-  const done = tasks.filter(t => t.done).sort((a, b) => (b.day + b.at).localeCompare(a.day + a.at)).slice(0, 40);
+  const done = tasks.filter(t => t.done).sort((a, b) => (b.day + b.at).localeCompare(a.day + a.at));
   const sec = (title, list, extra = '') => list.length ? `<section class="tksec"><h3>${title} <span>${list.length}</span></h3>${extra}<ul>${list.map(tkRow).join('')}</ul></section>` : '';
   const bulk = late.length ? `<div class="tkbulk"><button class="secondary" id="tkAllDone">${ICON_CHECK}Todas hechas</button><button class="secondary delbtn" id="tkAllDel">${tkConfirm ? `¿Seguro? Borrar ${late.length}` : 'Borrar todas'}</button></div>` : '';
   $('tkList').innerHTML = (pend.length ? '' : `<p class="tkempty">No tenés tareas pendientes.<br>Escribí uno arriba y tocá «Agregar».</p>`)
     + sec('Vencidas', late, bulk) + sec('Hoy', today) + sec('Próximas', next)
-    + (done.length ? `<details class="tksec tkdonesec"><summary>Hechas <span>${done.length}</span></summary><ul>${done.map(tkRow).join('')}</ul></details>` : '');
+    + (done.length ? `<details class="tksec tkdonesec"${tkDoneOpen ? ' open' : ''}><summary>Completados <span>${done.length}</span></summary><ul>${done.map(tkRow).join('')}</ul></details>` : '');
 }
 // crear un recordatorio desde el listado: texto, día y hora
 function tkNewReset(clear = true){
@@ -2664,6 +2676,7 @@ $('tkNew').addEventListener('submit', async e => {
   toast(`Recordatorio guardado: ${dayName(day)} a las ${shortT(at)}`);
 });
 $('tkNTitle').addEventListener('input', e => e.target.classList.remove('bad'));
+$('tkList').addEventListener('toggle', e => { if (e.target.classList.contains('tkdonesec')) tkDoneOpen = e.target.open; }, true);
 $('tkBtn').onclick = () => document.body.classList.contains('tasksopen') ? closeTasks() : openTasks();
 $('tkClose').onclick = closeTasks;
 $('tkList').addEventListener('click', async e => {
@@ -3253,7 +3266,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 58;
+const APP_V = 59;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
