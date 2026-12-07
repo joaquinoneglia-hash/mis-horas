@@ -810,7 +810,12 @@ td.warn{color:var(--danger);font-weight:600}
   /* en la vista semana, la etiqueta corta "Resumen" deja lugar para las 5 semanas */
   body.wkside .tab .tl-l{display:none} body.wkside .tab .tl-s{display:inline}
 }
-.wkc.hoy::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--danger)}
+.wkc.hoy::after{display:none}
+.wkc.hoy:not(.on){background:oklch(56% .15 150);border-color:oklch(56% .15 150);color:#fff}
+.wkc.hoy:not(.on):hover{background:oklch(50% .15 150)}
+#todayBtn{color:var(--ink);font-weight:650}
+#todayBtn.away{background:oklch(56% .15 150);border-color:oklch(56% .15 150);color:#fff}
+#todayBtn.away:hover{background:oklch(50% .15 150)}
 .askbtn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);box-shadow:none}
 .askbtn.alt:hover{background:var(--sunk)}
 .fabs{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
@@ -1629,6 +1634,10 @@ function renderCal(dir){
   g.classList.toggle('week', calMode === 'week'); document.querySelector('.cal').classList.toggle('wkmode', calMode === 'week'); $('mtitle').classList.toggle('wk', calMode === 'week');
   g.innerHTML = h;
   markPast();
+  // "Hoy" en verde cuando lo que se ve no es la semana (o el mes) de hoy
+  { const n = new Date(), mon = (y, m, d) => { const x = new Date(y, m, d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); };
+    const away = calMode === 'week' ? mon(sel.y, sel.m, sel.d) !== mon(n.getFullYear(), n.getMonth(), n.getDate()) : (Y !== n.getFullYear() || M !== n.getMonth());
+    $('todayBtn').classList.toggle('away', away); }
   fitDays();
   if (dir){ g.classList.remove('anim','back'); void g.offsetWidth; g.classList.add('anim'); if (dir<0) g.classList.add('back'); }
   renderSummary();
@@ -3305,7 +3314,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 62;
+const APP_V = 63;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
