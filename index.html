@@ -339,7 +339,7 @@ body.sheet .fab{display:none}
   .dform{border-left:1px solid var(--line);padding-left:20px;overflow-y:auto}
 }
 @media (max-width:760px){.dform{order:-1}}
-@media (max-width:760px){.tl{flex:none;height:460px}}
+@media (max-width:760px){.tl{flex:none;height:530px}}
 .field.note{grid-column:1 / -1}
 .srow.hasrep{grid-template-columns:1fr 1fr 1.5fr}
 .srow.hasday{grid-template-columns:1.3fr 1fr 1fr}
@@ -1761,7 +1761,7 @@ function catListHTML(){
     </div>`).join('')}<button class="ceadd" id="catAdd">+ Agregar tipo</button></div></div>`;
 }
 // ---------- agenda del día (vista lateral) ----------
-const TL0 = 8*60, TL1 = 21*60;
+const TL0 = 8*60, TL1 = 23*60;
 const hm = x => `${pad(Math.floor(x/60))}:${pad(x%60)}`;
 function renderEditor(focus){
   // si la pantalla de tipos está abierta, que no salte arriba ni se reanime al tocar un color
@@ -1828,7 +1828,7 @@ function renderEditor(focus){
     <div class="sub">${list.length ? `${list.length} ${list.length===1?'evento':'eventos'}${work ? ` · <b>${fmtH(work)}</b> de trabajo` : ''}` : '<span class="free">Día libre</span>'}</div>
     ${hol ? `<span class="dhol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}">${hol.name}</span>` : ''}
     <div class="dbody">
-      ${calMode === 'week' && !isMobile() ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de 9 a 20 horas">${hours}${blocks}${preview}${tasksOf(keyOf(y,m,d)).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, pct, list)).join('')}${form.task && !form.tid ? `<div class="tk tkprev" style="top:${pct(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Recordatorio</span></div>` : ''}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
+      ${calMode === 'week' && !isMobile() ? '' : `<div class="dcol">${outside}<div class="tl" id="tl" aria-label="Agenda de ${TL0/60} a ${TL1/60} horas">${hours}${blocks}${preview}${tasksOf(keyOf(y,m,d)).filter(t => toMin(t.at) >= TL0 && toMin(t.at) < TL1).map(t => tkPill(t, pct, list)).join('')}${form.task && !form.tid ? `<div class="tk tkprev" style="top:${pct(toMin(form.at))}%"><span><b>${shortT(form.at)}</b> Recordatorio</span></div>` : ''}<div class="tl-drag" id="tlDrag" hidden></div></div></div>`}
       ${form.task ? taskFormHTML() : formHTML}
     </div>`;
   ed.classList.toggle('wkform', calMode === 'week' && !isMobile()); document.body.classList.toggle('wkside', calMode === 'week');
@@ -1941,7 +1941,7 @@ async function saveForm(f){
   if (!inn || !out) return;
   const n = {in:inn, out, note:(f.note||'').trim().slice(0,200), cat: cats.some(c => c.key === f.cat) ? f.cat : cats[0].key};
   if (!n.note && n.cat === 'trabajo') n.note = 'Hospi';  // trabajo sin texto = hospital
-  { const k2 = catFromText(n.note); if (k2) n.cat = k2; }
+  if (!f.catPicked){ const k2 = catFromText(n.note); if (k2) n.cat = k2; }  // si eligió el tipo a mano, manda lo que eligió
   f.dirty = false;
   let k;
   if (f.id){
@@ -2020,7 +2020,7 @@ ed.addEventListener('input', e => {
   const t = e.target; if (!t.dataset.f) return;
   form[t.dataset.f] = t.value; t.classList.remove('bad');
   if (t.dataset.f === 'note'){ markDirty(); queueSave(900); }
-  if (t.dataset.f === 'note'){ const k = catFromText(t.value); if (k && k !== form.cat){ form.cat = k; const l = ed.querySelector('.catlist'); if (l) l.outerHTML = catListHTML(); const pv = $('tlPrev'); if (pv) pv.className = `tl-sel c-${k}`; } }
+  if (t.dataset.f === 'note' && !form.catPicked){ const k = catFromText(t.value); if (k && k !== form.cat){ form.cat = k; const l = ed.querySelector('.catlist'); if (l) l.outerHTML = catListHTML(); const pv = $('tlPrev'); if (pv) pv.className = `tl-sel c-${k}`; } }
 });
 ed.addEventListener('focusout', e => {
   const t = e.target; if (!t.dataset.f || t.dataset.f === 'note') return;
@@ -2031,7 +2031,7 @@ ed.addEventListener('focusout', e => {
 ed.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.cename')){ e.preventDefault(); e.target.blur(); return; } if (e.key === 'Enter' && e.target.matches('input[data-f]')){ e.preventDefault(); commit(); } });
 ed.addEventListener('click', e => {
   const c = e.target.closest('[data-cat]');
-  if (c){ form.cat = c.dataset.cat; markDirty(); renderEditor(false); queueSave(0); return; }
+  if (c){ form.cat = c.dataset.cat; form.catPicked = true; markDirty(); renderEditor(false); queueSave(0); return; }
   const dl = e.target.closest('[data-delid]');
   if (dl){ deleteShift(dl.dataset.delid); return; }
   if (e.target.closest('#catEditBtn, .cetoggle')){ catEdit = !catEdit; renderEditor(false); return; }
@@ -3032,12 +3032,12 @@ $('msgs').addEventListener('input', e => {
   if (id === 'asNote') as.note = e.target.value;
   updVerdict();
 });
-$('msgs').addEventListener('change', e => { if (e.target.id === 'asCat'){ as.cat = e.target.value; } });
+$('msgs').addEventListener('change', e => { if (e.target.id === 'asCat'){ as.cat = e.target.value; as.catPicked = true; } });
 $('msgs').addEventListener('submit', async e => {
   e.preventDefault(); if (!as || !as.k) return;
   const n = {in: as.in, out: as.out, cat: as.cat, note: as.note.trim().slice(0, 200)};
   if (!n.note && n.cat === 'trabajo') n.note = 'Hospi';
-  { const k2 = catFromText(n.note); if (k2) n.cat = k2; }
+  if (!as.catPicked){ const k2 = catFromText(n.note); if (k2) n.cat = k2; }
   const btn = e.target.querySelector('.asadd'); btn.disabled = true;
   const id = await dbInsert(as.k, n);
   if (!id){ btn.disabled = false; toast('No se pudo guardar. Revisá la conexión.', true); return; }
@@ -3253,7 +3253,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 57;
+const APP_V = 58;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
