@@ -1213,6 +1213,10 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 .tkrow.late small{color:oklch(50% .17 25);font-weight:600}
 .gone{filter:saturate(.3);opacity:.62}
 .tl-ev.gone.editing{opacity:.85}
+.tkacts .tkcomp{flex:1.4;background:oklch(52% .15 150);box-shadow:0 6px 16px -8px oklch(45% .15 150/.6)}
+.tkacts .tkcomp:hover{background:oklch(47% .15 150)}
+.tkacts .tkcomp.on{background:oklch(93% .06 150);color:oklch(38% .12 150);box-shadow:none}
+.tkacts .tkcomp svg{width:20px;height:20px}
 .tkleft{flex:none;font-style:normal;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-2);white-space:nowrap}
 .tkleft.lh{background:oklch(56% .2 25);color:#fff}
 .tkleft.lm{background:oklch(89% .15 95);color:oklch(36% .08 85)}
@@ -1715,7 +1719,7 @@ function openDay(y,m,d, focus=true, sheet=false){
 // En la compu la agenda del día queda abierta al costado y achica el calendario; se cierra solo con la cruz.
 const refit = () => { requestAnimationFrame(fitDays); setTimeout(fitDays, 460); };
 function openSheet(){ closeTasks(); if (isMobile()){ $('editor').classList.add('open'); $('scrim').classList.add('on'); document.body.classList.add('sheet'); } else { if (document.body.classList.contains('sumopen')) setSum(false); $('side').classList.add('dayopen'); if (!document.body.classList.contains('split')){ document.body.classList.add('split'); refit(); } } }
-function closeSheet(){ if (form && !form.id && !form.tid && (form.in || form.out || form.task)){ form = blankForm(); queueMicrotask(() => { renderCal(); renderEditor(false); }); } document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); if (document.body.classList.contains('split')){ document.body.classList.remove('split'); refit(); } $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
+function closeSheet(){ if (form && form.tid && tkT){ clearTimeout(tkT); tkT = null; tkSaveEdit({title: (form.title || '').trim()}); } if (form && !form.id && !form.tid && (form.in || form.out || form.task)){ form = blankForm(); queueMicrotask(() => { renderCal(); renderEditor(false); }); } document.body.classList.remove('sheet'); document.querySelector('.side').classList.remove('dayopen'); if (document.body.classList.contains('split')){ document.body.classList.remove('split'); refit(); } $('editor').classList.remove('open'); if (!$('chat').classList.contains('on')) $('scrim').classList.remove('on'); if (form) form.open = false; }
 
 // ---------- feriados y fechas festivas de Argentina ----------
 const holCache = {};
@@ -2575,9 +2579,9 @@ function taskFormHTML(){
     ${t ? `<div class="newlbl"><span>Recordatorio</span></div>` : kindSwitch('tk')}
     <div class="field"><label for="tkTitle">¿Qué tenés que hacer?</label><input class="tin tnote" id="tkTitle" value="${esc(form.title || '')}" placeholder="Ej.: llamar al médico" maxlength="200" autocomplete="off" enterkeyhint="done"></div>
     <div class="tkwhen${t ? '' : ' hasday'}">${t ? '' : dayField('tkDay')}<div class="field tkatf"><label for="tkAt">Hora del aviso</label><select id="tkAt">${opts}</select></div></div>
-    ${t ? `<div class="actions tkacts"><button class="secondary tkdone${t.done ? ' on' : ''}" id="tkDoneBtn">${ICON_CHECK}${t.done ? 'Hecha' : 'Marcar como hecha'}</button><button class="secondary delbtn" id="tkDel">Borrar</button><button class="secondary" id="tkOk">Listo</button></div>`
+    ${t ? `<div class="actions tkacts"><button class="primary tkcomp${t.done ? ' on' : ''}" id="tkDoneBtn">${ICON_CHECK}${t.done ? 'Completado' : 'Completar'}</button><button class="secondary delbtn" id="tkDel">Borrar</button></div>`
         : `<div class="actions addrow"><button class="primary tksave" id="tkSave">${ICON_CHECK}Guardar recordatorio</button></div>`}
-    <p class="hint">Te aviso en el celular y en la compu a esa hora. Tocá el círculo gris para marcarla como hecha.</p>
+    <p class="hint">Te aviso en el celular y en la compu a esa hora. Los cambios se guardan solos.</p>
   </div>`;
 }
 const ICON_BOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.5 2.5 4.6-4.9"/></svg>';
@@ -3326,7 +3330,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 65;
+const APP_V = 66;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
