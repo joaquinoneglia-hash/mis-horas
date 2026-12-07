@@ -1181,6 +1181,8 @@ body.tasksopen .tkpanel{transform:none;visibility:visible;transition:transform .
 .tkrow b{display:block;font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tkrow small{display:block;margin-top:2px;font-size:13.5px;color:var(--muted)}
 .tkrow.late small{color:oklch(50% .17 25);font-weight:600}
+.gone{filter:saturate(.3);opacity:.62}
+.tl-ev.gone.editing{opacity:.85}
 .tkleft{flex:none;font-style:normal;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--sunk);color:var(--ink-2);white-space:nowrap}
 .tkleft.lh{background:oklch(56% .2 25);color:#fff}
 .tkleft.lm{background:oklch(89% .15 95);color:oklch(36% .08 85)}
@@ -1573,7 +1575,7 @@ function renderCal(dir){
       if (isPaid(s.cat)) tot += shiftMin(s);
       // cada evento ocupa lugar según sus horas (escala de 12 h por día)
       const mins = Math.min(720, shiftMin(s)); span += mins;
-      inner += `<span class="shift c-${s.cat}" style="flex-grow:${mins}" data-sid="${s.id}" title="${s.in} a ${s.out} · ${esc(s.note || catOf(s.cat).name)}"><i class="sdot"></i><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}</b><span class="dt">${esc(s.note || catOf(s.cat).name)}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
+      inner += `<span class="shift c-${s.cat}" style="flex-grow:${mins}" data-sid="${s.id}"${peOf(k, s)} title="${s.in} a ${s.out} · ${esc(s.note || catOf(s.cat).name)}"><i class="sdot"></i><b class="l">${shortT(s.in)}-${shortT(s.out)}</b><b class="s">${shortT(s.in)}</b><span class="dt">${esc(s.note || catOf(s.cat).name)}</span><button class="px" data-delid="${s.id}" title="Borrar" aria-label="Borrar el turno de ${s.in} a ${s.out}">${ICON_X}</button></span>`;
     }
     const cls = ['day', (wd===0||wd===6)?'weekend':'', k===todayK?'today':'', k<todayK?'past':'', list.length?'has':'', isSel?'sel':''].join(' ');
     const label = `${DOWS[wd]} ${d}` + (list.length?`, ${list.length} ${list.length===1?'evento':'eventos'}${tot?`, ${fmtH(tot)} de trabajo`:''}`:', libre');
@@ -1582,7 +1584,7 @@ function renderCal(dir){
       // semana: cada evento en su franja horaria, como una agenda
       inner = lanesOf(list).map(e => {
         const out = e.b <= TL0 || e.a >= TL1, top = out ? (e.a >= TL1 ? 96 : 0) : wp(e.a), hg = out ? 4 : Math.max(wp(e.b) - wp(e.a), 3.5), lbl = esc(e.s.note || catOf(e.s.cat).name);
-        return `<div class="tl-ev wev c-${e.s.cat}${e.b - e.a < 45 ? ' short' : ''}" data-sid="${e.s.id}" style="top:${top}%;height:${hg}%;left:calc(${e.lane/e.n*100}% + 1px);width:calc(${100/e.n}% - 2px)" title="${e.s.in} a ${e.s.out} · ${lbl}"><b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span><button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el turno de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs"></i></div>`;
+        return `<div class="tl-ev wev c-${e.s.cat}${e.b - e.a < 45 ? ' short' : ''}" data-sid="${e.s.id}"${peOf(k, e.s)} style="top:${top}%;height:${hg}%;left:calc(${e.lane/e.n*100}% + 1px);width:calc(${100/e.n}% - 2px)" title="${e.s.in} a ${e.s.out} · ${lbl}"><b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span><button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el turno de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs"></i></div>`;
       }).join('');
       if (isSel && form && !form.id && parseTime(form.in) && parseTime(form.out)){
         const a2 = toMin(parseTime(form.in)); let b2 = toMin(parseTime(form.out)); if (b2 <= a2) b2 += 1440;
@@ -1594,18 +1596,25 @@ function renderCal(dir){
       h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div><div class="wtl${idx === 0 ? ' first' : ''}" data-k="${k}">${wlines}${showNow ? `<i class="wnow${k === nowK ? ' on' : ''}" data-k="${nowK}" style="top:${wp(nowM)}%"></i>` : ''}${inner}</div></div>`;
       continue;
     }
-    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${tasksOf(k).length ? `<div class="tkms">${tasksOf(k).map(t => `<span class="tkm${t.done ? ' done' : ''}" data-tid="${t.id}" title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="Marcar como hecha">${ICON_CHECK}</button><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span>`).join('')}</div>` : ''}${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
+    h += `<div class="${cls}${hol && !hol.fest ? ' feriado' : ''}" data-y="${cy}" data-m="${cm}" data-d="${d}" role="button" tabindex="0" aria-label="${label}${hol ? ', '+hol.name : ''}"><div class="dtop"><span class="num">${d}</span>${hol ? `<span class="hol${hol.fest ? ' fest' : hol.patria ? ' patria' : ''}" title="${hol.name}">${hol.name}</span>` : ''}</div>${tasksOf(k).length ? `<div class="tkms">${tasksOf(k).map(t => `<span class="tkm${t.done ? ' done' : ''}" data-tid="${t.id}"${tkPe(t)} title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="Marcar como hecha">${ICON_CHECK}</button><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span>`).join('')}</div>` : ''}${list.length ? `<div class="evs">${inner}<i class="evfill" style="flex-grow:${Math.max(0, 720 - span)}"></i></div>` : ''}</div>`;
   }
   const g = $('grid');
   g.classList.toggle('week', calMode === 'week'); document.querySelector('.cal').classList.toggle('wkmode', calMode === 'week'); $('mtitle').classList.toggle('wk', calMode === 'week');
   g.innerHTML = h;
+  markPast();
   fitDays();
   if (dir){ g.classList.remove('anim','back'); void g.offsetWidth; g.classList.add('anim'); if (dir<0) g.classList.add('back'); }
   renderSummary();
 }
 
+// lo que ya pasó se ve más apagado (eventos por la hora de salida, recordatorios por su hora)
+function dayMs(k){ const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); }
+function peOf(k, s){ const a = toMin(s.in); let b = toMin(s.out); if (b <= a) b += 1440; return ` data-pe="${dayMs(k) + b * 60000}"`; }
+const tkPe = t => ` data-pe="${dayMs(t.day) + toMin(t.at) * 60000}"`;
+function markPast(){ const t = Date.now(); document.querySelectorAll('[data-pe]').forEach(el => el.classList.toggle('gone', +el.dataset.pe <= t)); }
 // mueve la línea de "ahora" cada minuto sin redibujar todo
 setInterval(() => {
+  markPast();
   const n = new Date(), m = n.getHours()*60 + n.getMinutes(), ls = document.querySelectorAll('.wnow');
   if (!ls.length) return;
   const nk = keyOf(n.getFullYear(), n.getMonth(), n.getDate());
@@ -1795,11 +1804,11 @@ function renderEditor(focus){
     if (nk === keyOf(y,m,d) && nm >= TL0 && nm <= TL1) hours += `<i class="wnow on" data-k="${nk}" style="top:${pct(nm)}%"></i>`; }
   const blocks = vis.map(e => {
     const top = pct(e.a), hgt = pct(e.b) - top, lbl = e.s.note ? esc(e.s.note) : esc(catOf(e.s.cat).name);
-    return `<div class="tl-ev c-${e.s.cat}${form.id === e.s.id ? ' editing' : ''}${e.b - e.a < 45 ? ' short' : ''}" data-eid="${e.s.id}" style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
+    return `<div class="tl-ev c-${e.s.cat}${form.id === e.s.id ? ' editing' : ''}${e.b - e.a < 45 ? ' short' : ''}" data-eid="${e.s.id}"${peOf(keyOf(y,m,d), e.s)} style="top:${top}%;height:${hgt}%;left:calc(${e.lane/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${e.s.in} a ${e.s.out} · ${lbl}">
       <b>${shortT(e.s.in)}-${shortT(e.s.out)}</b><span>${lbl}</span>
       <button class="px" data-delid="${e.s.id}" title="Borrar" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button><i class="rs" title="Arrastrá para cambiar la hora de salida"></i></div>`;
   }).join('');
-  const outside = fuera.length ? `<div class="tl-out"><small>Fuera de ${TL0/60} a ${TL1/60} h</small>${fuera.map(e => `<span class="tl-chip c-${e.s.cat}">${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
+  const outside = fuera.length ? `<div class="tl-out"><small>Fuera de ${TL0/60} a ${TL1/60} h</small>${fuera.map(e => `<span class="tl-chip c-${e.s.cat}"${peOf(keyOf(y,m,d), e.s)}>${e.s.in}–${e.s.out}${e.s.note ? ' · '+esc(e.s.note) : ''}<button class="px" data-delid="${e.s.id}" aria-label="Borrar el evento de ${e.s.in} a ${e.s.out}">${ICON_X}</button></span>`).join('')}</div>` : '';
   let preview = '';
   if (!form.id && parseTime(form.in) && parseTime(form.out)){
     const pi = parseTime(form.in), po = parseTime(form.out);
@@ -1826,6 +1835,7 @@ function renderEditor(focus){
       <p class="hint">${form.id ? 'Los cambios se guardan solos. <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.' : (form.in && form.out ? 'Elegí el tipo y tocá <b>Agregar</b>. <kbd>Esc</kbd> lo descarta.' : 'Arrastrá sobre las horas para crear un turno, o tocá uno para cambiarlo.')}</p>
     </div>`;
   const ed = $('editor');
+  queueMicrotask(markPast);
   ed.innerHTML = `
     <button class="iconbtn sheet-close" id="sheetClose" aria-label="Cerrar la agenda del día" title="Cerrar">${ICON_X}</button>
     <h2>${cap(DOWS[date.getDay()])} ${d} de ${MONTHS[m]}</h2>
@@ -2468,7 +2478,7 @@ async function tkRemove(ids){ if (DEMO) return true; const { error } = await sb.
 // pastilla de tarea en una agenda por horas (día o semana)
 function tkPill(t, pc, list){
   const a = toMin(t.at), busy = (list || []).some(s => { const c = toMin(s.in); let d = toMin(s.out); if (d <= c) d += 1440; return a < d && a + 30 > c; });
-  return `<div class="tk${t.done ? ' done' : ''}${busy ? ' tkside' : ''}" data-tid="${t.id}" style="top:${pc(a)}%" title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="${t.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ICON_CHECK}</button><span><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span></div>`;
+  return `<div class="tk${t.done ? ' done' : ''}${busy ? ' tkside' : ''}" data-tid="${t.id}"${tkPe(t)} style="top:${pc(a)}%" title="${esc(t.title)} · ${t.at}"><button class="tkchk" data-tchk="${t.id}" aria-label="${t.done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ICON_CHECK}</button><span><b>${shortT(t.at)}</b> ${esc(t.title || 'Tarea')}</span></div>`;
 }
 // marcar hecha / pendiente
 async function tkToggle(id){
@@ -2573,12 +2583,13 @@ $('editor').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target
 // el círculo gris: marcar como hecha (en cualquier vista)
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-tchk]'); if (!c) return;
+  if (isMobile() && c.closest('.wtl')) return;  // en el celular, en la semana no se marca: se abre
   e.preventDefault(); e.stopPropagation(); tkToggle(c.dataset.tchk);
 }, true);
 // arrastrar una tarea a otra hora (o a otro día en la semana); con el dedo, mantener apretado medio segundo
 let tkd = null, tkJust = false;
 document.addEventListener('pointerdown', e => {
-  const el = e.target.closest('.tk[data-tid], .tk.tkprev'); if (!el || e.target.closest('[data-tchk]') || e.button > 0) return;
+  const el = e.target.closest('.tk[data-tid], .tk.tkprev'); if (!el || (e.target.closest('[data-tchk]') && !(isMobile() && el.closest('.wtl'))) || e.button > 0) return;
   const box = el.closest('#tl, .wtl');
   // el recordatorio que se está creando también se arrastra (cambia la hora, no se estira)
   const t = el.classList.contains('tkprev') ? (form && form.task ? {prev: true, at: form.at, day: box && box.dataset.k || keyOf(sel.y, sel.m, sel.d)} : null) : tasks.find(x => x.id === el.dataset.tid); if (!t) return;
@@ -3266,7 +3277,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- actualizaciones: se fija si hay una versión nueva y la trae sola (o con el botón) ----------
-const APP_V = 59;
+const APP_V = 60;
 // en el celular la pantalla queda fija: sin pellizcar para agrandar (iPhone ignora user-scalable)
 ['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
